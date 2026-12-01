@@ -59,4 +59,136 @@
     <string name="home_welcome">Chào mừng đến LearnGraph AI</string>
     <string name="home_guest_placeholder">Bạn đang ở chế độ khách. Các tính năng học tập sẽ được bổ sung trong các bước phát triển tiếp theo.</string>
     <string name="home_replay_welcome">Xem lại giới thiệu</string>
+
+    <!-- Home Screen -->
+    <string name="home_search_cd">Tìm kiếm môn học hoặc khái niệm</string>
+    <string name="home_avatar_cd">Hồ sơ học viên</string>
+    <string name="home_greeting_title">Chào buổi sáng, Trí 👋</string>
+    <string name="home_greeting_subtitle">Sẵn sàng cho phiên học vi mô hôm nay chưa?</string>
+    <string name="home_streak_emoji">🔥</string>
+    <string name="home_streak_days">Chuỗi 14 ngày</string>
+    <string name="home_bullet_sep">•</string>
+    <string name="home_weekly_goal">78% mục tiêu tuần</string>
+
+    <string name="home_graph_title">Đồ thị Tri thức Trọng tâm</string>
+    <string name="home_graph_subtitle">Phân tích liên kết khái niệm thời gian thực</string>
+    <string name="home_graph_gaps_badge">2 lỗ hổng cần vá</string>
+    <string name="home_graph_cd">Minh họa đồ thị tri thức trọng tâm</string>
+    <string name="home_graph_footer_status">Bellman-Ford &amp; Balo 0/1 bị đứt đoạn</string>
+    <string name="home_graph_view_details">Xem chi tiết</string>
+    <string-array name="home_graph_node_labels">
+        <item>CTDL (92%)</item>
+        <item>Mảng</item>
+        <item>Hash</item>
+        <item>Cây cân bằng</item>
+        <item>AVL</item>
+        <item>Heap</item>
+        <item>Đồ thị (68%)</item>
+        <item>BFS/DFS</item>
+        <item>Dijkstra</item>
+        <item>Bellman-Ford</item>
+        <item>Quy hoạch động (35%)</item>
+        <item>Đệ quy</item>
+        <item>Balo 0/1</item>
+        <item>LIS</item>
+        <item>Bitmask</item>
+        <item>Trie</item>
+    </string-array>
+
+    <string name="home_path_section_title">Lộ trình Đề xuất Hôm nay</string>
+    <string name="home_path_ai_tag">Tối ưu bởi AI</string>
+    <string name="home_path_badge">Lỗ hổng trọng tâm</string>
+    <string name="home_path_duration">8 phút</string>
+    <string name="home_path_title">Vá lỗ hổng: Dijkstra &amp; Bellman-Ford</string>
+    <string name="home_path_description">Khắc phục nhược điểm cạnh trọng số âm và chu trình âm thông qua phân tích tương tác cùng Socratic AI.</string>
+    <string name="home_path_start_cta">Bắt đầu học</string>
+
+    <string name="home_quick_scan_title">Quét Slide bài giảng</string>
+    <string name="home_quick_scan_subtitle">Tự động tạo đồ thị tri thức &amp; tóm tắt</string>
+
+    <string name="home_subjects_section_title">Môn Học Đang Theo Dõi</string>
+    <string name="home_subjects_manage">Quản lý (%1$d)</string>
+    <string name="home_subject_coverage_label">Độ phủ kiến thức</string>
+    <string name="home_subject_gpa_format">GPA %1$s</string>
+    <string name="home_subject_percent_format">%1$d%%</string>
+    <string-array name="home_subject_titles">
+        <item>Cấu trúc Dữ liệu &amp; Giải thuật</item>
+        <item>Học Máy Cơ Sở (Machine Learning)</item>
+        <item>Hệ Cơ Sở Dữ Liệu</item>
+    </string-array>
+    <string-array name="home_subject_gpas">
+        <item>3.8</item>
+        <item>3.4</item>
+        <item>4.0</item>
+    </string-array>
+    <integer-array name="home_subject_coverages">
+        <item>78</item>
+        <item>54</item>
+        <item>88</item>
+    </integer-array>
+
+    <string name="home_fab_scan">Quét Slide</string>
+    <string name="home_nav_home">Trang chủ</string>
+    <string name="home_nav_subjects">Môn học</string>
+    <string name="home_nav_review">Ôn tập</string>
+    <string name="home_nav_profile">Hồ sơ</string>
+    <string name="home_feature_in_development">Tính năng đang được phát triển trong các giai đoạn tiếp theo</string>
+    <string name="home_profile_replay_prompt">Bạn đang xem giao diện mẫu Trang chủ</string>
+
+    <!-- Slide Scanner Screen -->
+    <string name="scanner_back_cd">Quay lại</string>
+    <string name="scanner_header_title">Quét Slide bài giảng</string>
+    <string name="scanner_header_subtitle">LearnGraph AI • Trợ lý học tập</string>
+    <string name="scanner_banner_page_prefix">Trang 14/48 • </string>
+    <string name="scanner_banner_subject">Cấu trúc Dữ liệu &amp; Giải thuật</string>
+    <string name="scanner_banner_ai_confidence">AI đã nhận diện 98%</string>
+
+    <string name="scanner_preview_title">Khung hình quét bài giảng</string>
+    <string name="scanner_preview_auto_deskew">Khử lệch tự động</string>
+    <string name="scanner_preview_image_cd">Khung xem trước slide bài giảng</string>
+    <string name="scanner_preview_status_pill">AI đang quét slide &amp; công thức...</string>
+    <string name="scanner_chip_retake">Chụp lại góc</string>
+    <string name="scanner_chip_upload">Tải lên Slide</string>
+    <string name="scanner_chip_crop">Cắt &amp; xoay</string>
+
+    <string name="scanner_extraction_title">Khái niệm trích xuất\n(ConceptNodes)</string>
+    <string name="scanner_extraction_subtitle">Mô hình hóa các thực thể tri thức của bài</string>
+    <string name="scanner_extraction_count_badge">4 nút\nmới</string>
+    <string-array name="scanner_concept_titles">
+        <item>Quy hoạch Động (DP)</item>
+        <item>Đồ thị BFS/DFS</item>
+        <item>Thuật toán Bellman-Ford</item>
+        <item>Cây AVL &amp; Cân bằng</item>
+    </string-array>
+    <string-array name="scanner_concept_descriptions">
+        <item>Cấu trúc con tối ưu &amp; bài toán con gối nhau</item>
+        <item>Duyệt ma trận kề &amp; danh sách đỉnh</item>
+        <item>Thư giãn |V|-1 lần với trọng số âm</item>
+        <item>Hệ số cân bằng {-1, 0, 1}</item>
+    </string-array>
+    <string-array name="scanner_concept_badges">
+        <item>Khái niệm cốt lõi</item>
+        <item>Tiền đề vững chắc</item>
+        <item>Cần bổ sung</item>
+        <item>Khái niệm liên quan</item>
+    </string-array>
+
+    <string name="scanner_edges_title">Quan hệ liên kết (ConceptEdges)</string>
+    <string name="scanner_edges_count">2 cạnh suy luận</string>
+    <string name="scanner_edge_1_source">Đồ thị BFS/DFS</string>
+    <string name="scanner_edge_1_label">tiền đề cốt lõi</string>
+    <string name="scanner_edge_1_target">Bellman-Ford</string>
+    <string name="scanner_edge_2_source">Đệ quy &amp; Quay lui</string>
+    <string name="scanner_edge_2_label">kỹ thuật nền tảng</string>
+    <string name="scanner_edge_2_target">Quy hoạch Động (DP)</string>
+
+    <string name="scanner_warning_title">Cảnh báo liên kết tri thức:</string>
+    <string name="scanner_warning_body">Slide này phát hiện lỗ hổng ở thuật toán Bellman-Ford đối với đồ thị có chu trình âm. Đã tự động tạo phiên học vi mô 5 phút để củng cố.</string>
+    <string name="scanner_warning_highlight_algo">Bellman-Ford</string>
+    <string name="scanner_warning_highlight_duration">5 phút</string>
+
+    <string name="scanner_cta_pick_image">Chọn ảnh</string>
+    <string name="scanner_cta_analyze_ai">Phân tích AI →</string>
+    <string name="scanner_image_selected">Đã chọn ảnh slide mới để xem trước</string>
+    <string name="scanner_ai_unavailable">Dịch vụ AI trích xuất và xử lý ảnh chưa được kết nối</string>
 </resources>

@@ -13,4 +13,73 @@
     <color name="welcome_amber">#FBBF24</color>
     <color name="welcome_glow_outer">#644338CA</color>
     <color name="welcome_glow_inner">#96C3C0FF</color>
+
+    <!-- Home & Scanner Surfaces -->
+    <color name="home_background">#0F172A</color>
+    <color name="home_surface_card">#1E293B</color>
+    <color name="home_surface_subtle">#162032</color>
+    <color name="home_surface_chip">#273449</color>
+    <color name="home_surface_pill_indigo">#334338CA</color>
+    <color name="home_surface_pill_indigo_solid">#262F56</color>
+    <color name="home_surface_nav">#1C2436</color>
+    <color name="home_nav_indicator">#313B66</color>
+
+    <!-- Borders & Dividers -->
+    <color name="home_border_indigo">#2E3A59</color>
+    <color name="home_border_indigo_strong">#3B4973</color>
+    <color name="home_border_indigo_badge">#4F5D95</color>
+    <color name="home_border_subtle">#283548</color>
+    <color name="home_border_slate">#334155</color>
+    <color name="home_divider_indigo">#6366F1</color>
+
+    <!-- Text Hierarchy -->
+    <color name="home_text_primary">#F8FAFC</color>
+    <color name="home_text_secondary">#CBD5E1</color>
+    <color name="home_text_muted">#94A3B8</color>
+    <color name="home_text_slate">#E2E8F0</color>
+    <color name="home_text_dot_sep">#475569</color>
+
+    <!-- Progress Track -->
+    <color name="home_progress_track">#334155</color>
+
+    <!-- Semantic Status Badges -->
+    <color name="status_rose_bg">#3B1522</color>
+    <color name="status_rose_border">#6E2236</color>
+    <color name="status_rose_text">#FDA4AF</color>
+    <color name="status_rose_text_dark">#FECDD3</color>
+    <color name="status_rose_body">#FDA4AF</color>
+    <color name="status_rose_strong">#FFF1F2</color>
+    <color name="status_rose_icon_bg">#521B2B</color>
+    <color name="status_rose_underline">#FB7185</color>
+
+    <color name="status_emerald_bg">#103227</color>
+    <color name="status_emerald_border">#1E5B45</color>
+    <color name="status_emerald_text">#6EE7B7</color>
+    <color name="status_emerald_dot">#34D399</color>
+
+    <color name="status_amber_bg">#3B2B10</color>
+    <color name="status_amber_border">#6E4E1B</color>
+    <color name="status_amber_text">#FCD34D</color>
+    <color name="status_amber_dot">#FBBF24</color>
+
+    <color name="status_indigo_dot">#818CF8</color>
+    <color name="status_indigo_edge_bg">#262F56</color>
+    <color name="status_indigo_label_bg">#374170</color>
+
+    <!-- Dark Obsidian Graph & Scanner Frame -->
+    <color name="graph_canvas_bg">#181A1F</color>
+    <color name="graph_canvas_border">#CC333845</color>
+    <color name="graph_edge_stroke">#4D94A3B8</color>
+    <color name="graph_edge_highlight">#99E2E8F0</color>
+    <color name="graph_node_muted">#64748B</color>
+    <color name="graph_label_primary">#FAFAFF</color>
+    <color name="graph_label_secondary">#E0C2CCDB</color>
+    <color name="graph_label_muted">#B3808A9C</color>
+
+    <color name="scanner_frame_bg">#020617</color>
+    <color name="scanner_frame_border">#1E293B</color>
+    <color name="scanner_beam">#E64238C9</color>
+    <color name="scanner_pill_bg">#C70F1729</color>
+    <color name="scanner_pill_border">#2EFFFFFF</color>
+    <color name="scanner_pill_text">#F2F7FF</color>
 </resources>
