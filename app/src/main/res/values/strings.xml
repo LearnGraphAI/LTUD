@@ -59,4 +59,244 @@
     <string name="home_welcome">Chào mừng đến LearnGraph AI</string>
     <string name="home_guest_placeholder">Bạn đang ở chế độ khách. Các tính năng học tập sẽ được bổ sung trong các bước phát triển tiếp theo.</string>
     <string name="home_replay_welcome">Xem lại giới thiệu</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_subjects">Môn học</string>
+    <string name="nav_review">Ôn tập</string>
+    <string name="nav_profile">Hồ sơ</string>
+
+    <!-- Common Header & Notices -->
+    <string name="common_brand_overline">LEARNGRAPH AI</string>
+    <string name="common_brand_logo_desc">Logo LearnGraph AI</string>
+    <string name="common_search_desc">Tìm kiếm khóa học</string>
+    <string name="common_avatar_desc">Tài khoản học viên</string>
+    <string name="common_avatar_initials">LG</string>
+    <string name="common_ui_preview_notice">Tính năng dữ liệu/AI đang ở bản giao diện mẫu (chưa kết nối cơ sở dữ liệu)</string>
+
+    <!-- Home & Profile Hub -->
+    <string name="home_screens_section_title">Giao diện học tập đã triển khai</string>
+    <string name="home_open_subjects">Thư viện Môn học</string>
+    <string name="home_open_subjects_sub">Danh sách môn học, tìm kiếm &amp; chi tiết tài liệu</string>
+    <string name="home_open_graph">Bản đồ Tri thức 2D</string>
+    <string name="home_open_graph_sub">Đồ thị tiên quyết tương tác &amp; chẩn đoán lỗ hổng</string>
+    <string name="home_open_review">Ôn tập &amp; Tiến độ</string>
+    <string name="home_open_review_sub">Chuỗi học tập, Memory Curve &amp; lỗ hổng cần vá</string>
+    <string name="home_open_flashcard">Tạo Flashcard Ôn tập</string>
+    <string name="home_open_flashcard_sub">Tạo thẻ Active Recall thủ công hoặc từ AI</string>
+    <string name="home_open_spaced_rep">Spaced Repetition (SM-2)</string>
+    <string name="home_open_spaced_rep_sub">Hàng đợi ôn tập, nhắc nhở &amp; lịch lặp lại</string>
+    <string name="profile_title">Hồ sơ học tập</string>
+    <string name="profile_guest_name">Khách (Guest Mode)</string>
+    <string name="profile_guest_subtitle">Dữ liệu học tập cục bộ trên thiết bị</string>
+
+    <!-- Frame 1: Danh sách Môn học -->
+    <string name="subjects_title">Thư Viện Môn Học</string>
+    <string name="subjects_semester_current">Học kỳ 1, 2024 - 2025</string>
+    <string name="subjects_semester_desc">Chọn học kỳ</string>
+    <string name="subjects_active_count_badge">4 Môn Đang Học</string>
+    <string name="subjects_search_hint">Tìm tên môn học, mã học phần, khái niệm...</string>
+    <string name="subjects_filter_desc">Bộ lọc tìm kiếm</string>
+    <string name="subjects_section_title">Danh Sách Môn Học</string>
+    <string name="subjects_sort_progress">Sắp xếp theo tiến độ</string>
+    <string name="subjects_sort_default">Mặc định</string>
+    <string name="subjects_empty_search">Không tìm thấy môn học phù hợp</string>
+    <string name="subjects_credits_format">%1$d Tín chỉ</string>
+    <string name="subjects_lectures_format">%1$d bài giảng đã nạp</string>
+    <string name="subjects_coverage_format">Độ phủ %1$d%%</string>
+    <string name="subjects_gaps_format">%1$d lỗ hổng</string>
+    <string name="subjects_detail_overline">CHI TIẾT ĐANG XEM</string>
+    <string name="subjects_open_full_desc">Mở toàn màn hình bản đồ tri thức</string>
+    <string name="subjects_tab_slides">Tài liệu\n(Slide)</string>
+    <string name="subjects_tab_graph">Bản đồ\n(Graph)</string>
+    <string name="subjects_tab_history">Lịch sử học</string>
+    <string name="subjects_slides_status">18 bài giảng - Đã vector hóa &amp; AI phân tích</string>
+    <string name="subjects_sync_ai">Đồng bộ\nAI</string>
+    <string name="subjects_slide_status_done">Hoàn tất</string>
+    <string name="subjects_slide_status_reading">AI Đang đọc</string>
+    <string name="subjects_slide_unchecked">Chưa kiểm tra</string>
+    <string name="subjects_slide_extracting">Đang trích xuất quan hệ...</string>
+    <string name="subjects_slide_pages_format">%1$d trang</string>
+    <string name="subjects_slide_concepts_format">%1$d Khái niệm</string>
+    <string name="subjects_slide_1_title">Chương 04: Cây Nhị phân &amp; Cây AVL</string>
+    <string name="subjects_slide_2_title">Chương 05: Đồ thị &amp; Giải thuật Dijkstra</string>
+    <string name="subjects_slide_3_title">Chương 06: Bảng Băm &amp; Quy Hoạch Động</string>
+    <string name="subjects_upload_slide">Tải lên slide / giáo trình mới (.pdf, .pptx)</string>
+    <string name="subjects_graph_tab_summary">Bản đồ tri thức gồm 24 khái niệm và 44 liên kết tiên quyết.</string>
+    <string name="subjects_graph_tab_cta">Mở Bản đồ Tri thức 2D →</string>
+    <string name="subjects_history_tab_empty">Chưa có phiên kiểm tra chẩn đoán nào cho môn này.</string>
+    <string name="subjects_fab_add">Thêm môn học</string>
+
+    <string name="subject_cs202_code">CS202</string>
+    <string name="subject_cs202_name">Cấu trúc Dữ liệu &amp; Giải thuật</string>
+    <string name="subject_math204_code">MATH204</string>
+    <string name="subject_math204_name">Xác suất Thống kê &amp; Học máy</string>
+    <string name="subject_cs201_code">CS201</string>
+    <string name="subject_cs201_name">Kiến trúc Máy tính &amp; HĐH</string>
+    <string name="subject_cs301_code">CS301</string>
+    <string name="subject_cs301_name">Cơ sở Dữ liệu Quan hệ</string>
+
+    <!-- Frame 2: Bản đồ Tri thức -->
+    <string name="graph_title">Bản đồ Tri thức</string>
+    <string name="graph_subtitle">Lộ trình tiên quyết 2D</string>
+    <string name="graph_subject_pill">Cấu trúc Dữ liệu</string>
+    <string name="graph_filter_all">Tất cả</string>
+    <string name="graph_filter_all_count">18</string>
+    <string name="graph_filter_gap">Lỗ hổng (2)</string>
+    <string name="graph_filter_fragile">Cần ôn (3)</string>
+    <string name="graph_filter_mastered">Đã vững (13)</string>
+    <string name="graph_legend_mastered">Vững</string>
+    <string name="graph_legend_fragile">Mơ hồ</string>
+    <string name="graph_legend_gap">Lỗ hổng</string>
+    <string name="graph_legend_unexplored">Chưa học</string>
+    <string name="graph_canvas_mode">Graph view</string>
+    <string name="graph_zoom_out">−</string>
+    <string name="graph_zoom_in">+</string>
+    <string name="graph_zoom_recenter">Tâm</string>
+    <string name="graph_canvas_hint">24 khái niệm • 44 liên kết • Kéo để xoay &amp; thu phóng</string>
+    <string name="graph_node_default_title">Quy hoạch động (DP)</string>
+    <string name="graph_node_default_meta">Tầng 2 • Khái niệm Cốt lõi</string>
+    <string name="graph_severity_priority_gap">Lỗ hổng ưu tiên</string>
+    <string name="graph_severity_fragile">Cần củng cố</string>
+    <string name="graph_severity_mastered">Đã nắm vững</string>
+    <string name="graph_severity_unexplored">Chưa khám phá</string>
+    <string name="graph_diag_prefix">Tiền đề cần khắc phục: </string>
+    <string name="graph_diag_default_body">Bạn đang yếu ở Đệ quy &amp; Quay lui (chưa vững kỹ thuật chia để trị &amp; bài toán con gối nhau).</string>
+    <string name="graph_diag_default_highlight">Đệ quy &amp; Quay lui</string>
+    <string name="graph_diag_node_format">Khái niệm đang chọn: %1$s. Tiếp tục ôn tập các tiền đề liên quan để củng cố độ vững.</string>
+    <string name="graph_btn_ai_tutor">Hỏi AI Tutor</string>
+    <string name="graph_btn_study_now">Học ngay →</string>
+
+    <!-- Frame 3: Ôn tập & Phân tích Tiến độ -->
+    <string name="review_title">Ôn tập &amp; Tiến độ</string>
+    <string name="review_streak_title">Chuỗi học tập: 14 ngày</string>
+    <string name="review_streak_goal">Mục tiêu: 20 ngày</string>
+    <string name="review_streak_subtitle">Giữ vững phong độ! Hoàn thành ôn tập hôm nay để duy trì chuỗi.</string>
+    <string name="review_day_mon">T2</string>
+    <string name="review_day_tue">T3</string>
+    <string name="review_day_wed">T4</string>
+    <string name="review_day_thu">T5</string>
+    <string name="review_day_today">H.nay</string>
+    <string name="review_day_sat">T7</string>
+    <string name="review_day_sun">CN</string>
+    <string name="review_due_section_title">Hôm nay cần ôn</string>
+    <string name="review_due_badge_count">4</string>
+    <string name="review_schedule_link">Lịch ôn tập</string>
+    <string name="review_create_flashcard_cta">Tạo Flashcard</string>
+
+    <string name="review_due1_code">CS202</string>
+    <string name="review_due1_cycle">• Chu kỳ lần 3</string>
+    <string name="review_due1_title">Thuật toán Dijkstra</string>
+    <string name="review_due1_desc">Tìm đường đi ngắn nhất đồ thị trọng số dương</string>
+    <string name="review_due1_status">Mong manh</string>
+    <string name="review_due1_time">Khoảng 5 phút</string>
+    <string name="review_due1_cta">Ôn tập ngay</string>
+
+    <string name="review_due2_code">MATH204</string>
+    <string name="review_due2_cycle">• Chu kỳ lần 1</string>
+    <string name="review_due2_title">Ma trận Hiệp phương sai</string>
+    <string name="review_due2_desc">Mối quan hệ biến thiên tuyến tính nhiều chiều</string>
+    <string name="review_due2_status">Lỗ hổng</string>
+    <string name="review_due2_time">Khoảng 7 phút</string>
+    <string name="review_due2_cta">Vá kiến thức</string>
+
+    <string name="review_due3_code">CS201</string>
+    <string name="review_due3_cycle">• Chu kỳ lần 4</string>
+    <string name="review_due3_title">Pipeline CPU &amp; Hazard</string>
+    <string name="review_due3_desc">Xử lý xung đột Data Hazard &amp; Branch Delay</string>
+    <string name="review_due3_status">Đã củng cố</string>
+    <string name="review_due3_next">Ôn lần tới: sau 14 ngày</string>
+    <string name="review_due3_cta">Xem lại tóm tắt</string>
+
+    <string name="review_memory_curve_title">Bản đồ ghi nhớ (Memory Curve)</string>
+    <string name="review_memory_curve_sub">Mức độ lưu giữ trí nhớ dài hạn theo mô hình Ebbinghaus</string>
+    <string name="review_memory_today_pct">94%</string>
+    <string name="review_stat_mastered_label">Khái niệm đã vững</string>
+    <string name="review_stat_mastered_value">142 node</string>
+    <string name="review_stat_retention_label">Độ bền trí nhớ TB</string>
+    <string name="review_stat_retention_value">84.6%</string>
+
+    <string name="review_weak_title">Lỗ hổng kiến thức cần vá gấp</string>
+    <string name="review_weak_priority">Ưu tiên cao</string>
+    <string name="review_weak_test_cta">Luyện test</string>
+    <string name="review_weak1_pct">38%</string>
+    <string name="review_weak1_title">Biến đổi Fourier Rời rạc (DFT)</string>
+    <string name="review_weak1_root">Gốc rễ: Số phức &amp; Đại số tuyến tính</string>
+    <string name="review_weak2_pct">52%</string>
+    <string name="review_weak2_title">Cây đỏ-đen (Red-Black Tree)</string>
+    <string name="review_weak2_root">Gốc rễ: Cây nhị phân tìm kiếm cân bằng</string>
+    <string name="review_weak3_pct">61%</string>
+    <string name="review_weak3_title">Gradient Descent Ngẫu nhiên (SGD)</string>
+    <string name="review_weak3_root">Gốc rễ: Đạo hàm riêng &amp; Hàm lồi</string>
+
+    <string name="review_export_title">Xuất Ghi chú &amp; Cheat-sheet</string>
+    <string name="review_export_sub">AI tự động tổng hợp công thức từ các node yếu</string>
+    <string name="review_export_cta">Tải PDF Cheat-Sheet (A4)</string>
+    <string name="review_export_options_desc">Tùy chọn xuất tài liệu</string>
+
+    <!-- Frame 4: Tạo Flashcard Ôn tập -->
+    <string name="flashcard_title">Tạo Flashcard Ôn tập</string>
+    <string name="flashcard_banner_title">Tạo Flashcard thông minh với AI</string>
+    <string name="flashcard_banner_desc">Tự động sinh cặp Hỏi – Đáp chuẩn Active Recall từ slide vừa quét hoặc node Lỗ hổng.</string>
+    <string name="flashcard_banner_cta">✨ Sinh tự động từ AI</string>
+    <string name="flashcard_section_subject">MÔN HỌC &amp; NODE TRI THỨC</string>
+    <string name="flashcard_chip_cs202">CS202 • CTDL</string>
+    <string name="flashcard_chip_math204">MATH204</string>
+    <string name="flashcard_chip_cs201">CS201</string>
+    <string name="flashcard_linked_cs202">Node liên kết: Thuật toán Dijkstra (Mong manh)</string>
+    <string name="flashcard_linked_math204">Node liên kết: Ma trận Hiệp phương sai (Lỗ hổng)</string>
+    <string name="flashcard_linked_cs201">Node liên kết: Pipeline CPU &amp; Hazard (Đã củng cố)</string>
+    <string name="flashcard_section_front">MẶT TRƯỚC (CÂU HỎI / GỢI Ý)</string>
+    <string name="flashcard_front_label">Câu hỏi mặt trước</string>
+    <string name="flashcard_front_hint">Tại sao Dijkstra không chạy với trọng số âm?</string>
+    <string name="flashcard_front_helper">Gợi ý: Viết ngắn gọn 1 ý chính</string>
+    <string name="flashcard_front_error">Vui lòng nhập câu hỏi mặt trước</string>
+    <string name="flashcard_section_back">MẶT SAU (ĐÁP ÁN &amp; GIẢI THÍCH)</string>
+    <string name="flashcard_back_label">Đáp án mặt sau</string>
+    <string name="flashcard_back_hint">Vì đỉnh đã chốt giả định tối ưu, cạnh âm làm sai.</string>
+    <string name="flashcard_back_helper">Có thể kèm ví dụ minh họa hoặc công thức</string>
+    <string name="flashcard_back_error">Vui lòng nhập đáp án mặt sau</string>
+    <string name="flashcard_difficulty_label">Độ khó khởi tạo (SM-2)</string>
+    <string name="flashcard_diff_easy">Dễ</string>
+    <string name="flashcard_diff_medium">Trung bình</string>
+    <string name="flashcard_diff_hard">Khó</string>
+    <string name="flashcard_opt_sm2_title">Đưa vào Spaced Repetition</string>
+    <string name="flashcard_opt_sm2_sub">Tự động lên lịch nhắc ôn theo thuật toán SM-2</string>
+    <string name="flashcard_opt_reverse_title">Tạo thêm thẻ đảo chiều</string>
+    <string name="flashcard_opt_reverse_sub">Sinh thêm 1 thẻ hỏi ngược từ đáp án</string>
+    <string name="flashcard_btn_save_start">Lưu Flashcard &amp; Bắt đầu ôn</string>
+    <string name="flashcard_btn_save_next">Lưu &amp; Tạo thẻ tiếp theo</string>
+    <string name="flashcard_saved_next_notice">Đã kiểm tra hợp lệ và làm mới biểu mẫu thẻ tiếp theo (chưa lưu vào SQLite)</string>
+
+    <!-- Frame 5: Spaced Repetition & Nhắc nhở Ôn tập -->
+    <string name="spaced_title">Spaced Repetition</string>
+    <string name="spaced_queue_title">Hàng đợi ôn tập hôm nay</string>
+    <string name="spaced_badge_sm2">SM-2 Active</string>
+    <string name="spaced_stat_due_label">Đến hạn</string>
+    <string name="spaced_stat_due_value">18 thẻ</string>
+    <string name="spaced_stat_learning_label">Đang nhớ</string>
+    <string name="spaced_stat_learning_value">64 thẻ</string>
+    <string name="spaced_stat_mastered_label">Thành thạo</string>
+    <string name="spaced_stat_mastered_value">142 thẻ</string>
+    <string name="spaced_progress_label">Tiến độ hôm nay: 6 / 18 thẻ đã ôn (33%)</string>
+    <string name="spaced_btn_start">Bắt đầu phiên ôn 18 thẻ (≈ 6 phút)</string>
+    <string name="spaced_reminder_title">Nhắc nhở ôn tập thông minh</string>
+    <string name="spaced_push_title">Thông báo đẩy hàng ngày</string>
+    <string name="spaced_push_sub">Nhắc lúc 20:00 khi có thẻ chạm ngưỡng quên</string>
+    <string name="spaced_forgetting_title">Cảnh báo Đường cong Quên lãng</string>
+    <string name="spaced_forgetting_sub">Báo sớm khi độ bền trí nhớ giảm dưới 70%</string>
+    <string name="spaced_time_label">Khung giờ nhắc mặc định</string>
+    <string name="spaced_time_morning">07:30 Sáng</string>
+    <string name="spaced_time_noon">12:30 Trưa</string>
+    <string name="spaced_time_evening">20:00 Tối</string>
+    <string name="spaced_schedule_title">Lịch lặp lại dự kiến (SM-2)</string>
+    <string name="spaced_item1_title">Ma trận Hiệp phương sai</string>
+    <string name="spaced_item1_sub">MATH204 • Ôn lại sau 10 phút (Lỗ hổng)</string>
+    <string name="spaced_item1_badge">Hôm nay • 8 thẻ</string>
+    <string name="spaced_item2_title">Thuật toán Dijkstra</string>
+    <string name="spaced_item2_sub">CS202 • Chu kỳ lặp +1 ngày (Mức: Khó)</string>
+    <string name="spaced_item2_badge">Ngày mai • 6 thẻ</string>
+    <string name="spaced_item3_title">Pipeline CPU &amp; Hazard</string>
+    <string name="spaced_item3_sub">CS201 • Chu kỳ lặp +7 ngày (Mức: Dễ)</string>
+    <string name="spaced_item3_badge">Thứ 5 • 4 thẻ</string>
 </resources>

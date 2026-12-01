@@ -9,11 +9,16 @@ This catalog reflects the checked-out app after the 27 November 2026 architectur
 | `KnowledgeOrbView` | `app/src/main/java/com/example/ltud/feature/welcome/KnowledgeOrbView.java` | Draws the animated and draggable welcome illustration; used in `activity_welcome.xml` | XML tag with the full class name | Feature-specific Canvas view, not a general graph viewer; animation is cancelled on detach. |
 | Welcome feature row | `app/src/main/res/layout/item_welcome_feature.xml` | Displays one title, description, and symbol in the welcome flow; inflated by `WelcomeActivity` | Set `tvFeatureIcon`, `tvFeatureTitle`, `tvFeatureDescription` after inflation | Feature-specific; does not provide a generic card API. |
 | `Theme.LTUD` | `app/src/main/res/values/themes.xml`, `app/src/main/res/values-night/themes.xml` | Material 3 DayNight theme used by the application | `@style/Theme.LTUD` in Manifest | Reuse theme attributes and `values/colors.xml` tokens; onboarding palette is current visual baseline. |
+| `component_lg_top_bar` | `app/src/main/res/layout/component_lg_top_bar.xml` | Shared 64dp top app bar used by `SubjectsFragment`, `ReviewAnalyticsFragment`, `CreateFlashcardFragment`, and `SpacedRepetitionFragment` | `<include android:id="@+id/topBar" layout="@layout/component_lg_top_bar" />`; set `tvTopBarTitle` | Expects host Fragment/Activity to bind `btnTopBarSearch` and `btnTopBarAvatar`. |
+| `KnowledgeGraphCanvasView` | `app/src/main/java/com/example/ltud/feature/graph/KnowledgeGraphCanvasView.java` | Interactive 2D topological graph canvas with pan, pinch-zoom, recenter, status filter, and node tap selection; used in `fragment_knowledge_graph.xml` | XML tag with full class name; `zoomIn()`, `zoomOut()`, `recenter()`, `setStatusFilter()`, `setOnNodeSelectedListener()` | Feature-specific UI preview canvas with seeded sample nodes/edges; not yet backed by SQLite `GraphDao`. |
 
 ## Existing screen owners
 
 - `feature/welcome/WelcomeActivity.java` owns three-step navigation, dots, guest entry, and `EXTRA_FORCE_SHOW` replay. Its step content is feature-specific.
-- `feature/home/MainActivity.java` owns the current guest placeholder and replay button.
+- `feature/home/MainActivity.java` owns the 4-tab `BottomNavigationView` host (`HomeFragment`, `SubjectsFragment`, `ReviewAnalyticsFragment`, `ProfilePlaceholderFragment`) and navigation helpers to `KnowledgeGraphFragment`, `CreateFlashcardFragment`, and `SpacedRepetitionFragment`.
+- `feature/subjects/SubjectsFragment.java` owns the subject library UI, search/sort filtering, and quick detail tabs (`item_subject_card.xml`, `item_subject_slide.xml`).
+- `feature/graph/KnowledgeGraphFragment.java` owns the 2D knowledge graph screen and selected node context card.
+- `feature/review/ReviewAnalyticsFragment.java`, `CreateFlashcardFragment.java`, and `SpacedRepetitionFragment.java` own the review analytics, flashcard creation form, and SM-2 queue/reminder UI screens.
 
 ## Before adding a component
 

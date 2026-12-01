@@ -14,4 +14,62 @@
     <color name="welcome_amber">#FBBF24</color>
     <color name="welcome_glow_outer">#644338CA</color>
     <color name="welcome_glow_inner">#96C3C0FF</color>
+
+    <!-- LearnGraph UI tokens (Section 03) -->
+    <color name="lg_primary">#2A14B4</color>
+    <color name="lg_primary_accent">#4338CA</color>
+    <color name="lg_primary_container">#E3DFFF</color>
+    <color name="lg_on_primary">#FFFFFF</color>
+    <color name="lg_on_primary_container">#100069</color>
+    <color name="lg_primary_tint_05">#0D2A14B4</color>
+    <color name="lg_primary_tint_10">#1A2A14B4</color>
+    <color name="lg_primary_tint_20">#332A14B4</color>
+
+    <color name="lg_surface">#F8F9FF</color>
+    <color name="lg_surface_card">#FFFFFF</color>
+    <color name="lg_surface_subtle">#EFF4FF</color>
+    <color name="lg_surface_pill">#E5EEFF</color>
+    <color name="lg_surface_pill_info">#DCE9FF</color>
+    <color name="lg_surface_nav">#F3EDF7</color>
+    <color name="lg_border_subtle">#C7C4D7</color>
+    <color name="lg_border_card">#E5EEFF</color>
+    <color name="lg_subject_blue_bg">#D3E4FE</color>
+
+    <color name="lg_text_primary">#0B1C30</color>
+    <color name="lg_text_secondary">#464554</color>
+    <color name="lg_text_muted">#777586</color>
+    <color name="lg_cta_subtitle">#C1BEFF</color>
+
+    <color name="lg_mastered">#006C49</color>
+    <color name="lg_mastered_container">#6CF8BB</color>
+    <color name="lg_mastered_container_soft">#666CF8BB</color>
+    <color name="lg_mastered_text">#005236</color>
+    <color name="lg_fragile">#FFB95F</color>
+    <color name="lg_fragile_container">#FFDDB8</color>
+    <color name="lg_fragile_text">#553300</color>
+    <color name="lg_fragile_dot">#744800</color>
+    <color name="lg_gap">#BA1A1A</color>
+    <color name="lg_gap_container">#FFDAD6</color>
+    <color name="lg_gap_text">#93000A</color>
+    <color name="lg_unexplored">#777586</color>
+
+    <color name="lg_graph_canvas_bg">#181A1F</color>
+    <color name="lg_graph_canvas_border">#CC333845</color>
+    <color name="lg_graph_badge_bg">#E624262E</color>
+    <color name="lg_graph_badge_border">#99474D5C</color>
+    <color name="lg_graph_text_bright">#FAFAFF</color>
+    <color name="lg_graph_text_mid">#E0BFC7D6</color>
+    <color name="lg_graph_text_dim">#B8858FA1</color>
+    <color name="lg_graph_edge">#4D64748B</color>
+    <color name="lg_graph_edge_active">#99818CF8</color>
+    <color name="lg_graph_node_gap">#EF4444</color>
+    <color name="lg_graph_node_fragile">#F59E0B</color>
+    <color name="lg_graph_node_mastered">#10B981</color>
+    <color name="lg_graph_node_unexplored">#64748B</color>
+
+    <color name="lg_overlay_white_10">#1AFFFFFF</color>
+    <color name="lg_overlay_white_20">#33FFFFFF</color>
+    <color name="lg_nav_active_indicator">#E8DEF8</color>
+    <color name="lg_nav_icon_active">#2A14B4</color>
+    <color name="lg_nav_icon_inactive">#49454F</color>
 </resources>

@@ -1,5 +1,18 @@
 # Project status
 
+## Verified Figma section 03 UI implementation — 30 November 2026
+
+- Implemented the native Android (Java 11 + XML Views + Material 3) UI for all 5 frames in Figma section `7:4` (`LearnGraph-AI-App-UI-UX`):
+  1. `SubjectsFragment` (`fragment_subjects.xml`, `item_subject_card.xml`, `item_subject_slide.xml`) with live search/sort filtering, subject selection, and 3-segment detail tabs.
+  2. `KnowledgeGraphFragment` (`fragment_knowledge_graph.xml`, `KnowledgeGraphCanvasView.java`) with pan/pinch-zoom/recenter, status filter pills, 24-node interactive canvas, and dynamic selected-node diagnostic card.
+  3. `ReviewAnalyticsFragment` (`fragment_review_analytics.xml`, `item_review_due_card.xml`, `item_weak_concept.xml`) with 7-day streak strip, due review cards, Ebbinghaus sparkline bars, weak concept rows, and cheat-sheet export banner.
+  4. `CreateFlashcardFragment` (`fragment_create_flashcard.xml`) with AI banner, subject/difficulty `ChipGroup`s, outlined `TextInputLayout` validation, and SM-2/reverse switches.
+  5. `SpacedRepetitionFragment` (`fragment_spaced_repetition.xml`) with SM-2 queue stats, `LinearProgressIndicator`, reminder switches/time chips, and upcoming schedule rows.
+- Extended `MainActivity` (`activity_main.xml`, `menu_bottom_nav.xml`) with a 4-tab `BottomNavigationView` host (`HomeFragment`, `SubjectsFragment`, `ReviewAnalyticsFragment`, `ProfilePlaceholderFragment`) and navigation helpers, preserving `WelcomeActivity` and guest replay.
+- Added `lg_*` light/dark color tokens in `values/colors.xml` and `values-night/colors.xml`, shared dimensions in `values/dimens.xml`, shared drawables (`bg_lg_*`), `component_lg_top_bar.xml`, and feature strings in `values/strings.xml`.
+- **UI-only scope**: All 5 screens currently render sample/preview data and show inline `Snackbar` notices for unimplemented SQLite/AI/PDF actions; no database, repository, or backend API was added.
+- `assembleDebug` and `lintDebug` passed (`BUILD SUCCESSFUL`) when invoked via `gradle-wrapper.jar` with `-Pandroid.overridePathCheck=true` (required because the Windows workspace path contains non-ASCII characters). `testDebugUnitTest` failed to start `ExampleUnitTest` in this environment (`Could not execute test class`), and device/emulator visual verification was not run.
+
 ## Verified implementation guidance — 28 November 2026
 
 - Revised all nine `docs/patterns/` files as coding-agent procedures: each now directs when to reuse or create code, where it belongs, the implementation sequence, and the evidence to collect. Future examples remain explicitly uncompiled and absent from production source.

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="lg_screen_padding">16dp</dimen>
+    <dimen name="lg_card_radius">16dp</dimen>
+    <dimen name="lg_card_radius_sm">12dp</dimen>
+    <dimen name="lg_pill_radius">999dp</dimen>
+    <dimen name="lg_header_height">64dp</dimen>
+    <dimen name="lg_min_touch_target">48dp</dimen>
+</resources>
