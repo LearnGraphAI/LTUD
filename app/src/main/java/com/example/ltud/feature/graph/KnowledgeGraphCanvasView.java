@@ -16,7 +16,9 @@ import androidx.core.content.ContextCompat;
 import com.example.ltud.R;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class KnowledgeGraphCanvasView extends View {
 
@@ -35,7 +37,7 @@ public class KnowledgeGraphCanvasView extends View {
         public final float radiusDp;
         public final int status;
 
-        GraphNode(String id, String label, String meta, float normX, float normY, float radiusDp, int status) {
+        public GraphNode(String id, String label, String meta, float normX, float normY, float radiusDp, int status) {
             this.id = id;
             this.label = label;
             this.meta = meta;
@@ -43,6 +45,26 @@ public class KnowledgeGraphCanvasView extends View {
             this.normY = normY;
             this.radiusDp = radiusDp;
             this.status = status;
+        }
+    }
+
+    public static final class GraphEdge {
+        public final String sourceId;
+        public final String targetId;
+
+        public GraphEdge(@NonNull String sourceId, @NonNull String targetId) {
+            this.sourceId = sourceId;
+            this.targetId = targetId;
+        }
+    }
+
+    public static final class GraphData {
+        public final List<GraphNode> nodes;
+        public final List<GraphEdge> edges;
+
+        public GraphData(@NonNull List<GraphNode> nodes, @NonNull List<GraphEdge> edges) {
+            this.nodes = nodes;
+            this.edges = edges;
         }
     }
 
@@ -70,7 +92,7 @@ public class KnowledgeGraphCanvasView extends View {
     private float downTouchX;
     private float downTouchY;
     private boolean isDragging;
-    private int selectedIndex = 0;
+    private int selectedIndex = -1;
     private int statusFilter = STATUS_ALL;
 
     private int colorGap;
@@ -128,50 +150,42 @@ public class KnowledgeGraphCanvasView extends View {
                 return true;
             }
         });
-
-        seedGraphData();
     }
 
-    private void seedGraphData() {
+    public void setGraphData(@NonNull GraphData data) {
+        setGraphData(data.nodes, data.edges);
+    }
+
+    public void setGraphData(@NonNull List<GraphNode> nodeList, @Nullable List<GraphEdge> edgeList) {
         nodes.clear();
         edges.clear();
 
-        // Index 0: center selected node
-        nodes.add(new GraphNode("n-dp", "Quy hoạch động (42%)", "Tầng 2 • Khái niệm Cốt lõi", 0.52f, 0.52f, 9.5f, STATUS_GAP));
-        nodes.add(new GraphNode("n-rec", "Đệ quy & Quay lui", "Tầng 1 • Tiền đề trực tiếp", 0.48f, 0.28f, 7.5f, STATUS_FRAGILE));
-        nodes.add(new GraphNode("n-arr", "Mảng & Con trỏ", "Tầng 0 • Nền tảng", 0.29f, 0.24f, 6.0f, STATUS_MASTERED));
-        nodes.add(new GraphNode("n-bfs", "Đồ thị BFS/DFS", "Tầng 1 • Khái niệm Cốt lõi", 0.24f, 0.51f, 8.0f, STATUS_MASTERED));
-        nodes.add(new GraphNode("n-bell", "Bellman-Ford (30%)", "Tầng 2 • Đường đi ngắn nhất", 0.28f, 0.78f, 7.0f, STATUS_GAP));
-        nodes.add(new GraphNode("n-hash", "Hash Table", "Tầng 1 • Cấu trúc Băm", 0.76f, 0.26f, 5.5f, STATUS_FRAGILE));
-        nodes.add(new GraphNode("n-tree", "Cây nhị phân", "Tầng 1 • Cấu trúc Cây", 0.36f, 0.39f, 5.5f, STATUS_MASTERED));
-        nodes.add(new GraphNode("n-knap", "Balo 0/1", "Tầng 2 • Bài toán DP", 0.68f, 0.43f, 5.0f, STATUS_GAP));
-        nodes.add(new GraphNode("n-bit", "Bitmask DP", "Tầng 3 • Nâng cao", 0.67f, 0.71f, 5.5f, STATUS_UNEXPLORED));
-        nodes.add(new GraphNode("n-dijk", "Dijkstra", "Tầng 2 • Đồ thị có trọng số", 0.45f, 0.82f, 6.0f, STATUS_UNEXPLORED));
-        nodes.add(new GraphNode("n-memo", "Memoization", "Tầng 2 • Tối ưu đệ quy", 0.56f, 0.68f, 4.0f, STATUS_FRAGILE));
-        nodes.add(new GraphNode("n-lis", "LIS", "Tầng 2 • Dãy con tăng", 0.73f, 0.57f, 4.5f, STATUS_UNEXPLORED));
-        nodes.add(new GraphNode("n-coin", "Coin Change", "Tầng 2 • Bài toán DP", 0.86f, 0.51f, 4.0f, STATUS_UNEXPLORED));
-        nodes.add(new GraphNode("n-lcs", "LCS", "Tầng 2 • Xâu con chung", 0.82f, 0.65f, 4.0f, STATUS_UNEXPLORED));
-        nodes.add(new GraphNode("n-two", "Two Pointers", "Tầng 1 • Kỹ thuật mảng", 0.18f, 0.32f, 4.0f, STATUS_MASTERED));
-        nodes.add(new GraphNode("n-bin", "Binary Search", "Tầng 1 • Tìm kiếm", 0.34f, 0.15f, 4.0f, STATUS_MASTERED));
-        nodes.add(new GraphNode("n-back", "N-Queens", "Tầng 2 • Quay lui", 0.60f, 0.18f, 4.5f, STATUS_UNEXPLORED));
-        nodes.add(new GraphNode("n-trie", "Trie", "Tầng 2 • Cây tiền tố", 0.88f, 0.35f, 4.0f, STATUS_UNEXPLORED));
-        nodes.add(new GraphNode("n-bst", "BST", "Tầng 1 • Cây tìm kiếm", 0.15f, 0.44f, 4.0f, STATUS_MASTERED));
-        nodes.add(new GraphNode("n-topo", "Topo Sort", "Tầng 2 • DAG", 0.14f, 0.61f, 4.5f, STATUS_UNEXPLORED));
-        nodes.add(new GraphNode("n-dsu", "Union-Find", "Tầng 2 • Tập hợp rời", 0.34f, 0.64f, 4.5f, STATUS_UNEXPLORED));
-        nodes.add(new GraphNode("n-floyd", "Floyd-Warshall", "Tầng 3 • Mọi cặp đỉnh", 0.56f, 0.87f, 4.0f, STATUS_UNEXPLORED));
-        nodes.add(new GraphNode("n-mst", "Kruskal", "Tầng 2 • Cây khung nhỏ nhất", 0.18f, 0.87f, 4.0f, STATUS_UNEXPLORED));
-        nodes.add(new GraphNode("n-neg", "Chu trình âm", "Tầng 2 • Cảnh báo đồ thị", 0.38f, 0.73f, 4.0f, STATUS_GAP));
-
-        int[][] links = {
-                {0, 1}, {0, 7}, {0, 10}, {0, 11}, {0, 8}, {0, 3}, {0, 5},
-                {1, 2}, {1, 6}, {1, 16}, {2, 14}, {2, 15}, {2, 6},
-                {3, 6}, {3, 18}, {3, 19}, {3, 20}, {3, 4}, {3, 9},
-                {4, 9}, {4, 22}, {4, 23}, {9, 21}, {9, 23},
-                {7, 11}, {7, 12}, {11, 13}, {8, 10}, {8, 13}, {5, 16}, {5, 17}
-        };
-        for (int[] link : links) {
-            edges.add(link);
+        Map<String, Integer> idToIndex = new HashMap<>();
+        for (GraphNode node : nodeList) {
+            if (node == null) {
+                continue;
+            }
+            if (node.id != null) {
+                idToIndex.put(node.id, nodes.size());
+            }
+            nodes.add(node);
         }
+
+        if (edgeList != null) {
+            for (GraphEdge edge : edgeList) {
+                if (edge == null || edge.sourceId == null || edge.targetId == null) {
+                    continue;
+                }
+                Integer from = idToIndex.get(edge.sourceId);
+                Integer to = idToIndex.get(edge.targetId);
+                if (from != null && to != null) {
+                    edges.add(new int[]{from, to});
+                }
+            }
+        }
+
+        selectedIndex = nodes.isEmpty() ? -1 : 0;
+        invalidate();
     }
 
     public void setOnNodeSelectedListener(@Nullable OnNodeSelectedListener listener) {
@@ -213,6 +227,9 @@ public class KnowledgeGraphCanvasView extends View {
         canvas.translate(-w * 0.5f, -h * 0.5f);
 
         for (int[] edge : edges) {
+            if (edge == null || edge.length < 2 || edge[0] < 0 || edge[0] >= nodes.size() || edge[1] < 0 || edge[1] >= nodes.size()) {
+                continue;
+            }
             GraphNode a = nodes.get(edge[0]);
             GraphNode b = nodes.get(edge[1]);
             boolean touchesSelected = edge[0] == selectedIndex || edge[1] == selectedIndex;

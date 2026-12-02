@@ -61,6 +61,8 @@ public final class KnowledgeGraphFragment extends Fragment {
             tvSubjectPill.setText(getArguments().getString(ARG_SUBJECT_NAME, getString(R.string.graph_subject_pill)));
         }
 
+        // Temporary mock payload; replace with mapped backend GraphData response when API is wired.
+        canvasView.setGraphData(MockKnowledgeGraphData.getDefaultGraph());
         renderDefaultDiagnosticText();
         setupListeners(view);
     }
