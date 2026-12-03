@@ -1,7 +1,6 @@
 package com.example.ltud.feature.review;
 
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.View;
 import android.widget.TextView;
 
@@ -10,6 +9,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
+import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.feature.home.MainActivity;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.snackbar.Snackbar;
@@ -24,6 +24,12 @@ public final class CreateFlashcardFragment extends Fragment {
     private TextInputLayout tilBack;
     private TextInputEditText edtFront;
     private TextInputEditText edtBack;
+    private ChipGroup chipSubjects;
+    private View btnTopBarSearch;
+    private View btnTopBarAvatar;
+    private View btnAiGenerateFlashcard;
+    private View btnSaveAndStart;
+    private View btnSaveAndNext;
 
     public CreateFlashcardFragment() {
         super(R.layout.fragment_create_flashcard);
@@ -33,7 +39,11 @@ public final class CreateFlashcardFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         root = view;
+        initViews(view);
+        setupListeners();
+    }
 
+    private void initViews(@NonNull View view) {
         TextView tvTopBarTitle = view.findViewById(R.id.tvTopBarTitle);
         tvTopBarTitle.setText(R.string.flashcard_title);
 
@@ -42,8 +52,15 @@ public final class CreateFlashcardFragment extends Fragment {
         tilBack = view.findViewById(R.id.tilFlashcardBack);
         edtFront = view.findViewById(R.id.edtFlashcardFront);
         edtBack = view.findViewById(R.id.edtFlashcardBack);
+        chipSubjects = view.findViewById(R.id.chipGroupSubjects);
+        btnTopBarSearch = view.findViewById(R.id.btnTopBarSearch);
+        btnTopBarAvatar = view.findViewById(R.id.btnTopBarAvatar);
+        btnAiGenerateFlashcard = view.findViewById(R.id.btnAiGenerateFlashcard);
+        btnSaveAndStart = view.findViewById(R.id.btnSaveAndStart);
+        btnSaveAndNext = view.findViewById(R.id.btnSaveAndNext);
+    }
 
-        ChipGroup chipSubjects = view.findViewById(R.id.chipGroupSubjects);
+    private void setupListeners() {
         chipSubjects.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) return;
             int id = checkedIds.get(0);
@@ -56,21 +73,21 @@ public final class CreateFlashcardFragment extends Fragment {
             }
         });
 
-        view.findViewById(R.id.btnTopBarSearch).setOnClickListener(v -> showPreviewNotice(v));
-        view.findViewById(R.id.btnTopBarAvatar).setOnClickListener(v -> {
+        btnTopBarSearch.setOnClickListener(v -> showPreviewNotice(v));
+        btnTopBarAvatar.setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
                 ((MainActivity) getActivity()).selectTab(R.id.nav_profile);
             }
         });
-        view.findViewById(R.id.btnAiGenerateFlashcard).setOnClickListener(v -> showPreviewNotice(v));
+        btnAiGenerateFlashcard.setOnClickListener(v -> showPreviewNotice(v));
 
-        view.findViewById(R.id.btnSaveAndStart).setOnClickListener(v -> {
+        btnSaveAndStart.setOnClickListener(v -> {
             if (validateInputs() && getActivity() instanceof MainActivity) {
                 ((MainActivity) getActivity()).openSpacedRepetition();
             }
         });
 
-        view.findViewById(R.id.btnSaveAndNext).setOnClickListener(v -> {
+        btnSaveAndNext.setOnClickListener(v -> {
             if (validateInputs()) {
                 edtFront.setText("");
                 edtBack.setText("");
@@ -80,24 +97,11 @@ public final class CreateFlashcardFragment extends Fragment {
     }
 
     private boolean validateInputs() {
-        String front = edtFront.getText() != null ? edtFront.getText().toString().trim() : "";
-        String back = edtBack.getText() != null ? edtBack.getText().toString().trim() : "";
-        boolean valid = true;
-
-        if (TextUtils.isEmpty(front)) {
-            tilFront.setError(getString(R.string.flashcard_front_error));
-            valid = false;
-        } else {
-            tilFront.setError(null);
-        }
-
-        if (TextUtils.isEmpty(back)) {
-            tilBack.setError(getString(R.string.flashcard_back_error));
-            valid = false;
-        } else {
-            tilBack.setError(null);
-        }
-        return valid;
+        boolean isFrontValid = FormValidator.validateRequired(
+                tilFront, edtFront, R.string.flashcard_front_error);
+        boolean isBackValid = FormValidator.validateRequired(
+                tilBack, edtBack, R.string.flashcard_back_error);
+        return isFrontValid && isBackValid;
     }
 
     private void showPreviewNotice(@NonNull View anchor) {
@@ -114,6 +118,12 @@ public final class CreateFlashcardFragment extends Fragment {
         tilBack = null;
         edtFront = null;
         edtBack = null;
+        chipSubjects = null;
+        btnTopBarSearch = null;
+        btnTopBarAvatar = null;
+        btnAiGenerateFlashcard = null;
+        btnSaveAndStart = null;
+        btnSaveAndNext = null;
         super.onDestroyView();
     }
 }

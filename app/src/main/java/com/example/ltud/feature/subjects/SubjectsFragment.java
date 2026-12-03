@@ -34,7 +34,7 @@ public final class SubjectsFragment extends Fragment {
     private static final String STATE_SORT_COVERAGE = "state_sort_coverage";
     private static final String STATE_DETAIL_TAB = "state_detail_tab";
 
-    private static final class SubjectItem {
+    static final class SubjectItem {
         final String code;
         final int titleRes;
         final int credits;
@@ -111,14 +111,8 @@ public final class SubjectsFragment extends Fragment {
 
     private void initSubjectsData() {
         allSubjects.clear();
-        allSubjects.add(new SubjectItem("CS202", R.string.subject_cs202_name, 4, 3, 18, 78,
-                R.drawable.ic_subject_dsa, R.drawable.bg_lg_icon_box_primary, R.color.lg_primary, false));
-        allSubjects.add(new SubjectItem("MATH204", R.string.subject_math204_name, 3, 1, 14, 92,
-                R.drawable.ic_subject_math, R.drawable.bg_lg_icon_box_mastered, R.color.lg_mastered, true));
-        allSubjects.add(new SubjectItem("CS201", R.string.subject_cs201_name, 4, 5, 22, 64,
-                R.drawable.ic_subject_cpu, R.drawable.bg_lg_icon_box_fragile, R.color.lg_fragile_text, false));
-        allSubjects.add(new SubjectItem("CS301", R.string.subject_cs301_name, 3, 2, 16, 85,
-                R.drawable.ic_subject_db, R.drawable.bg_lg_icon_box_blue, R.color.lg_primary, false));
+        // Temporary mock payload; replace with local SubjectDao/repository data when wired.
+        allSubjects.addAll(MockSubjectsData.getDefaultSubjects());
     }
 
     private void bindViews(@NonNull View view) {

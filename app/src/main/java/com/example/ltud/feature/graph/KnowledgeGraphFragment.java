@@ -29,6 +29,18 @@ public final class KnowledgeGraphFragment extends Fragment {
     private TextView tvNodeSeverity;
     private View badgeNodeSeverity;
     private TextView tvDiagnosticSummary;
+    private TextView tvSubjectPill;
+    private View btnGraphZoomIn;
+    private View btnGraphZoomOut;
+    private View btnGraphRecenter;
+    private View filterAll;
+    private View filterGap;
+    private View filterFragile;
+    private View filterMastered;
+    private View btnGraphSubjectPicker;
+    private View btnAskAiTutor;
+    private View btnStudyNow;
+    private View btnGraphAvatar;
 
     public KnowledgeGraphFragment() {
         super(R.layout.fragment_knowledge_graph);
@@ -48,15 +60,8 @@ public final class KnowledgeGraphFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         root = view;
+        initViews(view);
 
-        canvasView = view.findViewById(R.id.knowledgeGraphCanvas);
-        tvSelectedNodeTitle = view.findViewById(R.id.tvSelectedNodeTitle);
-        tvSelectedNodeMeta = view.findViewById(R.id.tvSelectedNodeMeta);
-        tvNodeSeverity = view.findViewById(R.id.tvNodeSeverity);
-        badgeNodeSeverity = view.findViewById(R.id.badgeNodeSeverity);
-        tvDiagnosticSummary = view.findViewById(R.id.tvDiagnosticSummary);
-
-        TextView tvSubjectPill = view.findViewById(R.id.tvGraphSubjectPill);
         if (getArguments() != null && getArguments().containsKey(ARG_SUBJECT_NAME)) {
             tvSubjectPill.setText(getArguments().getString(ARG_SUBJECT_NAME, getString(R.string.graph_subject_pill)));
         }
@@ -64,23 +69,47 @@ public final class KnowledgeGraphFragment extends Fragment {
         // Temporary mock payload; replace with mapped backend GraphData response when API is wired.
         canvasView.setGraphData(MockKnowledgeGraphData.getDefaultGraph());
         renderDefaultDiagnosticText();
-        setupListeners(view);
+        setupListeners();
     }
 
-    private void setupListeners(@NonNull View view) {
-        view.findViewById(R.id.btnGraphZoomIn).setOnClickListener(v -> canvasView.zoomIn());
-        view.findViewById(R.id.btnGraphZoomOut).setOnClickListener(v -> canvasView.zoomOut());
-        view.findViewById(R.id.btnGraphRecenter).setOnClickListener(v -> canvasView.recenter());
+    private void initViews(@NonNull View view) {
+        canvasView = view.findViewById(R.id.knowledgeGraphCanvas);
+        tvSelectedNodeTitle = view.findViewById(R.id.tvSelectedNodeTitle);
+        tvSelectedNodeMeta = view.findViewById(R.id.tvSelectedNodeMeta);
+        tvNodeSeverity = view.findViewById(R.id.tvNodeSeverity);
+        badgeNodeSeverity = view.findViewById(R.id.badgeNodeSeverity);
+        tvDiagnosticSummary = view.findViewById(R.id.tvDiagnosticSummary);
+        tvSubjectPill = view.findViewById(R.id.tvGraphSubjectPill);
 
-        view.findViewById(R.id.filterAll).setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphCanvasView.STATUS_ALL));
-        view.findViewById(R.id.filterGap).setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphCanvasView.STATUS_GAP));
-        view.findViewById(R.id.filterFragile).setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphCanvasView.STATUS_FRAGILE));
-        view.findViewById(R.id.filterMastered).setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphCanvasView.STATUS_MASTERED));
+        btnGraphZoomIn = view.findViewById(R.id.btnGraphZoomIn);
+        btnGraphZoomOut = view.findViewById(R.id.btnGraphZoomOut);
+        btnGraphRecenter = view.findViewById(R.id.btnGraphRecenter);
 
-        view.findViewById(R.id.btnGraphSubjectPicker).setOnClickListener(v -> showPreviewNotice(v));
-        view.findViewById(R.id.btnAskAiTutor).setOnClickListener(v -> showPreviewNotice(v));
-        view.findViewById(R.id.btnStudyNow).setOnClickListener(v -> showPreviewNotice(v));
-        view.findViewById(R.id.btnGraphAvatar).setOnClickListener(v -> {
+        filterAll = view.findViewById(R.id.filterAll);
+        filterGap = view.findViewById(R.id.filterGap);
+        filterFragile = view.findViewById(R.id.filterFragile);
+        filterMastered = view.findViewById(R.id.filterMastered);
+
+        btnGraphSubjectPicker = view.findViewById(R.id.btnGraphSubjectPicker);
+        btnAskAiTutor = view.findViewById(R.id.btnAskAiTutor);
+        btnStudyNow = view.findViewById(R.id.btnStudyNow);
+        btnGraphAvatar = view.findViewById(R.id.btnGraphAvatar);
+    }
+
+    private void setupListeners() {
+        btnGraphZoomIn.setOnClickListener(v -> canvasView.zoomIn());
+        btnGraphZoomOut.setOnClickListener(v -> canvasView.zoomOut());
+        btnGraphRecenter.setOnClickListener(v -> canvasView.recenter());
+
+        filterAll.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphCanvasView.STATUS_ALL));
+        filterGap.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphCanvasView.STATUS_GAP));
+        filterFragile.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphCanvasView.STATUS_FRAGILE));
+        filterMastered.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphCanvasView.STATUS_MASTERED));
+
+        btnGraphSubjectPicker.setOnClickListener(v -> showPreviewNotice(v));
+        btnAskAiTutor.setOnClickListener(v -> showPreviewNotice(v));
+        btnStudyNow.setOnClickListener(v -> showPreviewNotice(v));
+        btnGraphAvatar.setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
                 ((MainActivity) getActivity()).selectTab(R.id.nav_profile);
             }
@@ -158,6 +187,18 @@ public final class KnowledgeGraphFragment extends Fragment {
         tvNodeSeverity = null;
         badgeNodeSeverity = null;
         tvDiagnosticSummary = null;
+        tvSubjectPill = null;
+        btnGraphZoomIn = null;
+        btnGraphZoomOut = null;
+        btnGraphRecenter = null;
+        filterAll = null;
+        filterGap = null;
+        filterFragile = null;
+        filterMastered = null;
+        btnGraphSubjectPicker = null;
+        btnAskAiTutor = null;
+        btnStudyNow = null;
+        btnGraphAvatar = null;
         super.onDestroyView();
     }
 }

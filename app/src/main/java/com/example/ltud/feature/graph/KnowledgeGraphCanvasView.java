@@ -28,6 +28,33 @@ public class KnowledgeGraphCanvasView extends View {
     public static final int STATUS_MASTERED = 3;
     public static final int STATUS_UNEXPLORED = 4;
 
+    private static final float MIN_SCALE = 0.65f;
+    private static final float MAX_SCALE = 2.4f;
+    private static final float DEFAULT_SCALE = 1.0f;
+    private static final float ZOOM_STEP = 0.2f;
+    private static final float DEFAULT_PAN = 0f;
+
+    private static final float DRAG_THRESHOLD_DP = 6f;
+    private static final float TAP_HIT_RADIUS_DP = 24f;
+
+    private static final float EDGE_STROKE_DP = 1.2f;
+    private static final float ACTIVE_EDGE_STROKE_DP = 1.8f;
+    private static final float SELECTED_RING_STROKE_DP = 2f;
+    private static final float SELECTED_RING_PADDING_DP = 2.5f;
+    private static final float LABEL_OFFSET_DP = 11f;
+    private static final float LABEL_SIZE_SELECTED_SP = 10.5f;
+    private static final float LABEL_SIZE_MAJOR_SP = 9.5f;
+    private static final float LABEL_SIZE_MINOR_SP = 8.2f;
+    private static final float MAJOR_NODE_RADIUS_DP = 7f;
+    private static final float MID_NODE_RADIUS_DP = 6f;
+
+    private static final int ALPHA_OPAQUE = 255;
+    private static final int ALPHA_ACTIVE_EDGE = 180;
+    private static final int ALPHA_NORMAL_EDGE = 90;
+    private static final int ALPHA_DIMMED_EDGE = 25;
+    private static final int ALPHA_DIMMED_NODE = 55;
+    private static final int ALPHA_DIMMED_LABEL = 65;
+
     public static final class GraphNode {
         public final String id;
         public final String label;
@@ -84,9 +111,9 @@ public class KnowledgeGraphCanvasView extends View {
     private ScaleGestureDetector scaleDetector;
     private OnNodeSelectedListener nodeSelectedListener;
 
-    private float scale = 1.0f;
-    private float panX = 0f;
-    private float panY = 0f;
+    private float scale = DEFAULT_SCALE;
+    private float panX = DEFAULT_PAN;
+    private float panY = DEFAULT_PAN;
     private float lastTouchX;
     private float lastTouchY;
     private float downTouchX;
@@ -128,16 +155,16 @@ public class KnowledgeGraphCanvasView extends View {
         colorTextDim = ContextCompat.getColor(context, R.color.lg_graph_text_dim);
 
         edgePaint.setColor(ContextCompat.getColor(context, R.color.lg_graph_edge));
-        edgePaint.setStrokeWidth(dp(1.2f));
+        edgePaint.setStrokeWidth(dp(EDGE_STROKE_DP));
         edgePaint.setStyle(Paint.Style.STROKE);
 
         activeEdgePaint.setColor(ContextCompat.getColor(context, R.color.lg_graph_edge_active));
-        activeEdgePaint.setStrokeWidth(dp(1.8f));
+        activeEdgePaint.setStrokeWidth(dp(ACTIVE_EDGE_STROKE_DP));
         activeEdgePaint.setStyle(Paint.Style.STROKE);
 
         nodePaint.setStyle(Paint.Style.FILL);
         ringPaint.setStyle(Paint.Style.STROKE);
-        ringPaint.setStrokeWidth(dp(2f));
+        ringPaint.setStrokeWidth(dp(SELECTED_RING_STROKE_DP));
         ringPaint.setColor(colorTextBright);
 
         labelPaint.setTextAlign(Paint.Align.CENTER);
@@ -145,7 +172,7 @@ public class KnowledgeGraphCanvasView extends View {
         scaleDetector = new ScaleGestureDetector(context, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
             @Override
             public boolean onScale(@NonNull ScaleGestureDetector detector) {
-                scale = Math.max(0.65f, Math.min(2.4f, scale * detector.getScaleFactor()));
+                scale = clampScale(scale * detector.getScaleFactor());
                 invalidate();
                 return true;
             }
@@ -198,20 +225,24 @@ public class KnowledgeGraphCanvasView extends View {
     }
 
     public void zoomIn() {
-        scale = Math.min(2.4f, scale + 0.2f);
+        scale = clampScale(scale + ZOOM_STEP);
         invalidate();
     }
 
     public void zoomOut() {
-        scale = Math.max(0.65f, scale - 0.2f);
+        scale = clampScale(scale - ZOOM_STEP);
         invalidate();
     }
 
     public void recenter() {
-        scale = 1.0f;
-        panX = 0f;
-        panY = 0f;
+        scale = DEFAULT_SCALE;
+        panX = DEFAULT_PAN;
+        panY = DEFAULT_PAN;
         invalidate();
+    }
+
+    private float clampScale(float targetScale) {
+        return Math.max(MIN_SCALE, Math.min(MAX_SCALE, targetScale));
     }
 
     @Override
@@ -234,7 +265,8 @@ public class KnowledgeGraphCanvasView extends View {
             GraphNode b = nodes.get(edge[1]);
             boolean touchesSelected = edge[0] == selectedIndex || edge[1] == selectedIndex;
             Paint p = touchesSelected ? activeEdgePaint : edgePaint;
-            p.setAlpha(isVisibleUnderFilter(a) && isVisibleUnderFilter(b) ? (touchesSelected ? 180 : 90) : 25);
+            int visibleEdgeAlpha = touchesSelected ? ALPHA_ACTIVE_EDGE : ALPHA_NORMAL_EDGE;
+            p.setAlpha(isVisibleUnderFilter(a) && isVisibleUnderFilter(b) ? visibleEdgeAlpha : ALPHA_DIMMED_EDGE);
             canvas.drawLine(a.normX * w, a.normY * h, b.normX * w, b.normY * h, p);
         }
 
@@ -246,19 +278,24 @@ public class KnowledgeGraphCanvasView extends View {
             float r = dp(node.radiusDp);
 
             nodePaint.setColor(getStatusColor(node.status));
-            nodePaint.setAlpha(visible ? 255 : 55);
+            nodePaint.setAlpha(visible ? ALPHA_OPAQUE : ALPHA_DIMMED_NODE);
             canvas.drawCircle(cx, cy, r, nodePaint);
 
             if (i == selectedIndex) {
-                ringPaint.setAlpha(255);
-                canvas.drawCircle(cx, cy, r + dp(2.5f), ringPaint);
+                ringPaint.setAlpha(ALPHA_OPAQUE);
+                canvas.drawCircle(cx, cy, r + dp(SELECTED_RING_PADDING_DP), ringPaint);
             }
 
-            labelPaint.setTextSize(sp(i == selectedIndex ? 10.5f : (node.radiusDp >= 7f ? 9.5f : 8.2f)));
+            float labelSp = i == selectedIndex
+                    ? LABEL_SIZE_SELECTED_SP
+                    : (node.radiusDp >= MAJOR_NODE_RADIUS_DP ? LABEL_SIZE_MAJOR_SP : LABEL_SIZE_MINOR_SP);
+            labelPaint.setTextSize(sp(labelSp));
             labelPaint.setFakeBoldText(i == selectedIndex);
-            labelPaint.setColor(i == selectedIndex ? colorTextBright : (node.radiusDp >= 6f ? colorTextMid : colorTextDim));
-            labelPaint.setAlpha(visible ? 255 : 65);
-            canvas.drawText(node.label, cx, cy + r + dp(11f), labelPaint);
+            labelPaint.setColor(i == selectedIndex
+                    ? colorTextBright
+                    : (node.radiusDp >= MID_NODE_RADIUS_DP ? colorTextMid : colorTextDim));
+            labelPaint.setAlpha(visible ? ALPHA_OPAQUE : ALPHA_DIMMED_LABEL);
+            canvas.drawText(node.label, cx, cy + r + dp(LABEL_OFFSET_DP), labelPaint);
         }
 
         canvas.restore();
@@ -297,7 +334,7 @@ public class KnowledgeGraphCanvasView extends View {
                 if (!scaleDetector.isInProgress()) {
                     float dx = event.getX() - lastTouchX;
                     float dy = event.getY() - lastTouchY;
-                    if (Math.hypot(event.getX() - downTouchX, event.getY() - downTouchY) > dp(6f)) {
+                    if (Math.hypot(event.getX() - downTouchX, event.getY() - downTouchY) > dp(DRAG_THRESHOLD_DP)) {
                         isDragging = true;
                     }
                     panX += dx;
@@ -335,7 +372,7 @@ public class KnowledgeGraphCanvasView extends View {
         float graphX = (touchX - (w * 0.5f + panX)) / scale + w * 0.5f;
         float graphY = (touchY - (h * 0.5f + panY)) / scale + h * 0.5f;
 
-        float hitRadius = dp(24f);
+        float hitRadius = dp(TAP_HIT_RADIUS_DP);
         int bestIndex = -1;
         float bestDist = Float.MAX_VALUE;
         for (int i = 0; i < nodes.size(); i++) {
