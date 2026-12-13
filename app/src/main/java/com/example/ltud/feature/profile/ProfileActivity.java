@@ -73,6 +73,7 @@ public class ProfileActivity extends AppCompatActivity {
     private int currentMasteryPercent = SAMPLE_MASTERY_PERCENT;
     private int currentConceptsCount = SAMPLE_CONCEPTS_COUNT;
     private boolean suppressSwitchCallbacks;
+    private boolean remoteStatsLoaded;
 
     private final ActivityResultLauncher<Intent> editProfileLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -152,6 +153,12 @@ public class ProfileActivity extends AppCompatActivity {
                 R.drawable.img_avatar_student
         );
 
+        if (!appPreferences.isGuestSelected() && !remoteStatsLoaded) {
+            tvProfileStreakValue.setText(R.string.remote_data_pending);
+            tvProfileMasteryValue.setText(R.string.remote_data_pending);
+            tvProfileConceptsValue.setText(R.string.remote_data_pending);
+            return;
+        }
         tvProfileStreakValue.setText(getResources().getQuantityString(
                 R.plurals.profile_stat_streak_days, currentStreakDays, currentStreakDays));
         tvProfileMasteryValue.setText(
@@ -178,6 +185,7 @@ public class ProfileActivity extends AppCompatActivity {
             if (isFinishing() || isDestroyed() || !result.isSuccess() || result.value == null) {
                 return;
             }
+            remoteStatsLoaded = true;
             currentStreakDays = result.value.currentStreakDays;
             currentMasteryPercent = (int) Math.round(result.value.averageRetentionPercent);
             currentConceptsCount = result.value.reviewedConceptsCount;

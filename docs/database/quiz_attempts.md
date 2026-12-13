@@ -3,15 +3,19 @@
 ## Metadata
 
 - Physical table: `public.quiz_attempts`
-- Baseline: `docker/init/001_schema.sql`
+- Historical reference: `docker/init/001_schema.sql` (absent from this Android checkout; not verified against the deployed backend).
 - ORM model: not supplied; inspect repository before implementation.
 - Migration revision: not established.
 
 ## Purpose and invariants
 
-Stores answers and root-cause feedback. Validate question belongs to node and root cause belongs to the same subject. Boolean is_correct maps to Android 0/1.
+Stores answers and root-cause feedback. Validate question belongs to node and root cause belongs to the same subject. No Android SQL Boolean mapping exists.
 
-## Columns, keys and constraints (authoritative baseline DDL)
+## Reference columns and relationships (not deployed DDL)
+
+PostgreSQL is backend-managed; Android uses REST only. The user-confirmed TIMESTAMPTZ migration is reflected in the reference types below. Actual ORM/schema, constraints, indexes and migrations require verification in backend source. This is not an Android schema or migration.
+
+API timestamps use ISO 8601 UTC, three fractional digits and Z; Android uses Instant and preserves nulls. IDs, durations, counters and JWT epoch seconds remain numeric. Only API_CONTRACT.md defines public fields/endpoints.
 
 ```sql
 CREATE TABLE quiz_attempts (
@@ -22,7 +26,7 @@ CREATE TABLE quiz_attempts (
     is_correct BOOLEAN NOT NULL,
     ai_feedback TEXT,
     root_cause_node_id BIGINT,
-    timestamp BIGINT NOT NULL,
+    timestamp TIMESTAMPTZ NOT NULL,
     FOREIGN KEY (node_id) REFERENCES concept_nodes(id) ON DELETE CASCADE,
     FOREIGN KEY (question_id) REFERENCES diagnostic_questions(id) ON DELETE CASCADE,
     FOREIGN KEY (root_cause_node_id) REFERENCES concept_nodes(id) ON DELETE SET NULL
@@ -50,5 +54,5 @@ CREATE INDEX idx_attempts_node_time ON quiz_attempts(node_id, timestamp DESC);
 ## Agent instructions
 
 - Read linked table specifications before changing relationships.
-- Preserve epoch milliseconds, identity IDs and database constraints.
-- Update both ends of affected references and the migration together.
+- Use Instant for contracted API timestamps; do not expose uncontracted columns. Preserve numeric IDs/durations and verify backend constraints.
+- Schema changes belong in the backend repository; no Android SQL or migrations.

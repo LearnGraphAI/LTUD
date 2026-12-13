@@ -7,12 +7,16 @@ import androidx.annotation.Nullable;
 
 import com.example.ltud.data.remote.ApiResponse;
 import com.example.ltud.data.remote.dto.FlashcardDto;
+import com.example.ltud.data.remote.dto.JsonHelper;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
+
 
 /** Repository for flashcard creation, due queue listing, and SM-2 review submission. */
 public final class FlashcardRepository {
@@ -23,7 +27,7 @@ public final class FlashcardRepository {
         public final int newIntervalDays;
         public final double easeFactor;
         public final int repetitions;
-        public final long nextReviewAt;
+        @NonNull public final Instant nextReviewAt;
 
         public ReviewOutcome(@NonNull FlashcardDto flashcard,
                              int quality,
@@ -31,14 +35,14 @@ public final class FlashcardRepository {
                              int newIntervalDays,
                              double easeFactor,
                              int repetitions,
-                             long nextReviewAt) {
+                             @NonNull Instant nextReviewAt) {
             this.flashcard = flashcard;
             this.quality = quality;
             this.previousIntervalDays = previousIntervalDays;
             this.newIntervalDays = newIntervalDays;
             this.easeFactor = easeFactor;
             this.repetitions = repetitions;
-            this.nextReviewAt = nextReviewAt;
+            this.nextReviewAt = Objects.requireNonNull(nextReviewAt, "nextReviewAt");
         }
     }
 
@@ -72,7 +76,7 @@ public final class FlashcardRepository {
             return;
         }
         authRepository.executeAuthorized("POST", "/flashcards", payload, response -> {
-            if (!response.is(201, "SUCCESS")) {
+            if (!response.is(201, "CREATED")) {
                 return AuthRepository.unexpected(response);
             }
             JSONObject data = response.objectData();
@@ -137,7 +141,7 @@ public final class FlashcardRepository {
                             review.optInt("new_interval_days", flashcard.intervalDays),
                             review.optDouble("ease_factor", flashcard.easeFactor),
                             review.optInt("repetitions", flashcard.repetitions),
-                            review.optLong("next_review_at", flashcard.nextReviewAt)
+                            JsonHelper.requiredTimestamp(review, "next_review_at")
                     ));
                 }, callback);
     }

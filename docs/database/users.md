@@ -3,7 +3,7 @@
 ## Metadata
 
 - Physical table: `public.users`
-- Baseline: `docker/init/001_schema.sql`
+- Historical reference: `docker/init/001_schema.sql` (absent from this Android checkout; not verified against the deployed backend).
 - ORM model: not supplied; inspect repository before implementation.
 - Migration revision: not established.
 
@@ -11,7 +11,11 @@
 
 Stores account profiles. The source DDL defaults auth_provider to GUEST (the source column table says LOCAL); use GUEST. No password hash or credential storage is specified. Never use a shared guest_local identity for multiple remote users.
 
-## Columns, keys and constraints (authoritative baseline DDL)
+## Reference columns and relationships (not deployed DDL)
+
+PostgreSQL is backend-managed; Android uses REST only. The user-confirmed TIMESTAMPTZ migration is reflected in the reference types below. Actual ORM/schema, constraints, indexes and migrations require verification in backend source. This is not an Android schema or migration.
+
+API timestamps use ISO 8601 UTC, three fractional digits and Z; Android uses Instant and preserves nulls. IDs, durations, counters and JWT epoch seconds remain numeric. Only API_CONTRACT.md defines public fields/endpoints.
 
 ```sql
 CREATE TABLE users (
@@ -22,7 +26,7 @@ CREATE TABLE users (
     university TEXT,
     major TEXT,
     auth_provider TEXT NOT NULL DEFAULT 'GUEST',
-    created_at BIGINT NOT NULL
+    created_at TIMESTAMPTZ NOT NULL
 );
 ```
 
@@ -43,5 +47,5 @@ No additional explicit indexes in baseline. Primary and unique constraints creat
 ## Agent instructions
 
 - Read linked table specifications before changing relationships.
-- Preserve epoch milliseconds, identity IDs and database constraints.
-- Update both ends of affected references and the migration together.
+- Use Instant for contracted API timestamps; do not expose uncontracted columns. Preserve numeric IDs/durations and verify backend constraints.
+- Schema changes belong in the backend repository; no Android SQL or migrations.

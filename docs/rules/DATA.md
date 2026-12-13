@@ -1,27 +1,25 @@
-# Local-first data rules
+# Remote business data and client storage
 
-Schema and keys: `docs/project/DATABASE_CONTRACT.md`. Do not change table/column names or versions without approval.
+Read DATABASE_CONTRACT.md and API_CONTRACT.md before changing persistence or DTOs.
 
-Keep local entities, transport DTOs, and UI state separate. The current app has no backend repository or DTO implementation; follow `API_INTEGRATION_PATTERN.md` only after an endpoint is approved. Do not use a generic base model or repository without demonstrated shared logic.
-
-## SQLite
-- Use one DatabaseHelper with applicationContext; enable FK constraints in `onConfigure` via `setForeignKeyConstraintsEnabled(true)`. Create tables in dependency order and create indexes.
-- Centralize CRUD in DAOs using ContentValues, parameterized selectionArgs `?`, and explicit projections. Never concatenate user input into SQL; whitelist dynamic column/sort names.
-- Close Cursor via try-with-resources or finally; use `getColumnIndexOrThrow` and check isNull. Do not close a shared DB while other DAOs use it.
-- Use transactions for graph merge, quiz + mastery, guest migration, and coordinated cascades; roll back on failure and update UI after commit.
-- Avoid indiscriminate `INSERT OR REPLACE` on existing nodes (it may delete rows and cascade history); update/insert while preserving IDs and mastery.
-- New DB_VERSION requires sequential, data-preserving migrations and upgrade tests. Never DROP all tables or clear data to fix errors. Reset only when explicitly requested for test data.
-- Scope all queries to the current user/subject. Verify that nodes/edges/documents/questions/attempts belong to the same subject and owner; single-column FKs do not guarantee this invariant.
-- SQLite cascades do not delete disk files. Confirm subject/document deletion, commit the DB change, then clean up scoped files; handle orphans and retries.
+## Business resources
+- Reuse data/repository and AuthRepository.executeAuthorized / ApiClient.
+- PostgreSQL belongs exclusively to the backend. No SQLite, Room, local schemas, DAOs, SQL queries, JDBC connections or offline database synchronization.
+- Send only documented writable fields. Server timestamps, due selection, SM-2 scheduling, analytics and UTC streaks are authoritative.
+- Parse timestamps to Instant through JsonHelper and DateTimeUtils. Reject missing/malformed required fields; preserve explicit nullable values.
+- Offline/transport/parse failures remain failures. Do not substitute local/sample business resources as successful API data.
+- Keep UI illustrations separate from server data; scan/graph/tutor persistence needs approved endpoints.
 
 ## Preferences/session
-- Reuse `core/preferences/AppPreferences` for the implemented explicit guest choice. Its existing file/key are `learngraph_entry` / `guest_selected`; preserve them for installed users. The planned `learngraph_prefs` keys in DATABASE_CONTRACT are not implemented. Agree on any consolidation and migration before changing storage. Use `apply()` for ordinary settings; if synchronous confirmation is genuinely necessary, use `commit()` on a background thread and check its result.
-- Never store passwords/access/refresh tokens in ordinary preferences. See SECURITY.md. Remember Me preserves sessions according to policy, not passwords.
-- A default guest ID does not prove that Guest Mode was selected; distinguish unauthenticated, explicit guest, and cloud session states.
-- Logout clears relevant session/secrets without clearing onboarding/settings/learning data beyond the request. Prevent data leakage between accounts.
+- Preserve AppPreferences file/key compatibility, including learngraph_entry/guest_selected and onboarding completion.
+- Preferences hold settings, explicit guest state and non-authoritative account-scoped display metadata.
+- Never store passwords or plaintext tokens. Reuse AuthSessionStore encryption and atomic token-pair rotation.
+- Distinguish explicit guest, unauthenticated and authenticated states. Guest identity does not prove ownership.
+- Logout clears the relevant session/account cache, preserving onboarding/settings and user files.
+- Use apply for ordinary settings; synchronous confirmation stays off main and checks the result.
 
-## FileStorageManager
-- Durable images go in `getFilesDir()/slides/subject_<id>/scan_<timestamp>.jpg` (relative DB path); temporary images go in cache. Use FileProvider URIs, not file:// or hardcoded absolute paths.
-- Check MIME, size, and URI permissions; copy to app storage for long-term access if needed. Compress/resize in the background; source suggests JPEG 80%, max long edge 1920px. Check small-text quality and the API's 5MB image limit.
-- Cache cleaning deletes temporary files only, never saved scans. Use appropriate sharing/SAF mechanisms for exports.
-- Handle IOException, storage exhaustion, and missing files. Do not mark COMPLETED until data is successfully saved.
+## Files
+- Reuse ProfileAvatarStorage for staging, resizing and async binding; never process images on main.
+- Keep needed temporary/selected images. Use private directories and FileProvider/SAF URIs, no hardcoded paths.
+- Validate MIME, size, URI access and storage errors. Android-local paths are not backend URLs.
+- Cache cleanup must preserve durable user files. Do not claim upload/sync without a contracted successful server operation.

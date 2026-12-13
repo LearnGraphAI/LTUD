@@ -6,6 +6,7 @@ import com.example.ltud.data.remote.dto.SubjectDto;
 
 import org.junit.Test;
 
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 
@@ -16,11 +17,11 @@ public class RemoteSubjectsFilterTest {
     public void filterAndSortRemoteSubjects_filtersByNameCodeDescriptionAndSortsByCoverage() {
         List<SubjectDto> source = Arrays.asList(
                 new SubjectDto(1L, "u1", "Linear Algebra", "MATH204", "Matrix theory",
-                        "#4F46E5", 45, 3, 2, 100L, 200L),
+                        "#4F46E5", 45, 3, 2, Instant.parse("2026-12-01T00:00:00Z"), Instant.parse("2026-12-02T00:00:00Z")),
                 new SubjectDto(2L, "u1", "Algorithms", "CS301", "Graph and matrix algorithms",
-                        "#10B981", 90, 6, 0, 100L, 300L),
+                        "#10B981", 90, 6, 0, Instant.parse("2026-12-01T00:00:00Z"), Instant.parse("2026-12-04T00:00:00Z")),
                 new SubjectDto(3L, "u1", "Databases", "DB101", "Relational algebra",
-                        "#F59E0B", 70, 4, 1, 100L, 250L)
+                        "#F59E0B", 70, 4, 1, Instant.parse("2026-12-01T00:00:00Z"), Instant.parse("2026-12-03T00:00:00Z"))
         );
 
         List<SubjectDto> byQuery = SubjectsFragment.filterAndSortRemoteSubjects(

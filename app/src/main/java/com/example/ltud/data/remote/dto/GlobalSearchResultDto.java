@@ -7,6 +7,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.time.Instant;
+import java.util.Objects;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -63,7 +65,8 @@ public final class GlobalSearchResultDto {
                         obj.optLong("subject_id", 0L),
                         nonNullString(JsonHelper.optNullableString(obj, "subject_name")),
                         nonNullString(JsonHelper.optNullableString(obj, "title")),
-                        nonNullString(JsonHelper.optNullableString(obj, "status"))
+                        nonNullString(JsonHelper.optNullableString(obj, "status")),
+                        JsonHelper.requiredTimestamp(obj, "created_at")
                 ));
             }
         }
@@ -112,14 +115,16 @@ public final class GlobalSearchResultDto {
         @NonNull public final String subjectName;
         @NonNull public final String title;
         @NonNull public final String status;
+        @NonNull public final Instant createdAt;
 
         public DocumentHit(long id, long subjectId, @NonNull String subjectName,
-                           @NonNull String title, @NonNull String status) {
+                           @NonNull String title, @NonNull String status, @NonNull Instant createdAt) {
             this.id = id;
             this.subjectId = subjectId;
             this.subjectName = subjectName;
             this.title = title;
             this.status = status;
+            this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
         }
     }
 

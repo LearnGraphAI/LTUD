@@ -1,90 +1,171 @@
-# Backend REST API v1 (current user-provided contract)
+# Implemented REST API Contract (Android handoff)
 
-This document combines the 5 December 2026 Flask user-API brief with the auth handoff confirmed by the user on 6 December 2026 as its replacement for the earlier no-auth boundary. Android integration and live Backend availability require separate verification. Do not assume a separate Backend repository.
+Base path: `/api/v1`. JSON bodies require `Content-Type: application/json`. Every REST JSON response has exactly `success`, `code`, `message`, `data`, `errors`, `meta`. Success uses `errors: null`; failure uses `data: null, meta: null`. Absent values are `null`; empty collections are `[]`. Validation errors map field names to message arrays, such as `{"email":["Not a valid email address."]}`. Auth success and service error responses set `Cache-Control: no-store`; validation errors and JWT callbacks do not consistently set it. Throttling sets `Retry-After` in seconds when known. Values below are illustrative placeholders, never actual credentials. Swagger UI lives at `/apidocs/` and its JSON at `/apispec_1.json`; these are outside the REST prefix.
 
-## Runtime and base URL
+## Date and time contract for Android
 
-- Backend: Flask REST API using JSON.
-- Android Emulator base URL: `http://10.0.2.2:5000/api/v1`.
-- A physical device must use the reachable IP address of the computer running Backend. Configure the URL in one central Android configuration source; never repeat or concatenate a host/base URL separately in endpoint methods.
-- Endpoint paths below are relative to the base URL. Do not add another `/api/v1` prefix.
-- This HTTP URL is for local development. Use HTTPS before exposing the app or Backend beyond the development network; do not weaken TLS validation or enable unrestricted cleartext traffic.
-- `/auth/me` and `/auth/logout` require an access Bearer token; `/auth/refresh` requires a refresh Bearer token. Public auth operations send no Bearer token.
-- POST and PATCH requests use `Content-Type: application/json`. Responses are JSON. Do not send multipart unless a future endpoint contract explicitly requires it.
+All absolute timestamps in public responses are ISO 8601 UTC strings with exactly three fractional digits and `Z`, for example `"2023-11-14T22:13:20.000Z"`. Nullable timestamps are JSON `null`. The client should parse them as instants, not local calendar times. The affected fields are:
 
-## Current endpoints
+| Endpoints | Response fields |
+| --- | --- |
+| `/users`, `/users/{id}`, `/users/me`, `/auth/register/verify`, `/auth/login`, `/auth/me` | `created_at` in each user object |
+| `/subjects`, `/subjects/{id}` | `created_at`, `updated_at` |
+| `/flashcards`, `/reviews/due`, `/reviews/{id}/submit` | `last_reviewed_at`, `next_review_at`, `created_at`, `updated_at` in flashcard objects; review summary `next_review_at` |
+| `/search` | `created_at` in each document result |
 
-| Method and relative path | Known contract |
-|---|---|
-| `GET /health` | `data.status` is `"healthy"` and `data.version` is returned on success. Version type is not specified here. |
-| `GET /health/database` | `data.connected` is `true` on success. |
-| `GET /users?page=1&limit=20` | Paginated user list. `limit` must be from 1 through 100. Treat the shown query as an example; do not infer other defaults or page constraints. |
-| `POST /users` | Creates a user. `id` and `full_name` are required. `auth_provider` defaults to `GUEST`. Other profile fields may be null. No additional validation, identifier type, or success status is specified here. |
-| `GET /users/{user_id}` | Returns the user for the supplied ID. Keep the ID opaque; its type/format is unspecified. |
-| `PATCH /users/{user_id}` | Partial update. Only `full_name`, `email`, `avatar_url`, `university`, and `major` are updateable; include at least one supported field. |
-| `DELETE /users/{user_id}` | Deletes the specified user. Do not infer cascade, local-data, or retry behavior. |
+There are no public timestamp request parameters in the current implementation. `expires_in`, `refresh_expires_in`, `resend_after`, `Retry-After`, `interval_days` and durations remain integers in their documented units. JWT `iat`, `exp` and `nbf` remain epoch seconds.
 
-User JSON field names are `id`, `full_name`, `email`, `avatar_url`, `university`, `major`, `auth_provider`, and `created_at`. `created_at` currently uses epoch milliseconds (Long), not ISO 8601. Optional/profile fields may be null as described above. Preserve snake_case wire names even if Java DTO property names use camelCase. Other scalar types and the ID format are not stated here; do not infer them where a concrete type is required.
+`user`: `id` string, `full_name` string, `email` string or null, `avatar_url` string or null, `university` string or null, `major` string or null, `auth_provider` string (`EMAIL` or `GUEST`), `created_at` ISO 8601 UTC string with milliseconds and `Z` suffix. No hash, verification time or revocation state is serialized.
 
-For PATCH, preserve the distinction between an omitted field and an explicit JSON `null`. The Backend contract does not currently say whether null clears a value or is rejected/ignored; do not send null to clear a field until that behavior is confirmed. Do not send `id`, `auth_provider`, or `created_at` in PATCH.
+All `expires_in`, `refresh_expires_in`, `resend_after` and `Retry-After` values are integer **seconds**. Email identity: trim and lowercase; no Gmail plus/dot alias rewriting. Passwords: 8–128 Unicode characters, at most 1024 UTF-8 bytes, spaces allowed and never normalized. OTP: JSON string of exactly six ASCII digits, including leading zero. Unknown request properties yield `VALIDATION_ERROR`.
 
-## Response envelope
+## Public routes
 
-Every current JSON response uses all six envelope fields:
+| Method and route | Required JSON | Success | Data |
+| --- | --- | --- | --- |
+| POST `/auth/register` | `full_name`, `email`, `password`; optional `university`, `major` | 202 `OTP_SENT` | `challenge_id`, `expires_in`, `resend_after` |
+| POST `/auth/register/verify` | `challenge_id`, `otp` | 201 `REGISTER_SUCCESS` | `user` |
+| POST `/auth/otp/resend` | `challenge_id` | 202 `OTP_SENT` | new `challenge_id`, `expires_in`, `resend_after` |
+| POST `/auth/login` | `email`, `password` | 200 `LOGIN_SUCCESS` | `user`, `access_token`, `refresh_token`, `token_type`, `expires_in`, `refresh_expires_in` |
+| POST `/auth/password/forgot` | `email` | 202 `PASSWORD_RESET_REQUESTED` | `challenge_id`, `expires_in`, `resend_after` |
+| POST `/auth/password/verify` | `challenge_id`, `otp` | 200 `OTP_VERIFIED` | `reset_token`, `expires_in` |
+| POST `/auth/password/reset` | `reset_token`, `new_password` | 200 `PASSWORD_RESET_SUCCESS` | null |
+
+Registration request fields: `full_name` is a required nonblank string of at most 255 characters; `email` is a required valid email string, trimmed/lowercased and at most 320 characters; `password` is a required string of 8–128 characters and at most 1024 UTF-8 bytes. `university` and `major` are optional strings or `null`, each at most 255 characters after trimming. Missing, `null`, empty and whitespace-only values become `null`; Unicode including Vietnamese is accepted. Other types and unknown fields return 422 `VALIDATION_ERROR` with field-name arrays under `errors`.
+
+Example registration request and response:
 
 ```json
-{
-  "success": true,
-  "code": "SUCCESS",
-  "message": "Success",
-  "data": null,
-  "errors": null,
-  "meta": null
-}
+{"full_name":"Nguyen Van A","email":"student@example.com","password":"Example123","university":"PTIT","major":"Information Technology"}
+```
+```json
+{"success":true,"code":"OTP_SENT","message":"Otp sent","data":{"challenge_id":"opaque-challenge","expires_in":300,"resend_after":60},"errors":null,"meta":null}
 ```
 
-- `data` may be an object, array, or null. Health and user endpoint data follow the endpoint contract above; do not treat the example's `null` as the shape for every operation.
-- `errors` contains error detail or null. Its nested schema is not specified; retain/parse it without assuming a list or field structure.
-- `meta` may be null. For user-list pagination, `meta.pagination` contains `page`, `limit`, `total_items`, `total_pages`, `has_next`, and `has_previous`. Do not assume metadata fields beyond these.
-- On failure, `success` is false, `data` is null, and `meta` is null. The six envelope keys remain part of the response format.
-- Determine failure using both HTTP status and machine-readable `code`, never the human-readable `message`.
+Registration verify request: `{"challenge_id":"opaque-challenge","otp":"012345"}`. Response: `{"success":true,"code":"REGISTER_SUCCESS","message":"Register success","data":{"user":{"id":"uuid-text","full_name":"Nguyen Van A","email":"student@example.com","avatar_url":null,"university":"PTIT","major":"Information Technology","auth_provider":"EMAIL","created_at":"2023-11-14T22:13:20.000Z"}},"errors":null,"meta":null}`. No account or JWT exists before OTP verification; verification does not log in. The server saves university and major in the initial OTP challenge and copies them to the user only after successful verification. Do not send registration fields in the verification request; extra fields produce 422 `VALIDATION_ERROR`.
 
-## Authentication endpoints (6 December handoff)
+Resend request: `{"challenge_id":"opaque-challenge"}`. Response is the same `OTP_SENT` envelope as registration, with a **new** `challenge_id`. Replace the saved ID. The predecessor is unusable after successful delivery. For registration, the new challenge retains email, full name, password hash, university and major; Android sends only the challenge ID. Password recovery resend remains separate and has no registration fields.
 
-The user confirmed this handoff replaces the earlier statement that `/auth/*` and JWT were unavailable. These relative paths use the base URL above; do not duplicate `/api/v1`. Google/OAuth and social login remain outside the contract. Email OTP delivery is handled by Backend, not Android.
+Login request: `{"email":"student@example.com","password":"Example123"}`. Response: `{"success":true,"code":"LOGIN_SUCCESS","message":"Login success","data":{"user":{"id":"uuid-text","full_name":"Nguyen Van A","email":"student@example.com","avatar_url":null,"university":"PTIT","major":"Information Technology","auth_provider":"EMAIL","created_at":"2023-11-14T22:13:20.000Z"},"access_token":"access-jwt","refresh_token":"refresh-jwt","token_type":"Bearer","expires_in":900,"refresh_expires_in":604800},"errors":null,"meta":null}`. Login failures for absent, guest, unsupported, unverified and wrong-password accounts share `INVALID_CREDENTIALS`.
 
-| Method/path | Request | Success status/code and data |
-|---|---|---|
-| `POST /auth/register` | `full_name`, normalized `email`, unchanged `password`, nullable `university`, nullable `major` | 202 `OTP_SENT`: `challenge_id`, `expires_in`, `resend_after`; account not yet created |
-| `POST /auth/register/verify` | `challenge_id`, six-digit string `otp` | 201 `REGISTER_SUCCESS`: `user`; no session |
-| `POST /auth/otp/resend` | `challenge_id` | 202 `OTP_SENT`: new `challenge_id`, `expires_in`, `resend_after` |
-| `POST /auth/login` | `email`, `password` | 200 `LOGIN_SUCCESS`: `user`, `access_token`, `refresh_token`, `token_type` (`Bearer`), `expires_in`, `refresh_expires_in` |
-| `GET /auth/me` | access Bearer | 200 `SUCCESS`: `user` |
-| `POST /auth/refresh` | refresh Bearer; no body | 200 `TOKEN_REFRESHED`: new access and refresh token pair with TTLs |
-| `POST /auth/logout` | access Bearer; no body | 200 `LOGOUT_SUCCESS`: null data; revokes current session |
-| `POST /auth/password/forgot` | normalized `email` | 202 `PASSWORD_RESET_REQUESTED`: `challenge_id`, `expires_in`, `resend_after`; does not reveal account existence |
-| `POST /auth/password/verify` | `challenge_id`, six-digit string `otp` | 200 `OTP_VERIFIED`: short-lived single-use `reset_token`, `expires_in` |
-| `POST /auth/password/reset` | `reset_token`, `new_password` | 200 `PASSWORD_RESET_SUCCESS`: null data; revokes sessions |
+Forgot request: `{"email":"student@example.com"}`. Response: `{"success":true,"code":"PASSWORD_RESET_REQUESTED","message":"Password recovery requested","data":{"challenge_id":"opaque-challenge","expires_in":300,"resend_after":60},"errors":null,"meta":null}`. The same status, keys and message are returned for nonexistent or ineligible email. No OTP is sent to those addresses.
 
-- The 7 December registration handoff requires `full_name` as before, email trimmed and lowercased, and password unchanged with 8–128 Unicode characters and at most 1024 UTF-8 bytes. No other password complexity rule is specified as a Backend constraint. `university` and `major` are optional nullable strings, each trimmed to at most 255 characters; blank values become JSON null. Unicode is supported. Do not truncate inputs. Send these fields only with the initial registration request; verification and resend continue sending only their documented challenge/OTP fields. Backend retains pending registration data across resend.
-- Login and refresh default TTLs are 900 and 604800 seconds if omitted; use returned positive values when present. Registration and resend challenge TTL/cooldown, and reset grant TTL, come from each response.
-- The safe `user` object returned by registration verification, login, and `/auth/me` uses the user field names in the section above, including nullable or absent `university` and `major`; `id` is opaque. Preserve absent fields when refreshing the account-specific local profile cache; explicit null clears the corresponding cached value. Registration verification does not create an authenticated session.
-- Registration errors include `OTP_INVALID`, `OTP_EXPIRED`, `OTP_ALREADY_USED`, `OTP_ATTEMPTS_EXCEEDED`, `EMAIL_ALREADY_EXISTS`, and `RATE_LIMITED` where applicable. Login uses 401 `INVALID_CREDENTIALS`; 401 protected-session codes include `UNAUTHORIZED`, `TOKEN_EXPIRED`, and `TOKEN_REVOKED`. 422 `VALIDATION_ERROR` may carry a field-to-string-list map. 429 may include `Retry-After`. The handoff does not enumerate reset-token failure codes or all status/code pairs; handle unknown codes generically.
-- Never reuse an old challenge after successful resend or a rotated refresh token. Retry a protected request at most once after eligible refresh; only replay a request known safe to repeat. Clear local session on definitive revocation, but retain it on transient transport failure.
+Recovery verify request: `{"challenge_id":"opaque-challenge","otp":"012345"}`. Response: `{"success":true,"code":"OTP_VERIFIED","message":"Otp verified","data":{"reset_token":"opaque-reset-token","expires_in":600},"errors":null,"meta":null}`. Keep the reset token only until reset succeeds or expires.
 
-Known error status/code pairs:
+Reset request: `{"reset_token":"opaque-reset-token","new_password":"another long password"}`. Response: `{"success":true,"code":"PASSWORD_RESET_SUCCESS","message":"Password reset success","data":null,"errors":null,"meta":null}`. Old sessions are revoked. Navigate to login; no JWT is returned.
 
-| HTTP status | `code` | Handling guidance |
-|---:|---|---|
-| 422 | `VALIDATION_ERROR` | Map available field-level details when their shape is known; otherwise show a localized general validation error. |
-| 404 | `USER_NOT_FOUND` | Surface a not-found result; do not convert it to an empty user. |
-| 409 | `USER_ALREADY_EXISTS`, `EMAIL_ALREADY_EXISTS` | Report a conflict; do not guess which field unless structured `errors` identifies it. |
-| 503 | `DATABASE_UNAVAILABLE` | Surface temporary unavailability and offer an explicit retry where appropriate. |
+## Protected routes and token handling
 
-Other status/code combinations, field-level error schema, successful HTTP status codes, and endpoint-specific response payloads not stated above remain unspecified. Parse an envelope when present, but preserve the HTTP status and handle malformed or empty error bodies without crashing.
+Use `Authorization: Bearer <access_token>` for `GET /auth/me`, `POST /auth/logout`, `GET /users/me`, and `PUT /users/me`. Use `Authorization: Bearer <refresh_token>` **only** for `POST /auth/refresh`.
 
-## Contract boundaries and documented differences
+| Method and route | Success | Data |
+| --- | --- | --- |
+| POST `/auth/refresh` | 200 `TOKEN_REFRESHED` | New `access_token`, `refresh_token`, `token_type: "Bearer"`, `expires_in`, `refresh_expires_in` |
+| POST `/auth/logout` | 200 `LOGOUT_SUCCESS` | null |
+| GET `/auth/me` | 200 `SUCCESS` | `user` |
+| GET `/users/me` | 200 `SUCCESS` | Safe `user` object (`id`, `full_name`, `email`, `avatar_url`, `university`, `major`, `auth_provider`, `created_at`) |
+| PUT `/users/me` | 200 `SUCCESS` | Updated safe `user` object (`full_name`, `avatar_url`, `university`, `major` writable) |
 
-- Integrated authenticated Flask endpoints (`GET/PUT /users/me`, `GET/POST/PUT/DELETE /subjects`, `POST/GET /flashcards`, `GET /reviews/due`, `POST /reviews/{id}/submit`, `GET /analytics/overview`, and `GET /search`) under `/api/v1` via `AuthRepository.executeAuthorized(...)`, `ProfileRepository`, `SubjectRepository`, `FlashcardRepository`, `AnalyticsRepository`, and `data/remote/dto/*`. All wired screens keep Guest Mode / offline fallback behavior intact when no authenticated session is active.
-- Scanning/AI document extraction, knowledge-graph persistence, diagnostics, tutor chat, and micro-session routes remain UI-only until Backend endpoints are supplied and verified.
-- Update this contract and related decisions when the user supplies an approved Backend change. Examples are not permission to create new endpoints or alter database/API schemas.
+Refresh response example: `{"success":true,"code":"TOKEN_REFRESHED","message":"Token refreshed","data":{"access_token":"new-access-jwt","refresh_token":"new-refresh-jwt","token_type":"Bearer","expires_in":900,"refresh_expires_in":604800},"errors":null,"meta":null}`. Save both new tokens atomically; reuse of the previous refresh token revokes the whole session family. Logout revokes that family, including outstanding access/refresh tokens. `/auth/me` response: `{"success":true,"code":"SUCCESS","message":"Success","data":{"user":{"id":"uuid-text","full_name":"Nguyen Van A","email":"student@example.com","avatar_url":null,"university":"PTIT","major":"Information Technology","auth_provider":"EMAIL","created_at":"2023-11-14T22:13:20.000Z"}},"errors":null,"meta":null}`. `/users/me` `GET`/`PUT` response returns the safe user object directly in `data`: `{"success":true,"code":"SUCCESS","message":"Request successful","data":{"id":"uuid-text","full_name":"Nguyen Van A","email":"student@example.com","avatar_url":null,"university":"PTIT","major":"Information Technology","auth_provider":"EMAIL","created_at":"2023-11-14T22:13:20.000Z"},"errors":null,"meta":null}`. `PUT /users/me` accepts `full_name` (nonblank, 1–255 chars), `avatar_url` (nullable `http`/`https` URL, max 2048 chars), `university` (nullable, max 255 chars), and `major` (nullable, max 255 chars); at least one writable field is required and unknown/read-only fields (`email`, `id`, `auth_provider`, `created_at`) return 422 `VALIDATION_ERROR`. Logout response: `{"success":true,"code":"LOGOUT_SUCCESS","message":"Logout success","data":null,"errors":null,"meta":null}`.
+
+## Errors and limits
+
+| HTTP | Code | Meaning |
+| --- | --- | --- |
+| 400 | `INVALID_REQUEST` | Malformed or non-JSON object request |
+| 422 | `VALIDATION_ERROR` | Missing, invalid or extra field |
+| 409 | `EMAIL_ALREADY_EXISTS` | Register or final verification conflict |
+| 401 | `INVALID_CREDENTIALS` | Generic login failure |
+| 400 | `OTP_INVALID`, `OTP_EXPIRED`, `OTP_ALREADY_USED` | Challenge unusable, expired or consumed |
+| 429 | `OTP_ATTEMPTS_EXCEEDED`, `RATE_LIMITED` | OTP attempts exhausted or request limit |
+| 400 | `RESET_TOKEN_INVALID` | Reset grant invalid, expired or consumed |
+| 401 | `UNAUTHORIZED`, `TOKEN_EXPIRED`, `TOKEN_REVOKED` | JWT missing/invalid, expired or revoked |
+| 503 | `EMAIL_SERVICE_UNAVAILABLE`, `DATABASE_UNAVAILABLE`, `SERVICE_UNAVAILABLE` | Mail, database or secret configuration unavailable |
+| 500 | `INTERNAL_ERROR` | Sanitized unexpected error |
+
+Error example: `{"success":false,"code":"OTP_INVALID","message":"Otp invalid","data":null,"errors":null,"meta":null}`. Default OTP lifetime 300 seconds; resend cooldown 60 seconds; 5 failed attempts per challenge; 5 OTP requests per email/purpose/hour and 30 per IP/purpose/hour; 20 verifications per email/purpose/hour and 100 per IP/purpose/hour; 10 failed logins per email/15 minutes and 50 per IP/15 minutes. These limits and token durations are server configurable. Registration deliberately reveals existing account email with 409; rate limits mitigate abuse. Recovery uses synchronous SMTP, so response timing can still differ between real and dummy challenges; the public body and status are identical.
+
+## Android screen flow
+
+1. `RegisterActivity`: submit full name, email, password, university and major in the initial registration request; save `challenge_id`, show OTP, verify using only challenge ID and OTP, then open `LoginActivity`.
+2. `LoginActivity`: submit credentials, securely save both JWTs, enter the authenticated main screen.
+3. `ForgotPasswordActivity`: submit email, show generic accepted result, verify OTP, hold reset token briefly, reset, then return to login.
+4. OTP screen: on resend use the new server challenge ID and `resend_after`; never generate or validate OTP locally.
+5. Session: send access JWT to protected routes, rotate both tokens together on refresh, clear local session after unrecoverable auth failure or logout. Keep guest state separate. Do not log passwords, OTPs or tokens or save tokens in plaintext preferences.
+
+Legacy `/users` still creates unauthenticated guest records using client `id` and `full_name`. It rejects `email` and `auth_provider` on create and `email` on patch. Listing shows guests only; registered user reads/mutations require that account's access JWT. Guest IDs are client supplied and have no remote ownership guarantee; the Android app must not treat them as authenticated accounts. Google Sign-In and linking are not implemented.
+
+## Shared response shapes
+
+`SafeUser` has `id`, `full_name`, `email`, `avatar_url`, `university`, `major`, `auth_provider`, `created_at`. IDs and text fields are strings; `email`, `avatar_url`, `university`, `major` may be null. `auth_provider` is `EMAIL` or `GUEST`. No hash, OTP or session state is returned.
+
+`Subject` has `id` (integer), `user_id` (string), `name` (string), `code` and `description` (string or null), `color_hex` (string), `coverage_percent`, `document_count`, `gap_count` (integers), `created_at`, `updated_at` (UTC timestamps). The counts are computed for the response.
+
+`Flashcard` has `id`, `subject_id` (integers), `user_id` (string), `node_id` (integer or null), `front`, `back` (strings), `difficulty` (1–3), `is_suspended` (boolean), `repetitions`, `interval_days`, `lapses` (integers), `ease_factor` (number), `last_reviewed_at` (timestamp or null), `next_review_at`, `created_at`, `updated_at` (UTC timestamps).
+
+For paginated responses, `meta.pagination` contains `page`, `limit`, `total_items`, `total_pages` (integers), `has_next`, `has_previous` (booleans). Pages start at 1; an empty result has `data: []` and `total_pages: 0` except legacy `GET /users`, whose current page calculation is documented below.
+
+## Health endpoints (public)
+
+| Method and path | Success `data` | Failure |
+| --- | --- | --- |
+| GET `/health` | 200 `SUCCESS`: `{status: "healthy", version: string}` | Global 5xx envelope if unexpected failure |
+| GET `/health/database` | 200 `SUCCESS`: `{connected: true}` | 503 `DATABASE_UNAVAILABLE` |
+| GET `/health/redis` | 200 `SUCCESS`: `{connected: true}` | 503 `REDIS_UNAVAILABLE` |
+
+These endpoints need no JWT and perform no writes. Database and Redis health checks report connection availability; `GET /health` reports Flask process health.
+
+## Guest and profile endpoints
+
+| Method and path | Auth | Request | Success `data` | Common failures |
+| --- | --- | --- | --- | --- |
+| GET `/users` | Public | `page` positive integer, default 1; `limit` 1–100, default 20 | 200 `SUCCESS`: guest `SafeUser[]`, `meta.pagination` | 422 `VALIDATION_ERROR` |
+| POST `/users` | Public | JSON `id`, `full_name` required strings (1–255 chars); optional nullable `avatar_url`, `university`, `major` strings | 201 `CREATED`: guest `SafeUser` | 400 `BAD_REQUEST`, 422 `VALIDATION_ERROR`, 409 `USER_ALREADY_EXISTS` |
+| GET `/users/{user_id}` | Guest public; EMAIL owner requires access JWT | `user_id` string path | 200 `SUCCESS`: `SafeUser` | 401 `UNAUTHORIZED`, 403 `FORBIDDEN`, 404 `USER_NOT_FOUND` |
+| PATCH `/users/{user_id}` | Guest public; EMAIL owner requires access JWT | At least one of `full_name`, `avatar_url`, `university`, `major`; nullable except `full_name` | 200 `SUCCESS`: updated `SafeUser` | 400 `BAD_REQUEST`, 401, 403, 404, 422 |
+| DELETE `/users/{user_id}` | Guest public; EMAIL owner requires access JWT | None | 200 `SUCCESS`: null | 401, 403, 404 |
+| GET `/users/me` | Access JWT for verified EMAIL account | None | 200 `SUCCESS`: `SafeUser` directly | 401 `UNAUTHORIZED` or `TOKEN_REVOKED` |
+| PUT `/users/me` | Access JWT for verified EMAIL account | At least one of `full_name`, `avatar_url`, `university`, `major` | 200 `SUCCESS`: updated `SafeUser` directly | 400 `INVALID_REQUEST`, 401, 422 `VALIDATION_ERROR` |
+
+Guest creation accepts a client-supplied ID; list results include guests only and sort by `created_at DESC`, then `id ASC`. `GET /users` reports `total_pages = ceil(total_items / limit)`; the empty case is 0. `POST /users` and `PATCH /users/{user_id}` reject unknown/read-only fields. Guest IDs have no ownership proof, so guest access must not be treated as account authentication. `PUT /users/me` trims text; `full_name` must be nonblank and at most 255 characters, `avatar_url` must be a nullable HTTP(S) URL of at most 2048 characters, and `university`/`major` are nullable strings of at most 255 characters. Blank optional values become null.
+
+## Subjects (access JWT; owner only)
+
+| Method and path | Request | Success `data` | Common failures |
+| --- | --- | --- | --- |
+| GET `/subjects` | `page` ≥1 default 1, `limit` 1–100 default 20; optional `search` up to 100 chars; `sort` default `updated_at_desc` | 200 `SUCCESS`: `Subject[]`; `meta.pagination` and `meta.summary` | 401, 422 `VALIDATION_ERROR` |
+| GET `/subjects/{subject_id}` | Positive integer path | 200 `SUCCESS`: `Subject` | 401, 403 `FORBIDDEN`, 404 `SUBJECT_NOT_FOUND` |
+| POST `/subjects` | JSON `name` required; optional `code`, `description`, `color_hex`, `coverage_percent` | 201 `CREATED`: `Subject` | 400 `INVALID_REQUEST`, 401, 422 |
+| PUT `/subjects/{subject_id}` | At least one writable subject field | 200 `SUCCESS`: updated `Subject` | 400, 401, 403, 404, 422 |
+| DELETE `/subjects/{subject_id}` | None | 200 `SUCCESS`: null | 401, 403, 404 |
+
+`sort` accepts `updated_at_desc`, `updated_at_asc`, `name_asc`, `name_desc`, `coverage_desc`. Search matches name or code case-insensitively; `%` and `_` are treated literally. `meta.summary` has integer `total_subjects`, `total_documents`, `total_gaps` and numeric `average_coverage_percent`. `name` is 1–255 nonblank characters; `code` is nullable ≤64; `description` nullable ≤2000; `color_hex` matches `#RRGGBB` (default `#4F46E5`); `coverage_percent` is an integer 0–100 (default 0). `user_id`, counts and timestamps are server controlled. Unknown fields return 422.
+
+## Flashcards and reviews (access JWT; owner only)
+
+| Method and path | Request | Success `data` | Common failures |
+| --- | --- | --- | --- |
+| POST `/flashcards` | JSON `subject_id`, `front`, `back` required; optional `node_id`, `difficulty`, `is_suspended` | 201 `CREATED`: `Flashcard` | 400 `INVALID_REQUEST`, 401, 403, 404 `SUBJECT_NOT_FOUND`, 422 |
+| GET `/flashcards` | `page` ≥1 default 1, `limit` 1–100 default 20; optional `subject_id` or `subjectId`, `is_suspended=true|false` | 200 `SUCCESS`: `Flashcard[]`, `meta.pagination` | 401, 403, 404, 422 |
+| GET `/reviews/due` | Same pagination and optional subject filter | 200 `SUCCESS`: due, unsuspended `Flashcard[]`, `meta.pagination` | 401, 403, 404, 422 |
+| POST `/reviews/{flashcard_id}/submit` | Integer path; JSON `quality` integer 0–5 | 200 `SUCCESS`: `{flashcard: Flashcard, review: ReviewSummary}` | 400, 401, 403, 404 `FLASHCARD_NOT_FOUND`, 422 |
+
+`subject_id` and nonnull `node_id` must be positive integers; node must belong to the subject. `front` is nonblank ≤2000 characters, `back` nonblank ≤5000; both are trimmed. `difficulty` is 1, 2 or 3 (default 2); `is_suspended` defaults false. List order is `created_at DESC, id DESC`. Due means `next_review_at <= now` in UTC and `is_suspended=false`; due order is `next_review_at ASC, id ASC`. `ReviewSummary` has `quality`, `previous_interval_days`, `new_interval_days`, `ease_factor`, `repetitions`, `next_review_at`. The review updates SM-2 scheduling and the returned flashcard.
+
+## Analytics and search (access JWT; owner only)
+
+| Method and path | Request | Success `data` | Common failures |
+| --- | --- | --- | --- |
+| GET `/analytics/overview` | Optional positive integer `subject_id` or `subjectId` | 200 `SUCCESS`: `AnalyticsOverview` | 401, 403, 404 `SUBJECT_NOT_FOUND`, 422 |
+| GET `/search` | Required `q` of 1–100 nonblank chars; `type=all|subjects|documents|concepts` default `all`; `limit` 1–50 default 10 | 200 `SUCCESS`: `SearchResults`, `meta.counts` | 401, 422 |
+
+`AnalyticsOverview` contains `streak: {current_days, longest_days}` (integers, UTC calendar days), `study_time: {total_minutes, completed_sessions}` (integers), `due_reviews_count` (integer count of due concept nodes), `ebbinghaus_retention: {average_retention_percent, reviewed_concepts_count, average_stability_days, curve}` and `weak_concepts[]`. Each curve item has integer `day` and numeric `retention_percent`. Each weak concept has `node_id`, `subject_id` (integers), `subject_name`, `title`, `mastery_status` (strings), `mastery_score`, `incorrect_attempts`, `total_attempts` (integers), `accuracy_percent` (number or null). Current daily streaks use UTC because user timezone is not stored.
+
+`SearchResults` contains `query` (string) and three arrays: `subjects`, `documents`, `concepts`. Subject matches have `id`, `name`, `code`, `description`, `color_hex`, `coverage_percent`. Document matches have `id`, `subject_id`, `subject_name`, `title`, `status`, `created_at`. Concept matches have `id`, `subject_id`, `subject_name`, `title`, `summary`, `mastery_status`, `mastery_score`. Search is case-insensitive, treats `%`/`_` literally, and applies `limit` separately to each selected array. Unselected types return `[]`. `meta.counts` contains `subjects`, `documents`, `concepts`, `total` integers. Subject and document arrays sort by recent update/creation; concepts sort by mastery score ascending then ID descending.
+
+Manual curl example (replace placeholders):
+
+```sh
+curl -X POST http://localhost:5000/api/v1/auth/register -H "Content-Type: application/json" -d '{"full_name":"Nguyen Van A","email":"student@example.com","password":"Example123","university":"PTIT","major":"Information Technology"}'
+curl -H "Authorization: Bearer ACCESS_JWT" http://localhost:5000/api/v1/auth/me
+```

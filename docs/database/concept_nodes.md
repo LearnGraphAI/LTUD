@@ -3,7 +3,7 @@
 ## Metadata
 
 - Physical table: `public.concept_nodes`
-- Baseline: `docker/init/001_schema.sql`
+- Historical reference: `docker/init/001_schema.sql` (absent from this Android checkout; not verified against the deployed backend).
 - ORM model: not supplied; inspect repository before implementation.
 - Migration revision: not established.
 
@@ -11,7 +11,11 @@
 
 Stores concepts and mastery state. Ensure document_id, if present, belongs to the same subject. canonical_key is unique within a subject.
 
-## Columns, keys and constraints (authoritative baseline DDL)
+## Reference columns and relationships (not deployed DDL)
+
+PostgreSQL is backend-managed; Android uses REST only. The user-confirmed TIMESTAMPTZ migration is reflected in the reference types below. Actual ORM/schema, constraints, indexes and migrations require verification in backend source. This is not an Android schema or migration.
+
+API timestamps use ISO 8601 UTC, three fractional digits and Z; Android uses Instant and preserves nulls. IDs, durations, counters and JWT epoch seconds remain numeric. Only API_CONTRACT.md defines public fields/endpoints.
 
 ```sql
 CREATE TABLE concept_nodes (
@@ -27,9 +31,9 @@ CREATE TABLE concept_nodes (
     mastery_score INTEGER NOT NULL DEFAULT 0 CHECK (mastery_score BETWEEN 0 AND 100),
     pos_x DOUBLE PRECISION NOT NULL DEFAULT 0.0,
     pos_y DOUBLE PRECISION NOT NULL DEFAULT 0.0,
-    last_reviewed_at BIGINT,
-    next_review_at BIGINT,
-    created_at BIGINT NOT NULL,
+    last_reviewed_at TIMESTAMPTZ,
+    next_review_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL,
     UNIQUE (subject_id, canonical_key),
     FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE,
     FOREIGN KEY (document_id) REFERENCES document_scans(id) ON DELETE SET NULL
@@ -63,5 +67,5 @@ CREATE INDEX idx_nodes_next_review ON concept_nodes(next_review_at);
 ## Agent instructions
 
 - Read linked table specifications before changing relationships.
-- Preserve epoch milliseconds, identity IDs and database constraints.
-- Update both ends of affected references and the migration together.
+- Use Instant for contracted API timestamps; do not expose uncontracted columns. Preserve numeric IDs/durations and verify backend constraints.
+- Schema changes belong in the backend repository; no Android SQL or migrations.

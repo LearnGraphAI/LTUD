@@ -10,6 +10,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.Objects;
 import java.security.KeyStore;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -46,15 +48,15 @@ public final class AuthSessionStore {
     public static final class TokenPair {
         @NonNull public final String accessToken;
         @NonNull public final String refreshToken;
-        public final long accessExpiresAt;
-        public final long refreshExpiresAt;
+        @NonNull public final Instant accessExpiresAt;
+        @NonNull public final Instant refreshExpiresAt;
 
         public TokenPair(@NonNull String accessToken, @NonNull String refreshToken,
-                         long accessExpiresAt, long refreshExpiresAt) {
+                         @NonNull Instant accessExpiresAt, @NonNull Instant refreshExpiresAt) {
             this.accessToken = accessToken;
             this.refreshToken = refreshToken;
-            this.accessExpiresAt = accessExpiresAt;
-            this.refreshExpiresAt = refreshExpiresAt;
+            this.accessExpiresAt = Objects.requireNonNull(accessExpiresAt, "accessExpiresAt");
+            this.refreshExpiresAt = Objects.requireNonNull(refreshExpiresAt, "refreshExpiresAt");
         }
     }
 
@@ -163,8 +165,9 @@ public final class AuthSessionStore {
                     .put("user_id", user.userId)
                     .put("access", pair.accessToken)
                     .put("refresh", pair.refreshToken)
-                    .put("access_expires_at", pair.accessExpiresAt)
-                    .put("refresh_expires_at", pair.refreshExpiresAt);
+                    // Preserve the installed encrypted storage format at this boundary only.
+                    .put("access_expires_at", pair.accessExpiresAt.toEpochMilli())
+                    .put("refresh_expires_at", pair.refreshExpiresAt.toEpochMilli());
             ProtectedPayload encrypted = protector.protect(payload.toString());
             if (encrypted == null) return false;
             store.putString(KEY_USER_ID, user.userId);
@@ -191,7 +194,8 @@ public final class AuthSessionStore {
             String refresh = payload.optString("refresh");
             if (access.isEmpty() || refresh.isEmpty()) return null;
             return new TokenPair(access, refresh,
-                    payload.optLong("access_expires_at"), payload.optLong("refresh_expires_at"));
+                    Instant.ofEpochMilli(payload.getLong("access_expires_at")),
+                    Instant.ofEpochMilli(payload.getLong("refresh_expires_at")));
         } catch (JSONException ignored) {
             return null;
         }

@@ -12,6 +12,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.security.AuthSessionStore;
+import com.example.ltud.data.remote.dto.UserProfileDto;
 import com.example.ltud.data.remote.ApiClient;
 import com.example.ltud.data.remote.ApiClient.MalformedResponseException;
 import com.example.ltud.data.remote.ApiResponse;
@@ -20,6 +21,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.time.Instant;
 import java.util.Locale;
 import java.util.Collections;
 import java.util.HashSet;
@@ -254,10 +256,10 @@ public final class AuthRepository {
             if (accessTtl <= 0 || refreshTtl <= 0)
                 return Result.fail("UNEXPECTED_RESPONSE", response.status, 0);
             AuthSessionStore.SessionInfo info = userInfo(user);
-            long now = System.currentTimeMillis();
+            Instant now = Instant.now();
             AuthSessionStore.TokenPair pair = new AuthSessionStore.TokenPair(
                     data.getString("access_token"), data.getString("refresh_token"),
-                    now + accessTtl * 1000L, now + refreshTtl * 1000L);
+                    now.plusSeconds(accessTtl), now.plusSeconds(refreshTtl));
             synchronized (sessionLock) {
                 if (started != generation) return Result.fail("SESSION_CHANGED", 0, 0);
                 if (!session.saveTokenPair(info, pair)) return Result.fail("STORAGE_ERROR", 0, 0);
@@ -274,10 +276,8 @@ public final class AuthRepository {
     }
 
     private static AuthSessionStore.SessionInfo userInfo(JSONObject user) throws JSONException {
-        String id = optionalString(user, "id");
-        if (id == null) id = "";
-        if (id.isEmpty()) throw new JSONException("Missing user ID");
-        return new AuthSessionStore.SessionInfo(id,
+        UserProfileDto profile = UserProfileDto.fromJson(user);
+        return new AuthSessionStore.SessionInfo(profile.id,
                 valueOrEmpty(optionalString(user, "email")),
                 valueOrEmpty(optionalString(user, "full_name")),
                 valueOrEmpty(optionalString(user, "auth_provider")));
@@ -331,11 +331,11 @@ public final class AuthRepository {
                                 && !data.optString("refresh_token", "").isEmpty()
                                 && data.optInt("expires_in", 900) > 0
                                 && data.optInt("refresh_expires_in", 604800) > 0) {
-                            long now = System.currentTimeMillis();
+                            Instant now = Instant.now();
                             success = session.saveTokenPair(user, new AuthSessionStore.TokenPair(
                                     data.getString("access_token"), data.getString("refresh_token"),
-                                    now + data.optInt("expires_in", 900) * 1000L,
-                                    now + data.optInt("refresh_expires_in", 604800) * 1000L));
+                                    now.plusSeconds(data.optInt("expires_in", 900)),
+                                    now.plusSeconds(data.optInt("refresh_expires_in", 604800))));
                         }
                         // A successful rotation with unusable data cannot safely reuse the old token.
                         if (!success) signOutLocalLocked();
@@ -383,7 +383,7 @@ public final class AuthRepository {
         AuthSessionStore.TokenPair pair = session.getTokenPair();
         if (pair == null) return Result.fail("UNAUTHORIZED", 401, 0);
         boolean refreshed = false;
-        if (System.currentTimeMillis() >= pair.accessExpiresAt) {
+        if (!Instant.now().isBefore(pair.accessExpiresAt)) {
             if (!refreshIfCurrent(pair.accessToken))
                 return Result.fail("REFRESH_FAILED", 0, 0);
             refreshed = true;

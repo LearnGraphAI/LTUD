@@ -4,14 +4,14 @@ Preserve existing conventions; avoid mass renaming.
 
 ## Java
 - Classes/interfaces: PascalCase; methods/variables: camelCase; constants: UPPER_SNAKE_CASE; packages: lowercase.
-- Use responsibility-specific suffixes: Activity, Fragment, Adapter, Dao, Helper, Manager, Repository, Service, BottomSheet.
+- Use responsibility-specific suffixes: Activity, Fragment, Adapter, Helper, Manager, Repository, Service, BottomSheet.
 - View fields/IDs follow existing conventions: `btnLogin`, `tvTitle`, `edtEmail`, `ivAvatar`, `ibSearch`, `layoutDots`, `rootWelcome`, `lvGaps`, `gvSubjects`, `rvDocuments`, `viewPagerWelcome`.
-- POJOs use private fields, explicit constructors, necessary getters/setters, `long` for SQLite IDs/timestamps, String for user IDs, wrappers for nullable values. Compare strings with equals, not ==.
+- POJOs use private fields, explicit constructors, necessary getters/setters, `long` for numeric IDs, String for user IDs, java.time.Instant for absolute timestamps and null for nullable timestamps. Compare strings with equals, not ==.
 - Prefer immutable POJOs with validated constructors, defensive collection copies, and stable identity where DiffUtil needs it. Implement `equals`/`hashCode` if content comparison relies on them. Do not create a common BaseModel solely for inheritance. Separate transport DTOs and domain models when a real API needs them.
 - Separate methods by responsibility; prefer descriptive names, early returns, and centralized validation. Comments explain why, not what.
 - Keep Activity `onCreate` readable as an ordered sequence: perform required lifecycle/setup calls, then call focused methods such as `initViews()`, `setupData()`/`loadData()`, `setupListeners()`, and `render...()` where applicable. Put view binding, listeners, and rendering in their respective methods; preserve initialization order and avoid empty or one-line wrappers that add no clarity.
 - New Activities/Fragments use ViewBinding and the matching base lifecycle when suitable. Existing `findViewById` screens are valid legacy code; do not mass migrate. Base hooks with default no-op implementations need no empty overrides.
-- Avoid magic numbers/strings for contracts, enums, intents/preferences, and states. Keep `KEY_*`, `EXTRA_*` with their owner or `util/Constants.java` according to existing code; column names belong in the DB contract/helper.
+- Avoid magic numbers/strings for contracts, enums, intents/preferences, and states. Keep `KEY_*`, `EXTRA_*` with their owner or `util/Constants.java` according to existing code; wire field names belong in the data boundary.
 - No public mutable global state, static Activity references, empty catch blocks, or ignored nulls/errors. Do not introduce frameworks/abstractions merely to save a few lines.
 - Use explicit imports, four-space indentation, and avoid formatting unrelated files. Split large classes by responsibility; there is no hard line limit for Java source.
 
