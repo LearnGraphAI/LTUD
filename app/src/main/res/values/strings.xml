@@ -304,7 +304,7 @@
     <string name="common_brand_logo_desc">Logo LearnGraph AI</string>
     <string name="common_search_desc">Tìm kiếm khóa học</string>
     <string name="common_avatar_desc">Tài khoản học viên</string>
-    <string name="common_ui_preview_notice">Tính năng dữ liệu/AI đang ở bản giao diện mẫu (chưa kết nối cơ sở dữ liệu)</string>
+    <string name="common_ui_preview_notice">Tính năng này đang ở bản giao diện mẫu; dịch vụ máy chủ chưa được kết nối.</string>
 
     <!-- Frame 1: Danh sách Môn học -->
     <string name="subjects_title">Thư Viện Môn Học</string>
@@ -424,7 +424,7 @@
     <string name="review_due3_cta">Xem lại tóm tắt</string>
 
     <string name="review_memory_curve_title">Bản đồ ghi nhớ (Memory Curve)</string>
-    <string name="review_memory_curve_sub">Mức độ lưu giữ trí nhớ dài hạn theo mô hình Ebbinghaus</string>
+    <string name="review_memory_curve_sub">Biểu đồ minh họa đường cong ghi nhớ</string>
     <string name="review_memory_today_pct">94%</string>
     <string name="review_stat_mastered_label">Khái niệm đã vững</string>
     <string name="review_stat_mastered_value">142 node</string>
@@ -481,7 +481,7 @@
     <string name="flashcard_opt_reverse_sub">Sinh thêm 1 thẻ hỏi ngược từ đáp án</string>
     <string name="flashcard_btn_save_start">Lưu Flashcard &amp; Bắt đầu ôn</string>
     <string name="flashcard_btn_save_next">Lưu &amp; Tạo thẻ tiếp theo</string>
-    <string name="flashcard_saved_next_notice">Đã kiểm tra hợp lệ và làm mới biểu mẫu thẻ tiếp theo (chưa lưu vào SQLite)</string>
+    <string name="flashcard_saved_next_notice">Biểu mẫu đã được làm mới; thẻ chưa được lưu.</string>
 
     <!-- Frame 5: Spaced Repetition & Nhắc nhở Ôn tập -->
     <string name="spaced_title">Spaced Repetition</string>
@@ -620,9 +620,9 @@
     <string name="profile_biometric_not_enrolled">Thiết bị chưa thiết lập vân tay hoặc nhận diện khuôn mặt.</string>
     <string name="profile_biometric_unsupported">Thiết bị không hỗ trợ xác thực sinh trắc học.</string>
     <string name="profile_guest_affiliation">Chế độ Khách (Offline)</string>
-    <string name="profile_offline_sync_title">Đồng bộ dữ liệu Offline</string>
-    <string name="profile_offline_sync_status">Đã đồng bộ</string>
-    <string name="profile_offline_sync_message">Dữ liệu học tập offline đã được đồng bộ trên thiết bị</string>
+    <string name="profile_offline_sync_title">Dữ liệu học tập</string>
+    <string name="profile_offline_sync_status">Trực tuyến</string>
+    <string name="profile_offline_sync_message">Dữ liệu học tập được tải từ máy chủ khi có kết nối mạng.</string>
     <string name="profile_logout_title">Đăng xuất</string>
     <string name="profile_logout_confirm_title">Xác nhận đăng xuất</string>
     <string name="profile_logout_confirm_message">Bạn có chắc muốn đăng xuất khỏi phiên hiện tại? Dữ liệu học tập đã lưu trên máy vẫn được giữ nguyên.</string>
@@ -677,6 +677,8 @@
     <string name="auth_error_validation">Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.</string>
     <string name="auth_error_session_expired">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.</string>
     <string name="auth_error_network">Không thể kết nối hoặc đọc phản hồi. Vui lòng thử lại.</string>
+    <string name="auth_local_network_permission_required">Cần cho phép truy cập mạng cục bộ để kết nối Backend đang chạy trên máy phát triển.</string>
+    <string name="auth_open_app_settings">Mở cài đặt</string>
     <string name="auth_error_generic">Không thể hoàn tất thao tác. Vui lòng thử lại.</string>
     <string name="auth_error_logout_remote">Đã đăng xuất trên thiết bị; không thể xác nhận thu hồi phiên trên máy chủ.</string>
     <string name="auth_error_forbidden">Bạn không có quyền thực hiện thao tác này.</string>
@@ -733,8 +735,11 @@
     <string name="search_action_button">Tìm kiếm</string>
     <string name="search_empty_prompt">Nhập từ khóa để tìm trên hệ thống.</string>
     <string name="search_no_results">Không tìm thấy kết quả cho \"%1$s\".</string>
-    <string name="search_guest_unavailable">Vui lòng đăng nhập để tìm kiếm dữ liệu đã đồng bộ.</string>
+    <string name="search_guest_unavailable">Vui lòng đăng nhập để tìm kiếm dữ liệu trên máy chủ.</string>
     <string name="search_section_subjects">Môn học</string>
     <string name="search_section_documents">Tài liệu</string>
     <string name="search_section_concepts">Khái niệm</string>
+    <string name="remote_data_pending">Chưa có dữ liệu</string>
+    <string name="analytics_load_failed">Không thể tải thống kê từ máy chủ.</string>
+    <string name="analytics_due_details_notice">Mở lịch ôn tập để xem các thẻ đến hạn từ máy chủ.</string>
 </resources>

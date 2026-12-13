@@ -13,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -26,15 +27,17 @@ public class AuthSessionPairInstrumentedTest {
                 "user-1", "user@example.com", "User", "LOCAL");
 
         assertTrue(store.saveTokenPair(user,
-                new AuthSessionStore.TokenPair("access-1", "refresh-1", 1000, 2000)));
+                new AuthSessionStore.TokenPair("access-1", "refresh-1", Instant.ofEpochSecond(1), Instant.ofEpochSecond(2))));
         assertEquals("access-1", store.getTokenPair().accessToken);
         assertEquals("refresh-1", store.getTokenPair().refreshToken);
         assertTrue(store.saveTokenPair(user,
-                new AuthSessionStore.TokenPair("access-2", "refresh-2", 3000, 4000)));
+                new AuthSessionStore.TokenPair("access-2", "refresh-2", Instant.ofEpochSecond(3), Instant.ofEpochSecond(4))));
         AuthSessionStore.TokenPair current = store.getTokenPair();
         assertNotNull(current);
         assertEquals("access-2", current.accessToken);
         assertEquals("refresh-2", current.refreshToken);
+        assertEquals(Instant.ofEpochSecond(3), current.accessExpiresAt);
+        assertEquals(Instant.ofEpochSecond(4), current.refreshExpiresAt);
         assertFalse(memory.values.toString().contains("access-2"));
         assertFalse(memory.values.toString().contains("refresh-2"));
 

@@ -36,8 +36,9 @@ import java.util.concurrent.atomic.AtomicReference;
 
 @RunWith(AndroidJUnit4.class)
 public class AuthRepositoryInstrumentedTest {
-    private static final String USER = "{\"id\":\"user-1\",\"full_name\":\"Student\","
-            + "\"email\":\"student@example.com\",\"auth_provider\":\"LOCAL\"}";
+    private static final String CREATED = "\"created_at\":\"2023-11-14T22:13:20.000Z\",";
+    private static final String USER = "{" + CREATED + "\"id\":\"user-1\",\"full_name\":\"Student\","
+            + "\"email\":\"student@example.com\",\"auth_provider\":\"EMAIL\"}";
     private static final String LOGIN = "{\"user\":" + USER + ",\"access_token\":\"old-access\","
             + "\"refresh_token\":\"old-refresh\",\"token_type\":\"Bearer\","
             + "\"expires_in\":900,\"refresh_expires_in\":604800}";
@@ -97,19 +98,19 @@ public class AuthRepositoryInstrumentedTest {
             if (path.endsWith("/login")) {
                 int index = loginCount.incrementAndGet();
                 String user = index == 1
-                        ? "{\"id\":\"user-1\",\"full_name\":\"Student\","
+                        ? "{" + CREATED + "\"id\":\"user-1\",\"full_name\":\"Student\","
                         + "\"university\":\"Đại học Bách Khoa\",\"major\":\"CNTT\"}"
-                        : "{\"id\":\"user-2\",\"full_name\":\"Other\"}";
+                        : "{" + CREATED + "\"id\":\"user-2\",\"full_name\":\"Other\"}";
                 return reply(200, "LOGIN_SUCCESS", "{\"user\":" + user
                         + ",\"access_token\":\"access\",\"refresh_token\":\"refresh\","
                         + "\"token_type\":\"Bearer\",\"expires_in\":900,"
                         + "\"refresh_expires_in\":604800}");
             }
             if (meCount.incrementAndGet() == 1) {
-                return reply(200, "SUCCESS", "{\"user\":{\"id\":\"user-1\","
+                return reply(200, "SUCCESS", "{\"user\":{" + CREATED + "\"id\":\"user-1\",\"full_name\":\"Student\","
                         + "\"university\":null}}");
             }
-            return reply(200, "SUCCESS", "{\"user\":{\"id\":\"user-1\"}}");
+            return reply(200, "SUCCESS", "{\"user\":{" + CREATED + "\"id\":\"user-1\",\"full_name\":\"Student\"}}");
         });
         try {
             assertTrue(AuthRepositoryInstrumentedTest.<Void>await(callback ->
@@ -303,6 +304,74 @@ public class AuthRepositoryInstrumentedTest {
             assertFalse(AuthRepositoryInstrumentedTest.<Void>await(repository::me).isSuccess());
             assertEquals(1, refreshCount.get());
             assertNotNull(store.getTokenPair());
+        } finally { store.clearSession(); }
+    }
+
+    @Test public void malformedNestedAuthTimestampDoesNotSaveSession() throws Exception {
+        TestContext context = new TestContext();
+        AuthSessionStore store = new AuthSessionStore(context);
+        AuthRepository repository = repository(context, store, connection -> reply(200,
+                "LOGIN_SUCCESS", LOGIN.replace("2023-11-14T22:13:20.000Z", "not-a-date")));
+        try {
+            AuthRepository.Result<Void> result = await(callback ->
+                    repository.login("student@example.com", "password8", callback));
+            assertEquals("MALFORMED_RESPONSE", result.code);
+            assertNull(store.getTokenPair());
+        } finally { store.clearSession(); }
+    }
+
+    @Test public void reviewsUseServerInstantsAndRejectMissingSummaryTime() throws Exception {
+        TestContext context = new TestContext();
+        AuthSessionStore store = new AuthSessionStore(context);
+        AtomicInteger submissions = new AtomicInteger();
+        AuthRepository repository = repository(context, store, connection -> {
+            if (connection.getURL().getPath().endsWith("/login")) {
+                return reply(200, "LOGIN_SUCCESS", LOGIN);
+            }
+            try {
+                JSONObject card = new JSONObject().put("id", 11).put("subject_id", 7)
+                        .put("front", "Question").put("back", "Answer")
+                        .put("last_reviewed_at", "2023-11-14T22:13:20.000Z")
+                        .put("next_review_at", "2023-12-05T22:13:20.123Z")
+                        .put("created_at", "2023-11-14T22:13:20.000Z")
+                        .put("updated_at", "2023-11-14T22:13:20.000Z")
+                        .put("interval_days", 21).put("repetitions", 3);
+                String path = connection.getURL().getPath();
+                if (path.endsWith("/due")) return reply(200, "SUCCESS",
+                        new org.json.JSONArray().put(card).toString());
+                if (path.endsWith("/flashcards")) return reply(201, "CREATED", card.toString());
+                JSONObject sent = new JSONObject(connection.written.toString("UTF-8"));
+                assertEquals(1, sent.length());
+                assertEquals(5, sent.getInt("quality"));
+                JSONObject review = new JSONObject().put("quality", 5)
+                        .put("previous_interval_days", 6).put("new_interval_days", 21)
+                        .put("ease_factor", 2.6).put("repetitions", 3);
+                if (submissions.incrementAndGet() == 1) {
+                    review.put("next_review_at", "2023-12-05T22:13:20.123Z");
+                }
+                return reply(200, "SUCCESS", new JSONObject().put("flashcard", card)
+                        .put("review", review).toString());
+            } catch (Exception error) { throw new AssertionError(error); }
+        });
+        try {
+            assertTrue(AuthRepositoryInstrumentedTest.<Void>await(callback ->
+                    repository.login("student@example.com", "password8", callback)).isSuccess());
+            FlashcardRepository cards = new FlashcardRepository(repository);
+            AuthRepository.Result<com.example.ltud.data.remote.dto.FlashcardDto> created =
+                    await(callback -> cards.createFlashcard(7, null, "Question", "Answer", 2, false, callback));
+            assertTrue(created.isSuccess());
+            AuthRepository.Result<java.util.List<com.example.ltud.data.remote.dto.FlashcardDto>> due =
+                    await(callback -> cards.listDueReviews(null, 20, callback));
+            assertEquals(1, due.value.size());
+            AuthRepository.Result<FlashcardRepository.ReviewOutcome> result =
+                    await(callback -> cards.submitReview(11, 5, callback));
+            assertTrue(result.isSuccess());
+            assertEquals(java.time.Instant.parse("2023-12-05T22:13:20.123Z"), result.value.nextReviewAt);
+            assertEquals(result.value.nextReviewAt, result.value.flashcard.nextReviewAt);
+            assertEquals(21, result.value.newIntervalDays);
+            assertEquals(6, result.value.previousIntervalDays);
+            assertEquals("MALFORMED_RESPONSE", AuthRepositoryInstrumentedTest
+                    .<FlashcardRepository.ReviewOutcome>await(callback -> cards.submitReview(11, 5, callback)).code);
         } finally { store.clearSession(); }
     }
 

@@ -304,7 +304,7 @@
     <string name="common_brand_logo_desc">LearnGraph AI Logo</string>
     <string name="common_search_desc">Search courses</string>
     <string name="common_avatar_desc">Student account</string>
-    <string name="common_ui_preview_notice">Data/AI features are currently in UI preview mode (database not connected)</string>
+    <string name="common_ui_preview_notice">This feature is a UI preview; its server service is not connected.</string>
 
     <!-- Frame 1: Subjects -->
     <string name="subjects_title">Subject Library</string>
@@ -424,7 +424,7 @@
     <string name="review_due3_cta">View summary</string>
 
     <string name="review_memory_curve_title">Memory Curve</string>
-    <string name="review_memory_curve_sub">Long-term retention modeled via Ebbinghaus curve</string>
+    <string name="review_memory_curve_sub">Illustrative memory curve</string>
     <string name="review_memory_today_pct">94%</string>
     <string name="review_stat_mastered_label">Mastered concepts</string>
     <string name="review_stat_mastered_value">142 nodes</string>
@@ -481,7 +481,7 @@
     <string name="flashcard_opt_reverse_sub">Also generate a reverse Q&amp;A card from the answer</string>
     <string name="flashcard_btn_save_start">Save Flashcard &amp; Start Review</string>
     <string name="flashcard_btn_save_next">Save &amp; Create Next</string>
-    <string name="flashcard_saved_next_notice">Validated and reset form for next card (SQLite persistence pending)</string>
+    <string name="flashcard_saved_next_notice">The form was reset; the card has not been saved.</string>
 
     <!-- Frame 5: Spaced Repetition -->
     <string name="spaced_title">Spaced Repetition</string>
@@ -621,9 +621,9 @@
     <string name="profile_biometric_not_enrolled">No fingerprint or face biometrics are enrolled on this device.</string>
     <string name="profile_biometric_unsupported">This device does not support biometric authentication.</string>
     <string name="profile_guest_affiliation">Guest Mode (Offline)</string>
-    <string name="profile_offline_sync_title">Offline data sync</string>
-    <string name="profile_offline_sync_status">Synced</string>
-    <string name="profile_offline_sync_message">Offline study data is synced on this device</string>
+    <string name="profile_offline_sync_title">Learning data</string>
+    <string name="profile_offline_sync_status">Online</string>
+    <string name="profile_offline_sync_message">Learning data is loaded from the server with a network connection.</string>
     <string name="profile_logout_title">Sign out</string>
     <string name="profile_logout_confirm_title">Confirm sign out</string>
     <string name="profile_logout_confirm_message">Are you sure you want to sign out? Locally saved study data will be preserved.</string>
@@ -678,6 +678,8 @@
     <string name="auth_error_validation">Check the information and try again.</string>
     <string name="auth_error_session_expired">Session expired. Please sign in again.</string>
     <string name="auth_error_network">Could not connect or read the response. Try again.</string>
+    <string name="auth_local_network_permission_required">Allow local network access to connect to the development Backend.</string>
+    <string name="auth_open_app_settings">Open settings</string>
     <string name="auth_error_generic">Could not complete the request. Try again.</string>
     <string name="auth_error_logout_remote">Signed out on this device; server revocation could not be confirmed.</string>
     <string name="auth_error_forbidden">You do not have permission for this action.</string>
@@ -734,8 +736,11 @@
     <string name="search_action_button">Search</string>
     <string name="search_empty_prompt">Enter keywords to search across your workspace.</string>
     <string name="search_no_results">No matching results for \"%1$s\".</string>
-    <string name="search_guest_unavailable">Sign in to search synced workspace items.</string>
+    <string name="search_guest_unavailable">Sign in to search your data on the server.</string>
     <string name="search_section_subjects">Subjects</string>
     <string name="search_section_documents">Documents</string>
     <string name="search_section_concepts">Concepts</string>
+    <string name="remote_data_pending">Data unavailable</string>
+    <string name="analytics_load_failed">Unable to load analytics from the server.</string>
+    <string name="analytics_due_details_notice">Open the review schedule to view due flashcards from the server.</string>
 </resources>

@@ -4,6 +4,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import org.json.JSONArray;
+import java.time.Instant;
+import java.util.Objects;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -22,8 +25,8 @@ public final class SubjectDto {
     public final int coveragePercent;
     public final int documentCount;
     public final int gapCount;
-    public final long createdAt;
-    public final long updatedAt;
+    @NonNull public final Instant createdAt;
+    @NonNull public final Instant updatedAt;
 
     public SubjectDto(
             long id,
@@ -35,8 +38,8 @@ public final class SubjectDto {
             int coveragePercent,
             int documentCount,
             int gapCount,
-            long createdAt,
-            long updatedAt
+            @NonNull Instant createdAt,
+            @NonNull Instant updatedAt
     ) {
         this.id = id;
         this.userId = userId;
@@ -47,8 +50,8 @@ public final class SubjectDto {
         this.coveragePercent = coveragePercent;
         this.documentCount = documentCount;
         this.gapCount = gapCount;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
+        this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
+        this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt");
     }
 
     @NonNull
@@ -72,8 +75,8 @@ public final class SubjectDto {
                 json.optInt("coverage_percent", 0),
                 json.optInt("document_count", 0),
                 json.optInt("gap_count", 0),
-                json.optLong("created_at", 0L),
-                json.optLong("updated_at", 0L)
+                JsonHelper.requiredTimestamp(json, "created_at"),
+                JsonHelper.requiredTimestamp(json, "updated_at")
         );
     }
 

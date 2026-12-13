@@ -3,15 +3,19 @@
 ## Metadata
 
 - Physical table: `public.study_sessions`
-- Baseline: `docker/init/001_schema.sql`
+- Historical reference: `docker/init/001_schema.sql` (absent from this Android checkout; not verified against the deployed backend).
 - ORM model: not supplied; inspect repository before implementation.
 - Migration revision: not established.
 
 ## Purpose and invariants
 
-Stores recovery micro-sessions. Validate target_node_ids_json as an ordered array of same-subject node IDs; these are logical references, not physical foreign keys. Expected lesson keys: analogy_explanation, counter_examples, active_recall_drills. Validate requested duration (10, 15, 20) in services. Boolean is_completed maps to Android 0/1.
+Stores recovery micro-sessions. Validate target_node_ids_json as an ordered array of same-subject node IDs; these are logical references, not physical foreign keys. Expected lesson keys: analogy_explanation, counter_examples, active_recall_drills. Validate requested duration (10, 15, 20) in services. No Android SQL Boolean mapping exists.
 
-## Columns, keys and constraints (authoritative baseline DDL)
+## Reference columns and relationships (not deployed DDL)
+
+PostgreSQL is backend-managed; Android uses REST only. The user-confirmed TIMESTAMPTZ migration is reflected in the reference types below. Actual ORM/schema, constraints, indexes and migrations require verification in backend source. This is not an Android schema or migration.
+
+API timestamps use ISO 8601 UTC, three fractional digits and Z; Android uses Instant and preserves nulls. IDs, durations, counters and JWT epoch seconds remain numeric. Only API_CONTRACT.md defines public fields/endpoints.
 
 ```sql
 CREATE TABLE study_sessions (
@@ -21,8 +25,8 @@ CREATE TABLE study_sessions (
     duration_minutes INTEGER NOT NULL DEFAULT 15,
     lesson_content_json JSONB NOT NULL,
     is_completed BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at BIGINT NOT NULL,
-    completed_at BIGINT,
+    created_at TIMESTAMPTZ NOT NULL,
+    completed_at TIMESTAMPTZ,
     FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE CASCADE
 );
 ```
@@ -44,5 +48,5 @@ No additional explicit indexes in baseline. Primary and unique constraints creat
 ## Agent instructions
 
 - Read linked table specifications before changing relationships.
-- Preserve epoch milliseconds, identity IDs and database constraints.
-- Update both ends of affected references and the migration together.
+- Use Instant for contracted API timestamps; do not expose uncontracted columns. Preserve numeric IDs/durations and verify backend constraints.
+- Schema changes belong in the backend repository; no Android SQL or migrations.

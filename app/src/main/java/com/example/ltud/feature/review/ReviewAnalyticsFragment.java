@@ -233,9 +233,21 @@ public final class ReviewAnalyticsFragment extends Fragment {
         tvDueBadgeCount = view.findViewById(R.id.tvDueBadgeCount);
         tvRetentionValue = view.findViewById(R.id.tvRetentionValue);
 
-        renderStreakDays();
-        renderDueCards();
-        renderWeakConcepts();
+        if (appPreferences.isGuestSelected()) {
+            renderStreakDays();
+            renderDueCards();
+            renderWeakConcepts();
+        } else {
+            // The API supplies totals, not per-day streak history or concept due-card details.
+            tvStreakGoal.setText(R.string.remote_data_pending);
+            tvStreakSubtitle.setText(R.string.remote_data_pending);
+            tvDueBadgeCount.setText(R.string.remote_data_pending);
+            tvRetentionValue.setText(R.string.remote_data_pending);
+            TextView notice = new TextView(requireContext());
+            notice.setText(R.string.analytics_due_details_notice);
+            notice.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_text_secondary));
+            layoutDueCards.addView(notice);
+        }
         setupListeners(view);
         loadRemoteAnalytics();
     }
@@ -451,8 +463,11 @@ public final class ReviewAnalyticsFragment extends Fragment {
             return;
         }
         analyticsRepository.fetchOverview(null, result -> {
-            if (!isAdded() || layoutWeakConcepts == null || !result.isSuccess()
-                    || result.value == null) {
+            if (!isAdded() || layoutWeakConcepts == null) {
+                return;
+            }
+            if (!result.isSuccess() || result.value == null) {
+                tvStreakSubtitle.setText(R.string.analytics_load_failed);
                 return;
             }
             AnalyticsOverviewDto overview = result.value;

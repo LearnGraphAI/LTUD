@@ -4,10 +4,38 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import org.json.JSONObject;
+import org.json.JSONException;
+
+import com.example.ltud.core.utils.DateTimeUtils;
+
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
 
 /** Shared null-safe JSON extraction helpers for snake_case backend payloads. */
 public final class JsonHelper {
     private JsonHelper() {
+    }
+
+    @NonNull
+    public static Instant requiredTimestamp(@NonNull JSONObject object, @NonNull String key)
+            throws JSONException {
+        Object value = object.get(key);
+        if (!(value instanceof String)) {
+            throw new JSONException("Expected timestamp string: " + key);
+        }
+        try {
+            return DateTimeUtils.parseApiTimestamp((String) value);
+        } catch (DateTimeParseException error) {
+            // Keep payload values out of the repository's error logs.
+            throw new JSONException("Invalid timestamp: " + key);
+        }
+    }
+
+    @Nullable
+    public static Instant nullableTimestamp(@NonNull JSONObject object, @NonNull String key)
+            throws JSONException {
+        // A nullable field is still required in the response; only explicit JSON null is absent.
+        return object.get(key) == JSONObject.NULL ? null : requiredTimestamp(object, key);
     }
 
     @Nullable

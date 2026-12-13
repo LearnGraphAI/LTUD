@@ -2,6 +2,8 @@ package com.example.ltud.feature.welcome;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.SpannableString;
 import android.view.LayoutInflater;
@@ -11,6 +13,8 @@ import android.widget.FrameLayout;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -75,6 +79,7 @@ public class WelcomeActivity extends AppCompatActivity {
     private int currentStep;
     private boolean forceShow;
     private AppPreferences appPreferences;
+    private ActivityResultLauncher<String> localNetworkPermissionLauncher;
 
     @NonNull
     static EntryDestination resolveEntryDestination(
@@ -101,6 +106,11 @@ public class WelcomeActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        localNetworkPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(), granted -> {
+                    if (granted) verifySavedSession();
+                    else openLogin(true);
+                });
         appPreferences = new AppPreferences(getApplicationContext());
         forceShow = getIntent().getBooleanExtra(EXTRA_FORCE_SHOW, false);
         if (routeIfOnboardingNotNeeded()) {
@@ -132,17 +142,33 @@ public class WelcomeActivity extends AppCompatActivity {
         if (destination == EntryDestination.LOGIN) {
             AuthRepository repository = AuthRepository.get(getApplicationContext());
             if (repository.hasSession()) {
-                repository.me(result -> {
-                    if (isDestroyed()) return;
-                    if (result.isSuccess()) openGuestHome();
-                    else openLogin(true);
-                });
+                if (needsLocalNetworkPermission()) {
+                    localNetworkPermissionLauncher.launch(
+                            "android.permission.ACCESS_LOCAL_NETWORK");
+                } else verifySavedSession();
                 return true;
             }
             openLogin(true);
             return true;
         }
         return false;
+    }
+
+    private boolean needsLocalNetworkPermission() {
+        return (getApplicationInfo().flags
+                & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+                && Build.VERSION.SDK_INT >= 36
+                && checkSelfPermission("android.permission.ACCESS_LOCAL_NETWORK")
+                != PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void verifySavedSession() {
+        AuthRepository repository = AuthRepository.get(getApplicationContext());
+        repository.me(result -> {
+            if (isDestroyed()) return;
+            if (result.isSuccess()) openGuestHome();
+            else openLogin(true);
+        });
     }
 
     private void initViews() {

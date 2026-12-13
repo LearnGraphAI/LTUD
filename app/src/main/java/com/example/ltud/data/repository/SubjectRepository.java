@@ -128,7 +128,7 @@ public final class SubjectRepository {
 
     private static AuthRepository.Result<SubjectDto> mapSingleSubject(
             @NonNull ApiResponse<Object> response, int expectedStatus) throws JSONException {
-        if (!response.is(expectedStatus, "SUCCESS")) {
+        if (!response.is(expectedStatus, expectedStatus == 201 ? "CREATED" : "SUCCESS")) {
             return AuthRepository.unexpected(response);
         }
         JSONObject data = response.objectData();

@@ -3,6 +3,9 @@ package com.example.ltud.data.remote.dto;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.time.Instant;
+import java.util.Objects;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -15,7 +18,7 @@ public final class UserProfileDto {
     @Nullable public final String university;
     @Nullable public final String major;
     @NonNull public final String authProvider;
-    public final long createdAt;
+    @NonNull public final Instant createdAt;
 
     public final boolean universityPresent;
     public final boolean majorPresent;
@@ -29,7 +32,7 @@ public final class UserProfileDto {
             @Nullable String university,
             @Nullable String major,
             @NonNull String authProvider,
-            long createdAt,
+            @NonNull Instant createdAt,
             boolean universityPresent,
             boolean majorPresent,
             boolean avatarUrlPresent
@@ -41,7 +44,7 @@ public final class UserProfileDto {
         this.university = university;
         this.major = major;
         this.authProvider = authProvider;
-        this.createdAt = createdAt;
+        this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
         this.universityPresent = universityPresent;
         this.majorPresent = majorPresent;
         this.avatarUrlPresent = avatarUrlPresent;
@@ -63,7 +66,7 @@ public final class UserProfileDto {
                 JsonHelper.optNullableString(json, "university"),
                 JsonHelper.optNullableString(json, "major"),
                 authProvider != null ? authProvider : "EMAIL",
-                json.optLong("created_at", 0L),
+                JsonHelper.requiredTimestamp(json, "created_at"),
                 json.has("university"),
                 json.has("major"),
                 json.has("avatar_url")

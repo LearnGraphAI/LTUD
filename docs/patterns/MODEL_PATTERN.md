@@ -47,3 +47,5 @@ public final class ExampleItem {
 
 ## Sequence and use
 Choose fields from the real contract; validate constructor state; use `@NonNull`/`@Nullable`; copy mutable collections; add setters only for actual mutable requirements. DiffUtil uses stable ID for `areItemsTheSame` and full content equality for `areContentsTheSame`. Do not put UI, Context, View, API requests, or generic `Map<String,Object>` in a domain model. Keep request/response DTOs separate when wire names differ; map exact contract fields. `Parcelable`/`Serializable` only when a component truly needs it. Correct: immutable snapshot. Wrong: mutable list exposed to DiffUtil, invented universal ID/timestamp. Check null/invalid input, equality, and callers.
+
+Absolute backend timestamp fields use java.time.Instant with contract nullability; use DateTimeUtils/JsonHelper at boundaries, never numeric milliseconds or String domain fields. IDs and durations retain their numeric types.

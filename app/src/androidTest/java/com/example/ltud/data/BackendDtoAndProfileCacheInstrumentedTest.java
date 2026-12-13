@@ -23,10 +23,11 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.util.List;
+import java.time.Instant;
 
 /** Instrumented tests verifying JSON DTO deserialization and avatar URL preferences sync. */
 @RunWith(AndroidJUnit4.class)
-public class BackendDtoAndSyncInstrumentedTest {
+public class BackendDtoAndProfileCacheInstrumentedTest {
 
     @Test
     public void userProfileDto_andPreferencesSync_handleNullAndValidFields() throws Exception {
@@ -38,10 +39,11 @@ public class BackendDtoAndSyncInstrumentedTest {
                 .put("university", "HUST")
                 .put("major", JSONObject.NULL)
                 .put("auth_provider", "EMAIL")
-                .put("created_at", 1700000000L);
+                .put("created_at", "2023-11-14T22:13:20.000Z");
 
         UserProfileDto dto = UserProfileDto.fromJson(json);
         assertEquals("usr_123", dto.id);
+        assertEquals(Instant.parse("2023-11-14T22:13:20Z"), dto.createdAt);
         assertEquals("Nguyen Van A", dto.fullName);
         assertEquals("https://cdn.example.com/a.png", dto.avatarUrl);
         assertEquals("HUST", dto.university);
@@ -69,6 +71,8 @@ public class BackendDtoAndSyncInstrumentedTest {
                 .put("code", "CS302")
                 .put("coverage_percent", 82)
                 .put("document_count", 4)
+                .put("created_at", "2023-11-14T22:13:20.000Z")
+                .put("updated_at", "2023-11-15T22:13:20.123Z")
                 .put("gap_count", 1));
         JSONObject meta = new JSONObject().put("summary", new JSONObject()
                 .put("total_subjects", 1)
@@ -89,6 +93,10 @@ public class BackendDtoAndSyncInstrumentedTest {
                 .put("is_suspended", false)
                 .put("repetitions", 3)
                 .put("interval_days", 21)
+                .put("last_reviewed_at", JSONObject.NULL)
+                .put("next_review_at", "2023-11-16T22:13:20.000Z")
+                .put("created_at", "2023-11-14T22:13:20.000Z")
+                .put("updated_at", "2023-11-15T22:13:20.123Z")
                 .put("ease_factor", 2.5)));
         assertEquals(1, cards.size());
         assertFalse(cards.get(0).isSuspended);

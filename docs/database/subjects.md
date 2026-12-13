@@ -3,7 +3,7 @@
 ## Metadata
 
 - Physical table: `public.subjects`
-- Baseline: `docker/init/001_schema.sql`
+- Historical reference: `docker/init/001_schema.sql` (absent from this Android checkout; not verified against the deployed backend).
 - ORM model: not supplied; inspect repository before implementation.
 - Migration revision: not established.
 
@@ -11,7 +11,11 @@
 
 Stores user-owned subjects. Enforce ownership on every query.
 
-## Columns, keys and constraints (authoritative baseline DDL)
+## Reference columns and relationships (not deployed DDL)
+
+PostgreSQL is backend-managed; Android uses REST only. The user-confirmed TIMESTAMPTZ migration is reflected in the reference types below. Actual ORM/schema, constraints, indexes and migrations require verification in backend source. This is not an Android schema or migration.
+
+API timestamps use ISO 8601 UTC, three fractional digits and Z; Android uses Instant and preserves nulls. IDs, durations, counters and JWT epoch seconds remain numeric. Only API_CONTRACT.md defines public fields/endpoints.
 
 ```sql
 CREATE TABLE subjects (
@@ -22,8 +26,8 @@ CREATE TABLE subjects (
     description TEXT,
     color_hex TEXT NOT NULL DEFAULT '#4F46E5',
     coverage_percent INTEGER NOT NULL DEFAULT 0 CHECK (coverage_percent BETWEEN 0 AND 100),
-    created_at BIGINT NOT NULL,
-    updated_at BIGINT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 ```
@@ -52,5 +56,5 @@ CREATE INDEX idx_subjects_user ON subjects(user_id);
 ## Agent instructions
 
 - Read linked table specifications before changing relationships.
-- Preserve epoch milliseconds, identity IDs and database constraints.
-- Update both ends of affected references and the migration together.
+- Use Instant for contracted API timestamps; do not expose uncontracted columns. Preserve numeric IDs/durations and verify backend constraints.
+- Schema changes belong in the backend repository; no Android SQL or migrations.

@@ -4,6 +4,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import org.json.JSONArray;
+import java.time.Instant;
+import java.util.Objects;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -25,10 +28,10 @@ public final class FlashcardDto {
     public final int intervalDays;
     public final double easeFactor;
     public final int lapses;
-    @Nullable public final Long lastReviewedAt;
-    public final long nextReviewAt;
-    public final long createdAt;
-    public final long updatedAt;
+    @Nullable public final Instant lastReviewedAt;
+    @NonNull public final Instant nextReviewAt;
+    @NonNull public final Instant createdAt;
+    @NonNull public final Instant updatedAt;
 
     public FlashcardDto(
             long id,
@@ -43,10 +46,10 @@ public final class FlashcardDto {
             int intervalDays,
             double easeFactor,
             int lapses,
-            @Nullable Long lastReviewedAt,
-            long nextReviewAt,
-            long createdAt,
-            long updatedAt
+            @Nullable Instant lastReviewedAt,
+            @NonNull Instant nextReviewAt,
+            @NonNull Instant createdAt,
+            @NonNull Instant updatedAt
     ) {
         this.id = id;
         this.userId = userId;
@@ -61,9 +64,9 @@ public final class FlashcardDto {
         this.easeFactor = easeFactor;
         this.lapses = lapses;
         this.lastReviewedAt = lastReviewedAt;
-        this.nextReviewAt = nextReviewAt;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
+        this.nextReviewAt = Objects.requireNonNull(nextReviewAt, "nextReviewAt");
+        this.createdAt = Objects.requireNonNull(createdAt, "createdAt");
+        this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt");
     }
 
     @NonNull
@@ -90,10 +93,10 @@ public final class FlashcardDto {
                 json.optInt("interval_days", 0),
                 json.optDouble("ease_factor", 2.5),
                 json.optInt("lapses", 0),
-                JsonHelper.optNullableLong(json, "last_reviewed_at"),
-                json.optLong("next_review_at", 0L),
-                json.optLong("created_at", 0L),
-                json.optLong("updated_at", 0L)
+                JsonHelper.nullableTimestamp(json, "last_reviewed_at"),
+                JsonHelper.requiredTimestamp(json, "next_review_at"),
+                JsonHelper.requiredTimestamp(json, "created_at"),
+                JsonHelper.requiredTimestamp(json, "updated_at")
         );
     }
 
