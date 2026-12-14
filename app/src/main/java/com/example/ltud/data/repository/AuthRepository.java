@@ -374,11 +374,19 @@ public final class AuthRepository {
     public <T> void executeAuthorized(@NonNull String method, @NonNull String path,
                                       @Nullable JSONObject body, @NonNull AuthorizedMapper<T> mapper,
                                       @NonNull Callback<T> callback) {
-        execute(() -> callAuthorized(method, path, body, mapper), callback);
+        executeAuthorized(method, path, body, 12000, mapper, callback);
+    }
+
+    public <T> void executeAuthorized(@NonNull String method, @NonNull String path,
+                                      @Nullable JSONObject body, int readTimeoutMs,
+                                      @NonNull AuthorizedMapper<T> mapper,
+                                      @NonNull Callback<T> callback) {
+        execute(() -> callAuthorized(method, path, body, readTimeoutMs, mapper), callback);
     }
 
     private <T> Result<T> callAuthorized(@NonNull String method, @NonNull String path,
-                                         @Nullable JSONObject body, @NonNull AuthorizedMapper<T> mapper)
+                                         @Nullable JSONObject body, int readTimeoutMs,
+                                         @NonNull AuthorizedMapper<T> mapper)
             throws IOException, JSONException {
         AuthSessionStore.TokenPair pair = session.getTokenPair();
         if (pair == null) return Result.fail("UNAUTHORIZED", 401, 0);
@@ -390,12 +398,12 @@ public final class AuthRepository {
             pair = session.getTokenPair();
             if (pair == null) return Result.fail("UNAUTHORIZED", 401, 0);
         }
-        ApiResponse<Object> response = client.call(method, path, body, pair.accessToken);
+        ApiResponse<Object> response = client.call(method, path, body, pair.accessToken, readTimeoutMs);
         if (!refreshed && response.status == 401 && "TOKEN_EXPIRED".equals(response.code)
                 && refreshIfCurrent(pair.accessToken)) {
             pair = session.getTokenPair();
             if (pair == null) return Result.fail("UNAUTHORIZED", 401, 0);
-            response = client.call(method, path, body, pair.accessToken);
+            response = client.call(method, path, body, pair.accessToken, readTimeoutMs);
         }
         if (response.status == 401 && ("TOKEN_REVOKED".equals(response.code)
                 || "UNAUTHORIZED".equals(response.code))) {

@@ -218,6 +218,7 @@
 
                 <!-- Subject Detail Quick View Card -->
                 <LinearLayout
+                    android:id="@+id/layoutSubjectDetail"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
@@ -259,7 +260,7 @@
                                 android:layout_height="wrap_content"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:text="@string/subject_cs202_name"
+                                android:text="@string/subject_detail_select"
                                 android:textColor="@color/text_primary"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
@@ -498,6 +499,11 @@
                         android:orientation="vertical"
                         android:padding="14dp"
                         android:visibility="gone">
+
+                        <LinearLayout android:id="@+id/layoutScanHistory"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
 
                         <TextView
                             android:layout_width="match_parent"

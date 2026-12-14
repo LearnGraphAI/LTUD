@@ -1,0 +1,79 @@
+package com.example.ltud.data.repository;
+
+import android.content.Context;
+
+import androidx.annotation.NonNull;
+
+import com.example.ltud.data.remote.ApiResponse;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/** Authenticated document and graph endpoints. Callbacks are delivered on the main thread. */
+public final class GraphRepository {
+    private final AuthRepository auth;
+
+    public GraphRepository(@NonNull Context context) {
+        auth = AuthRepository.get(context.getApplicationContext());
+    }
+
+    public void presign(long subjectId, @NonNull JSONObject body,
+                        @NonNull AuthRepository.Callback<JSONObject> callback) {
+        request("POST", "/subjects/" + subjectId + "/scans/presign-upload", body,
+                12000, 201, "CREATED", callback);
+    }
+
+    public void extract(long subjectId, long scanId, boolean pdf,
+                        @NonNull AuthRepository.Callback<JSONObject> callback) {
+        try {
+            JSONObject body = new JSONObject().put("subject_id", subjectId).put("scan_id", scanId);
+            request("POST", pdf ? "/ai/documents/extract-graph-pdf"
+                            : "/ai/documents/extract-graph", body,
+                    pdf ? 195000 : 105000, 200, "SUCCESS", callback);
+        } catch (JSONException error) {
+            callback.onResult(AuthRepository.Result.fail("INVALID_INPUT", 0, 0));
+        }
+    }
+
+    public void commit(long subjectId, @NonNull JSONObject body,
+                       @NonNull AuthRepository.Callback<JSONObject> callback) {
+        request("POST", "/subjects/" + subjectId + "/graph/commit", body,
+                195000, 200, "SUCCESS", callback);
+    }
+
+    public void graph(long subjectId, @NonNull AuthRepository.Callback<JSONObject> callback) {
+        request("GET", "/subjects/" + subjectId + "/graph", null,
+                12000, 200, "SUCCESS", callback);
+    }
+
+    public void scan(long subjectId, long scanId,
+                     @NonNull AuthRepository.Callback<JSONObject> callback) {
+        request("GET", "/subjects/" + subjectId + "/scans/" + scanId, null,
+                12000, 200, "SUCCESS", callback);
+    }
+
+    public void deleteScan(long subjectId, long scanId,
+                           @NonNull AuthRepository.Callback<Void> callback) {
+        auth.executeAuthorized("DELETE", "/subjects/" + subjectId + "/scans/" + scanId,
+                null, response -> response.is(200, "SUCCESS")
+                        ? AuthRepository.Result.ok(null) : AuthRepository.unexpected(response), callback);
+    }
+
+    public void layout(@NonNull JSONObject body,
+                       @NonNull AuthRepository.Callback<JSONObject> callback) {
+        request("POST", "/ai/graph/layout", body, 105000, 200, "SUCCESS", callback);
+    }
+
+    private void request(String method, String path, JSONObject body, int timeout,
+                         int status, String code, AuthRepository.Callback<JSONObject> callback) {
+        auth.executeAuthorized(method, path, body, timeout, response -> map(response, status, code), callback);
+    }
+
+    private static AuthRepository.Result<JSONObject> map(ApiResponse<Object> response,
+                                                         int status, String code) {
+        if (!response.is(status, code)) return AuthRepository.unexpected(response);
+        JSONObject data = response.objectData();
+        return data == null ? AuthRepository.Result.fail("UNEXPECTED_RESPONSE", response.status, 0)
+                : AuthRepository.Result.ok(data);
+    }
+}

@@ -24,7 +24,7 @@ import java.util.TimeZone;
 public final class ApiClient {
     private static final String TAG = "LearnGraphApi";
     private static final int TIMEOUT_MS = 12000;
-    private static final int MAX_BODY_BYTES = 1024 * 1024;
+    private static final int MAX_BODY_BYTES = 12 * 1024 * 1024;
 
     public static final class MalformedResponseException extends IOException {
         public MalformedResponseException(String message) { super(message); }
@@ -41,6 +41,11 @@ public final class ApiClient {
 
     public ApiResponse<Object> call(String method, String path, @Nullable JSONObject body,
                             @Nullable String bearerToken) throws IOException {
+        return call(method, path, body, bearerToken, TIMEOUT_MS);
+    }
+
+    public ApiResponse<Object> call(String method, String path, @Nullable JSONObject body,
+                            @Nullable String bearerToken, int readTimeoutMs) throws IOException {
         URL url = new URL(ApiConfig.BASE_URL + path);
         long startedAt = SystemClock.elapsedRealtime();
         String phase = "open";
@@ -57,7 +62,7 @@ public final class ApiClient {
             phase = "configure";
             connection.setRequestMethod(method);
             connection.setConnectTimeout(TIMEOUT_MS);
-            connection.setReadTimeout(TIMEOUT_MS);
+            connection.setReadTimeout(readTimeoutMs);
             connection.setRequestProperty("Accept", "application/json");
             if (bearerToken != null) {
                 connection.setRequestProperty("Authorization", "Bearer " + bearerToken);

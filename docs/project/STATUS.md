@@ -1,5 +1,16 @@
 # Project status
 
+## Document and graph integration — 14 December 2026
+
+- Extraction review now groups editable concepts, readable relationship cards, and source text in separate sections. Save/cancel remain visible in a bottom bar and the shared header handles status-bar insets. Android debug assembly passed; live review rendering could not be opened directly on the emulator because the activity is intentionally non-exported and extraction remains blocked by the backend database.
+- Live PDF analysis on `emulator-5554` reached `POST /subjects/1/scans/presign-upload`, which returned HTTP 503 `DATABASE_UNAVAILABLE` before R2 upload or AI extraction. The scanner now shows a database-specific error; backend database connectivity needs repair before this path can be verified end to end.
+- `:app:assembleDebug :app:testDebugUnitTest` passed after implementation. Existing emulator `emulator-5554` accepted `install -r` without clearing app data; the app opened and Subjects displayed no subjects. This did not establish an authenticated subject for live extraction, commit, graph, scan detail/delete, or layout verification.
+- The scanner supports image/PDF content URI selection, size/MIME validation, presign, streamed R2 PUT, extraction and explicit review. Subject slides/history and the graph fragment use server responses. `Sync AI` is relabeled as refresh because no distinct sync operation exists.
+- PDF selection opens Android's document picker at device Download on Android 8+; the existing emulator's `/sdcard/Download/Tich_phan_20_trang.pdf` was visible and selectable without clearing app data. The image picker remains unchanged.
+- Scanner now opens with a document empty state; selecting an image or PDF shows a suitable preview, name and size. Processing/error text appears only when relevant. Extraction results remain in the review activity after AI responds.
+- Guest subject library now shows a sign-in empty state and hides the subject detail panel instead of rendering sample subjects. Extraction preview cache is keyed by subject and scan ID; the review activity verifies both IDs and the extraction scan ID before showing content.
+- Remaining Android limitations: no percentage upload indicator, no re-entry to an uncommitted extraction preview after leaving review, and the home mini graph remains illustrative. The graph screen calls standalone layout only for missing/invalid coordinates; commit already requests layout.
+
 ## Remote-only / TIMESTAMPTZ migration — 13 December 2026
 
 - Verified source: Java 11/XML/Material 3, namespace com.example.ltud, minSdk 24. Added only desugar_jdk_libs 2.0.3 and core-library desugaring for Java Time; SDK/AGP and networking stack unchanged.
@@ -25,10 +36,12 @@
 - AuthRepository owns async auth, OTP/recovery, encrypted session restore, single-flight refresh, authorized requests and logout.
 - ProfileRepository: GET/PUT /users/me; SubjectRepository: list/detail/create/update/delete; FlashcardRepository: create/list/due/submit review; AnalyticsRepository: overview and search.
 - Home/Subjects/Profile/Review UI consumes those repositories. ApiClient preserves the six-field envelope, status/code errors, base path and auth headers.
+- GraphRepository now wraps presign, image/PDF extraction, graph commit/read/layout, and scan detail/delete. Scanner streams content URIs to R2 with the returned Content-Type and no JWT; review explicitly approves the extraction before commit. Subjects tabs read scans from the graph response; graph canvas maps persisted nodes and edges.
+- SubjectGraphDto retains normalized 3D positions and projects them to 2D with x′ = clamp(x + 0.15(z − 0.5)), y′ = clamp(y − 0.15(z − 0.5)); invalid/missing coordinates fall through to the existing canvas layout engine.
 - Backend owns scheduling, due selection, analytics and UTC-day streaks. Numeric TTL seconds, review interval days, durations, IDs, counters and monotonic deadlines remain numeric.
 
 ## Partial or blocked functionality
-- Scan extraction/upload, graph persistence, diagnostics/grading, tutor/micro-session persistence, PDF export and guest-to-account merge lack approved public endpoints. UI samples/illustrations are not persisted business data or real AI results.
+- Scanner upload/extraction, graph read/commit and scan management now have public endpoints. The standalone layout endpoint is used as a display fallback for incomplete graph coordinates; normal commit already recomputes layout. Diagnostics/grading, tutor/micro-session persistence, PDF export and guest-to-account merge still lack suitable public endpoints.
 - Avatar files remain local selections; no upload endpoint is defined.
 - Review calendar day history and concept due-card details are not returned by the current analytics endpoint; no fake history is generated for authenticated users.
 - Existing release base URL/environment, notification delivery and other UI-only actions require their own implementation/verification. Preserve existing visuals and settings; do not invent APIs.

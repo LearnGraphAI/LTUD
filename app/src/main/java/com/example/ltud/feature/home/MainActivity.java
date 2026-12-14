@@ -170,6 +170,10 @@ public class MainActivity extends AppCompatActivity {
         openSubFragment(R.id.nav_subjects, KnowledgeGraphFragment.newInstance(subjectName));
     }
 
+    public void openKnowledgeGraph(long subjectId, @Nullable String subjectName) {
+        openSubFragment(R.id.nav_subjects, KnowledgeGraphFragment.newInstance(subjectId, subjectName));
+    }
+
     public void openCreateFlashcard() {
         openSubFragment(R.id.nav_review, new CreateFlashcardFragment());
     }
