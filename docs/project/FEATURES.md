@@ -26,7 +26,7 @@ This is the complete local functional baseline for the nine project modules. The
 - Compress images and save locally; AI extracts text, headings, LaTeX, tables/diagrams/code, concepts and prerequisites as JSON with existingNodes.
 - Preview Markdown/LaTeX, edit titles/concepts, remove noise before confirming merge.
 - Acceptance: cancellation/permission denial, network/blurry-image errors, retry, no image loss, no graph writes before confirmation.
-- Backend boundary: no current scan/AI endpoint is defined. Keep scanner AI actions unavailable or clearly labeled until a contract is supplied; do not call endpoints from prior API drafts as live services.
+- Backend boundary: current presign, extraction, graph commit/read/layout, and scan detail/delete routes are documented in `API_CONTRACT.md`. Extraction is a preview until the user confirms graph commit.
 
 ## M4 — Knowledge Graph (P0)
 - GraphMerger links new and existing nodes using canonical keys within the same subject without duplicates.
