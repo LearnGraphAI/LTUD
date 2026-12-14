@@ -1,24 +1,21 @@
 package com.example.ltud;
 
-import android.Manifest;
 import android.app.Activity;
 import android.app.Application;
-import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Bundle;
 import android.content.Intent;
 
 import com.example.ltud.core.preferences.AppPreferences;
+import com.example.ltud.core.security.LocalNetworkPermissionHelper;
 import com.example.ltud.core.ui.LocaleHelper;
 import com.example.ltud.core.ui.ThemeModeHelper;
-import com.example.ltud.data.remote.ApiConfig;
 import com.example.ltud.core.security.AuthSessionStore;
 import com.example.ltud.feature.auth.LoginActivity;
 import com.example.ltud.feature.welcome.WelcomeActivity;
 
 /** Initializes application-wide saved theme mode and locale before any Activity renders. */
 public class LearnGraphApplication extends Application {
+    private static final int LOCAL_NETWORK_PERMISSION_REQUEST_CODE = 1;
     private boolean localNetworkPermissionRequested;
 
     @Override
@@ -47,16 +44,16 @@ public class LearnGraphApplication extends Application {
             @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) { }
             @Override public void onActivityDestroyed(Activity activity) { }
         });
-        if (Build.VERSION.SDK_INT >= 37 && ApiConfig.USES_LOCAL_NETWORK_BACKEND
-                && (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+        if (LocalNetworkPermissionHelper.isEnvironmentEligible(this)) {
             registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
                 @Override public void onActivityResumed(Activity activity) {
-                    if (localNetworkPermissionRequested || activity.checkSelfPermission(
-                            Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED)
+                    if (localNetworkPermissionRequested
+                            || !LocalNetworkPermissionHelper.isPermissionRequired(activity)) {
                         return;
+                    }
                     localNetworkPermissionRequested = true;
-                    activity.requestPermissions(
-                            new String[]{Manifest.permission.ACCESS_LOCAL_NETWORK}, 1);
+                    LocalNetworkPermissionHelper.requestPermission(
+                            activity, LOCAL_NETWORK_PERMISSION_REQUEST_CODE);
                 }
 
                 @Override public void onActivityCreated(Activity activity, Bundle state) { }

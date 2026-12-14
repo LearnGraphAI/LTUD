@@ -10,17 +10,15 @@ import android.text.TextUtils;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
-import android.os.Build;
 
 import com.example.ltud.R;
 import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.security.AuthSessionStore;
 import com.example.ltud.core.security.BiometricAuthHelper;
+import com.example.ltud.core.security.LocalNetworkPermissionHelper;
 import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.core.ui.PasswordVisibilityHelper;
 import com.example.ltud.core.ui.SystemBarInsets;
@@ -43,20 +41,17 @@ public class LoginActivity extends AppCompatActivity {
     private AuthActionViewModel authViewModel;
     private GoogleEduAuthManager googleEduAuthManager;
     private boolean isSubmitting;
-    private Runnable pendingLocalNetworkAction;
-    private ActivityResultLauncher<String> localNetworkPermissionLauncher;
+    private LocalNetworkPermissionHelper.Gate localNetworkGate;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        localNetworkPermissionLauncher = registerForActivityResult(
-                new ActivityResultContracts.RequestPermission(), granted -> {
-                    Runnable action = pendingLocalNetworkAction;
-                    pendingLocalNetworkAction = null;
-                    if (granted && action != null) action.run();
-                    else if (!granted && new AppPreferences(getApplicationContext()).isGuestSelected()) {
+        localNetworkGate = LocalNetworkPermissionHelper.registerGate(
+                this,
+                () -> {
+                    if (new AppPreferences(getApplicationContext()).isGuestSelected()) {
                         navigateToMainCleared();
-                    } else if (!granted) {
+                    } else {
                         if (authSessionStore != null) authSessionStore.discardPendingBiometricPair();
                         showLocalNetworkPermissionMessage();
                     }
@@ -119,9 +114,10 @@ public class LoginActivity extends AppCompatActivity {
         PasswordVisibilityHelper.attach(layoutPassword, edtPassword);
 
         findViewById(R.id.btnForgotPassword).setOnClickListener(view ->
-                runWithLocalNetworkAccess(this::openForgotPassword));
+                localNetworkGate.runWithPermission(this::openForgotPassword));
         findViewById(R.id.btnOpenRegister).setOnClickListener(view ->
-                runWithLocalNetworkAccess(() -> startActivity(new Intent(this, RegisterActivity.class))));
+                localNetworkGate.runWithPermission(
+                        () -> startActivity(new Intent(this, RegisterActivity.class))));
         btnSubmitLogin.setOnClickListener(view -> submitLogin());
         findViewById(R.id.btnBiometricAuth).setOnClickListener(view -> promptBiometricLogin());
         findViewById(R.id.btnContinueGuest).setOnClickListener(view -> continueAsGuest());
@@ -139,7 +135,7 @@ public class LoginActivity extends AppCompatActivity {
                 new BiometricAuthHelper.Callback() {
                     @Override
                     public void onSuccess() {
-                        runWithLocalNetworkAccess(() -> {
+                        localNetworkGate.runWithPermission(() -> {
                             setSubmitting(true);
                             authRepository.restoreBiometric(result -> {
                                 if (isDestroyed()) return;
@@ -239,11 +235,11 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void continueAsGuest() {
-        if (isSubmitting || pendingLocalNetworkAction != null) return;
+        if (isSubmitting || localNetworkGate.hasPendingAction()) return;
         setSubmitting(true);
         authRepository.signOutLocal();
         new AppPreferences(getApplicationContext()).selectGuest();
-        runWithLocalNetworkAccess(() -> {
+        localNetworkGate.runWithPermission(() -> {
             new com.example.ltud.data.repository.ProfileRepository(getApplicationContext())
                     .fetchGuestProfile(result -> {
                         if (isFinishing() || isDestroyed()) return;
@@ -283,23 +279,10 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        runWithLocalNetworkAccess(() -> {
+        localNetworkGate.runWithPermission(() -> {
             setSubmitting(true);
             authViewModel.login(email, password);
         });
-    }
-
-    private void runWithLocalNetworkAccess(Runnable action) {
-        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0
-                || Build.VERSION.SDK_INT < 36
-                || checkSelfPermission("android.permission.ACCESS_LOCAL_NETWORK")
-                == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            action.run();
-            return;
-        }
-        if (pendingLocalNetworkAction != null) return;
-        pendingLocalNetworkAction = action;
-        localNetworkPermissionLauncher.launch("android.permission.ACCESS_LOCAL_NETWORK");
     }
 
     private void showLocalNetworkPermissionMessage() {

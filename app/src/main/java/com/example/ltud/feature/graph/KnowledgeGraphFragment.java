@@ -1,6 +1,5 @@
 package com.example.ltud.feature.graph;
 
-import android.app.Dialog;
 import android.graphics.Typeface;
 import android.graphics.Rect;
 import android.os.Bundle;
@@ -22,9 +21,8 @@ import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
-import com.example.ltud.core.components.KnowledgeGraph2DView;
 import com.example.ltud.core.components.KnowledgeGraphData;
-import com.example.ltud.core.components.KnowledgeGraphFullscreenDialog;
+import com.example.ltud.core.components.KnowledgeGraphHelper;
 import com.example.ltud.core.ui.TextSpanHelper;
 import com.example.ltud.data.remote.dto.SubjectGraphDto;
 import com.example.ltud.data.remote.dto.SubjectDto;
@@ -53,9 +51,8 @@ public final class KnowledgeGraphFragment extends Fragment {
     private static final String DEFAULT_FOCUSED_NODE_ID = "n-dp";
 
     private AppHeaderView headerKnowledgeGraph;
-    private KnowledgeGraph2DView canvasView;
+    private KnowledgeGraphHelper graphHelper;
     private KnowledgeGraphData.GraphData currentGraphData;
-    private Dialog fullscreenGraphDialog;
     private ListPopupWindow subjectPopup;
     private TextView tvSelectedNodeTitle;
     private TextView tvSelectedNodeMeta;
@@ -117,7 +114,7 @@ public final class KnowledgeGraphFragment extends Fragment {
         }
 
         currentGraphData = new KnowledgeGraphData.GraphData(Collections.emptyList(), Collections.emptyList());
-        canvasView.setGraphData(currentGraphData);
+        graphHelper.setGraphData(currentGraphData);
         updateFilterCounts();
         tvDiagnosticSummary.setText(R.string.graph_loading_live);
         setupListeners();
@@ -125,7 +122,7 @@ public final class KnowledgeGraphFragment extends Fragment {
 
     @Override public void onResume() {
         super.onResume();
-        if (canvasView != null) loadGraph();
+        if (graphHelper != null) loadGraph();
     }
 
     @Override
@@ -146,7 +143,7 @@ public final class KnowledgeGraphFragment extends Fragment {
         tvDiagnosticSummary.setText(R.string.graph_loading_live);
         long requestedSubjectId = subjectId;
         graphs.graph(requestedSubjectId, result -> {
-            if (!isAdded() || canvasView == null || requestVersion != graphRequestVersion) return;
+            if (!isAdded() || graphHelper == null || requestVersion != graphRequestVersion) return;
             if (!result.isSuccess() || result.value == null) {
                 tvDiagnosticSummary.setText(getString(R.string.graph_load_error, result.code));
                 return;
@@ -154,7 +151,7 @@ public final class KnowledgeGraphFragment extends Fragment {
             try {
                 SubjectGraphDto graph = SubjectGraphDto.fromJson(result.value);
                 currentGraphData = graph.toCanvas();
-                canvasView.setGraphData(currentGraphData);
+                graphHelper.setGraphData(currentGraphData);
                 updateFilterCounts();
                 tvDiagnosticSummary.setText(graph.nodes.isEmpty()
                         ? R.string.graph_empty_live : R.string.graph_select_node_live);
@@ -193,7 +190,7 @@ public final class KnowledgeGraphFragment extends Fragment {
             }
             JSONObject request = new JSONObject().put("nodes", requestNodes).put("edges", requestEdges);
             graphs.layout(request, result -> {
-                if (!isAdded() || canvasView == null || requestVersion != graphRequestVersion
+                if (!isAdded() || graphHelper == null || requestVersion != graphRequestVersion
                         || !result.isSuccess() || result.value == null) return;
                 try {
                     Map<String, JSONObject> layoutNodes = new HashMap<>();
@@ -211,7 +208,7 @@ public final class KnowledgeGraphFragment extends Fragment {
                         }
                     }
                     currentGraphData = SubjectGraphDto.fromJson(saved).toCanvas();
-                    canvasView.setGraphData(currentGraphData);
+                    graphHelper.setGraphData(currentGraphData);
                 } catch (JSONException ignored) {
                     // The canvas retains its local fallback positions.
                 }
@@ -225,7 +222,7 @@ public final class KnowledgeGraphFragment extends Fragment {
         headerKnowledgeGraph = view.findViewById(R.id.headerKnowledgeGraph);
         View canvasFrame = view.findViewById(R.id.frameKnowledgeGraphCanvas);
         canvasFrame.setClipToOutline(true);
-        canvasView = view.findViewById(R.id.knowledgeGraphCanvas);
+        graphHelper = new KnowledgeGraphHelper(view.findViewById(R.id.knowledgeGraphCanvas));
         tvSelectedNodeTitle = view.findViewById(R.id.tvSelectedNodeTitle);
         tvSelectedNodeMeta = view.findViewById(R.id.tvSelectedNodeMeta);
         tvNodeSeverity = view.findViewById(R.id.tvNodeSeverity);
@@ -247,15 +244,11 @@ public final class KnowledgeGraphFragment extends Fragment {
     }
 
     private void setupListeners() {
-        btnGraphZoomIn.setOnClickListener(v -> canvasView.zoomIn());
-        btnGraphZoomOut.setOnClickListener(v -> canvasView.zoomOut());
-        btnGraphRecenter.setOnClickListener(v -> canvasView.recenter());
-        btnExpandKnowledgeGraph.setOnClickListener(v -> showFullscreenGraphDialog());
-
-        filterAll.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphData.STATUS_ALL));
-        filterGap.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphData.STATUS_GAP));
-        filterFragile.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphData.STATUS_FRAGILE));
-        filterMastered.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphData.STATUS_MASTERED));
+        graphHelper.bindZoomControls(btnGraphZoomIn, btnGraphZoomOut, btnGraphRecenter);
+        graphHelper.bindExpandButton(btnExpandKnowledgeGraph, () -> headerKnowledgeGraph != null
+                ? headerKnowledgeGraph.getPillText().toString()
+                : null);
+        graphHelper.bindStatusFilters(filterAll, filterGap, filterFragile, filterMastered);
 
         ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerKnowledgeGraph);
         headerKnowledgeGraph.setOnBackClickListener(v -> requireActivity()
@@ -267,7 +260,7 @@ public final class KnowledgeGraphFragment extends Fragment {
                 MainActivity.withHost(this, MainActivity::openMicroSession));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerKnowledgeGraph);
 
-        canvasView.setOnNodeSelectedListener(this::bindSelectedNode);
+        graphHelper.setOnNodeSelectedListener(this::bindSelectedNode);
     }
 
     private void showSubjectPicker(@NonNull View anchor) {
@@ -335,8 +328,8 @@ public final class KnowledgeGraphFragment extends Fragment {
                 headerKnowledgeGraph.setPillText(subject.name);
                 currentGraphData = new KnowledgeGraphData.GraphData(
                         Collections.emptyList(), Collections.emptyList());
-                canvasView.setGraphData(currentGraphData);
-                canvasView.setStatusFilter(KnowledgeGraphData.STATUS_ALL);
+                graphHelper.setGraphData(currentGraphData);
+                graphHelper.setStatusFilter(KnowledgeGraphData.STATUS_ALL);
                 updateFilterCounts();
                 loadGraph();
             });
@@ -365,33 +358,6 @@ public final class KnowledgeGraphFragment extends Fragment {
                 getString(R.string.graph_filter_fragile_count, fragile));
         ((TextView) requireView().findViewById(R.id.tvFilterMastered)).setText(
                 getString(R.string.graph_filter_mastered_count, mastered));
-    }
-
-    private void showFullscreenGraphDialog() {
-        if (currentGraphData == null || !isAdded()) {
-            return;
-        }
-        if (fullscreenGraphDialog != null && fullscreenGraphDialog.isShowing()) {
-            fullscreenGraphDialog.dismiss();
-        }
-        String title = headerKnowledgeGraph != null
-                ? headerKnowledgeGraph.getPillText().toString()
-                : null;
-        String focusedId = canvasView != null ? canvasView.getFocusedNodeId() : null;
-        int statusFilter = canvasView != null ? canvasView.getStatusFilter() : KnowledgeGraphData.STATUS_ALL;
-        fullscreenGraphDialog = KnowledgeGraphFullscreenDialog.show(
-                requireContext(),
-                title,
-                currentGraphData,
-                focusedId,
-                statusFilter,
-                node -> {
-                    if (canvasView != null) {
-                        canvasView.setFocusedNodeId(node.id);
-                    }
-                    bindSelectedNode(node);
-                }
-        );
     }
 
     private void bindSelectedNode(@NonNull KnowledgeGraphData.GraphNode node) {
@@ -467,15 +433,11 @@ public final class KnowledgeGraphFragment extends Fragment {
         subjectListRequestVersion++;
         if (subjectPopup != null) subjectPopup.dismiss();
         subjectPopup = null;
-        if (fullscreenGraphDialog != null && fullscreenGraphDialog.isShowing()) {
-            fullscreenGraphDialog.dismiss();
-        }
-        fullscreenGraphDialog = null;
-        if (canvasView != null) {
-            canvasView.setOnNodeSelectedListener(null);
+        if (graphHelper != null) {
+            graphHelper.release();
+            graphHelper = null;
         }
         headerKnowledgeGraph = null;
-        canvasView = null;
         tvSelectedNodeTitle = null;
         tvSelectedNodeMeta = null;
         tvNodeSeverity = null;
