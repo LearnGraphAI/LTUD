@@ -22,4 +22,15 @@
         <attr name="headerSurfaceColor" format="color|reference" />
         <attr name="headerCompact" format="boolean" />
     </declare-styleable>
+
+    <declare-styleable name="DotIndicatorView">
+        <attr name="dotCount" format="integer" />
+        <attr name="dotActiveWidth" format="dimension" />
+        <attr name="dotInactiveSize" format="dimension" />
+        <attr name="dotTargetMinWidth" format="dimension" />
+        <attr name="dotTargetHeight" format="dimension" />
+        <attr name="dotTargetPaddingHorizontal" format="dimension" />
+        <attr name="dotActiveColor" format="color|reference" />
+        <attr name="dotInactiveColor" format="color|reference" />
+    </declare-styleable>
 </resources>

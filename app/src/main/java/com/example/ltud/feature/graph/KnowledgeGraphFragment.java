@@ -1,6 +1,5 @@
 package com.example.ltud.feature.graph;
 
-import android.app.Dialog;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.SpannableStringBuilder;
@@ -19,9 +18,9 @@ import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
-import com.example.ltud.core.components.KnowledgeGraph2DView;
 import com.example.ltud.core.components.KnowledgeGraphData;
-import com.example.ltud.core.components.KnowledgeGraphFullscreenDialog;
+import com.example.ltud.core.components.KnowledgeGraphHelper;
+import com.example.ltud.core.components.SampleKnowledgeGraphData;
 import com.example.ltud.core.ui.TextSpanHelper;
 import com.example.ltud.feature.home.BottomNavHelper;
 import com.example.ltud.feature.home.MainActivity;
@@ -33,9 +32,7 @@ public final class KnowledgeGraphFragment extends Fragment {
     private static final String DEFAULT_FOCUSED_NODE_ID = "n-dp";
 
     private AppHeaderView headerKnowledgeGraph;
-    private KnowledgeGraph2DView canvasView;
-    private KnowledgeGraphData.GraphData currentGraphData;
-    private Dialog fullscreenGraphDialog;
+    private KnowledgeGraphHelper graphHelper;
     private TextView tvSelectedNodeTitle;
     private TextView tvSelectedNodeMeta;
     private TextView tvNodeSeverity;
@@ -77,8 +74,7 @@ public final class KnowledgeGraphFragment extends Fragment {
         }
 
         // Temporary mock payload; replace with mapped backend GraphData response when API is wired.
-        currentGraphData = MockKnowledgeGraphData.getDefaultGraph();
-        canvasView.setGraphData(currentGraphData);
+        graphHelper.setGraphData(SampleKnowledgeGraphData.getDetailGraph());
         renderDefaultDiagnosticText();
         setupListeners();
     }
@@ -87,7 +83,7 @@ public final class KnowledgeGraphFragment extends Fragment {
         headerKnowledgeGraph = view.findViewById(R.id.headerKnowledgeGraph);
         View canvasFrame = view.findViewById(R.id.frameKnowledgeGraphCanvas);
         canvasFrame.setClipToOutline(true);
-        canvasView = view.findViewById(R.id.knowledgeGraphCanvas);
+        graphHelper = new KnowledgeGraphHelper(view.findViewById(R.id.knowledgeGraphCanvas));
         tvSelectedNodeTitle = view.findViewById(R.id.tvSelectedNodeTitle);
         tvSelectedNodeMeta = view.findViewById(R.id.tvSelectedNodeMeta);
         tvNodeSeverity = view.findViewById(R.id.tvNodeSeverity);
@@ -109,15 +105,11 @@ public final class KnowledgeGraphFragment extends Fragment {
     }
 
     private void setupListeners() {
-        btnGraphZoomIn.setOnClickListener(v -> canvasView.zoomIn());
-        btnGraphZoomOut.setOnClickListener(v -> canvasView.zoomOut());
-        btnGraphRecenter.setOnClickListener(v -> canvasView.recenter());
-        btnExpandKnowledgeGraph.setOnClickListener(v -> showFullscreenGraphDialog());
-
-        filterAll.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphData.STATUS_ALL));
-        filterGap.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphData.STATUS_GAP));
-        filterFragile.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphData.STATUS_FRAGILE));
-        filterMastered.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphData.STATUS_MASTERED));
+        graphHelper.bindZoomControls(btnGraphZoomIn, btnGraphZoomOut, btnGraphRecenter);
+        graphHelper.bindExpandButton(btnExpandKnowledgeGraph, () -> headerKnowledgeGraph != null
+                ? headerKnowledgeGraph.getPillText().toString()
+                : null);
+        graphHelper.bindStatusFilters(filterAll, filterGap, filterFragile, filterMastered);
 
         ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerKnowledgeGraph);
         headerKnowledgeGraph.setOnPillClickListener(v -> MainActivity.showPreviewNotice(this, v));
@@ -127,34 +119,7 @@ public final class KnowledgeGraphFragment extends Fragment {
                 MainActivity.withHost(this, MainActivity::openMicroSession));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerKnowledgeGraph);
 
-        canvasView.setOnNodeSelectedListener(this::bindSelectedNode);
-    }
-
-    private void showFullscreenGraphDialog() {
-        if (currentGraphData == null || !isAdded()) {
-            return;
-        }
-        if (fullscreenGraphDialog != null && fullscreenGraphDialog.isShowing()) {
-            fullscreenGraphDialog.dismiss();
-        }
-        String title = headerKnowledgeGraph != null
-                ? headerKnowledgeGraph.getPillText().toString()
-                : null;
-        String focusedId = canvasView != null ? canvasView.getFocusedNodeId() : null;
-        int statusFilter = canvasView != null ? canvasView.getStatusFilter() : KnowledgeGraphData.STATUS_ALL;
-        fullscreenGraphDialog = KnowledgeGraphFullscreenDialog.show(
-                requireContext(),
-                title,
-                currentGraphData,
-                focusedId,
-                statusFilter,
-                node -> {
-                    if (canvasView != null) {
-                        canvasView.setFocusedNodeId(node.id);
-                    }
-                    bindSelectedNode(node);
-                }
-        );
+        graphHelper.setOnNodeSelectedListener(this::bindSelectedNode);
     }
 
     private void bindSelectedNode(@NonNull KnowledgeGraphData.GraphNode node) {
@@ -232,15 +197,11 @@ public final class KnowledgeGraphFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        if (fullscreenGraphDialog != null && fullscreenGraphDialog.isShowing()) {
-            fullscreenGraphDialog.dismiss();
-        }
-        fullscreenGraphDialog = null;
-        if (canvasView != null) {
-            canvasView.setOnNodeSelectedListener(null);
+        if (graphHelper != null) {
+            graphHelper.release();
+            graphHelper = null;
         }
         headerKnowledgeGraph = null;
-        canvasView = null;
         tvSelectedNodeTitle = null;
         tvSelectedNodeMeta = null;
         tvNodeSeverity = null;

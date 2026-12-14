@@ -8,41 +8,18 @@
     android:paddingEnd="@dimen/spacing_screen"
     android:paddingBottom="@dimen/spacing_screen">
 
-    <LinearLayout
-        android:id="@+id/layoutDots"
+    <com.example.ltud.core.components.DotIndicatorView
+        android:id="@+id/dotIndicator"
         android:layout_width="match_parent"
-        android:layout_height="42dp"
-        android:gravity="center"
-        android:orientation="horizontal">
-
-        <FrameLayout
-            android:id="@+id/dotTargetOne"
-            style="@style/Widget.LearnGraph.Welcome.DotTarget">
-
-            <View
-                android:id="@+id/dotOne"
-                style="@style/Widget.LearnGraph.Welcome.Dot"
-                android:layout_width="28dp" />
-        </FrameLayout>
-
-        <FrameLayout
-            android:id="@+id/dotTargetTwo"
-            style="@style/Widget.LearnGraph.Welcome.DotTarget">
-
-            <View
-                android:id="@+id/dotTwo"
-                style="@style/Widget.LearnGraph.Welcome.Dot" />
-        </FrameLayout>
-
-        <FrameLayout
-            android:id="@+id/dotTargetThree"
-            style="@style/Widget.LearnGraph.Welcome.DotTarget">
-
-            <View
-                android:id="@+id/dotThree"
-                style="@style/Widget.LearnGraph.Welcome.Dot" />
-        </FrameLayout>
-    </LinearLayout>
+        android:layout_height="wrap_content"
+        app:dotActiveColor="@color/color_primary"
+        app:dotActiveWidth="28dp"
+        app:dotCount="3"
+        app:dotInactiveColor="@color/welcome_pill_bg"
+        app:dotInactiveSize="10dp"
+        app:dotTargetHeight="42dp"
+        app:dotTargetMinWidth="24dp"
+        app:dotTargetPaddingHorizontal="4dp" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnNext"

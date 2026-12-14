@@ -1,6 +1,5 @@
 package com.example.ltud.feature.home;
 
-import android.app.Dialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -15,9 +14,8 @@ import androidx.fragment.app.Fragment;
 import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.components.GlobalSearchDialog;
-import com.example.ltud.core.components.KnowledgeGraph2DView;
-import com.example.ltud.core.components.KnowledgeGraphData;
-import com.example.ltud.core.components.KnowledgeGraphFullscreenDialog;
+import com.example.ltud.core.components.KnowledgeGraphHelper;
+import com.example.ltud.core.components.SampleKnowledgeGraphData;
 import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.data.remote.dto.SubjectDto;
 import com.example.ltud.data.repository.AuthRepository;
@@ -37,12 +35,10 @@ public final class HomeFragment extends Fragment {
     private View cardQuickTutor;
     private TextView btnManageSubjects;
     private LinearLayout layoutSubjects;
-    private KnowledgeGraph2DView miniGraphView;
     private TextView tvHomeGraphStatus;
     private View btnExpandHomeGraph;
     private View fabScanSlide;
-    private KnowledgeGraphData.GraphData currentGraphData;
-    private Dialog fullscreenGraphDialog;
+    private KnowledgeGraphHelper graphHelper;
     private AppPreferences appPreferences;
     private AuthRepository authRepository;
     private SubjectRepository subjectRepository;
@@ -71,7 +67,7 @@ public final class HomeFragment extends Fragment {
         cardQuickTutor = view.findViewById(R.id.cardQuickTutor);
         btnManageSubjects = view.findViewById(R.id.btnManageSubjects);
         layoutSubjects = view.findViewById(R.id.layoutSubjects);
-        miniGraphView = view.findViewById(R.id.miniGraphView);
+        graphHelper = new KnowledgeGraphHelper(view.findViewById(R.id.miniGraphView));
         tvHomeGraphStatus = view.findViewById(R.id.tvHomeGraphStatus);
         btnExpandHomeGraph = view.findViewById(R.id.btnExpandHomeGraph);
         fabScanSlide = view.findViewById(R.id.fabScanSlide);
@@ -86,8 +82,7 @@ public final class HomeFragment extends Fragment {
     }
 
     private void setupData() {
-        currentGraphData = MockHomeMiniGraphData.getDefaultGraph(requireContext());
-        miniGraphView.setGraphData(currentGraphData);
+        graphHelper.setGraphData(SampleKnowledgeGraphData.getHomeMiniGraph(requireContext()));
         if (isRemoteSessionActive()) {
             renderEmptyRemoteSubjects();
             loadRemoteDashboardSubjects();
@@ -196,38 +191,12 @@ public final class HomeFragment extends Fragment {
         ));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerHome);
 
-        miniGraphView.setOnNodeSelectedListener(node -> {
+        graphHelper.setOnNodeSelectedListener(node -> {
             if (tvHomeGraphStatus != null) {
                 tvHomeGraphStatus.setText(getString(R.string.home_graph_selected_node_format, node.label));
             }
         });
-        btnExpandHomeGraph.setOnClickListener(v -> showFullscreenGraphDialog());
-    }
-
-    private void showFullscreenGraphDialog() {
-        if (currentGraphData == null || !isAdded()) {
-            return;
-        }
-        if (fullscreenGraphDialog != null && fullscreenGraphDialog.isShowing()) {
-            fullscreenGraphDialog.dismiss();
-        }
-        String focusedId = miniGraphView != null ? miniGraphView.getFocusedNodeId() : null;
-        int statusFilter = miniGraphView != null ? miniGraphView.getStatusFilter() : KnowledgeGraphData.STATUS_ALL;
-        fullscreenGraphDialog = KnowledgeGraphFullscreenDialog.show(
-                requireContext(),
-                null,
-                currentGraphData,
-                focusedId,
-                statusFilter,
-                node -> {
-                    if (tvHomeGraphStatus != null) {
-                        tvHomeGraphStatus.setText(getString(R.string.home_graph_selected_node_format, node.label));
-                    }
-                    if (miniGraphView != null) {
-                        miniGraphView.setFocusedNodeId(node.id);
-                    }
-                }
-        );
+        graphHelper.bindExpandButton(btnExpandHomeGraph, null);
     }
 
     private void openSlideScanner() {
@@ -245,12 +214,9 @@ public final class HomeFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        if (fullscreenGraphDialog != null && fullscreenGraphDialog.isShowing()) {
-            fullscreenGraphDialog.dismiss();
-        }
-        fullscreenGraphDialog = null;
-        if (miniGraphView != null) {
-            miniGraphView.setOnNodeSelectedListener(null);
+        if (graphHelper != null) {
+            graphHelper.release();
+            graphHelper = null;
         }
         homeRoot = null;
         headerHome = null;
@@ -260,7 +226,6 @@ public final class HomeFragment extends Fragment {
         cardQuickTutor = null;
         btnManageSubjects = null;
         layoutSubjects = null;
-        miniGraphView = null;
         tvHomeGraphStatus = null;
         btnExpandHomeGraph = null;
         fabScanSlide = null;

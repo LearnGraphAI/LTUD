@@ -16,7 +16,7 @@
         android:id="@+id/ivFeatureIcon"
         android:layout_width="32dp"
         android:layout_height="32dp"
-        android:background="@drawable/bg_pill_mint"
+        android:background="@drawable/bg_icon_box_primary"
         android:contentDescription="@null"
         android:padding="8dp"
         android:scaleType="fitCenter" />
