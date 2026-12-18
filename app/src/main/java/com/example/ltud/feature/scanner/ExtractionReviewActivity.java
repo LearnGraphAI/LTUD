@@ -11,6 +11,9 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
@@ -36,12 +39,21 @@ import java.util.Set;
 /** Review is an explicit approval boundary; no extraction is committed automatically. */
 public final class ExtractionReviewActivity extends AppCompatActivity {
     public static final String EXTRA_SCAN_ID = "scan_id";
-    private final List<JSONObject> nodes = new ArrayList<>();
-    private final List<JSONObject> edges = new ArrayList<>();
+    public static final class ReviewState extends ViewModel {
+        public ReviewState() {}
+        final List<JSONObject> nodes = new ArrayList<>();
+        final List<JSONObject> edges = new ArrayList<>();
+        final MutableLiveData<com.example.ltud.data.repository.AuthRepository.Result<JSONObject>> commitResult = new MutableLiveData<>();
+        String markdown;
+        boolean committing;
+    }
+
+    private ReviewState reviewState;
+    private List<JSONObject> nodes;
+    private List<JSONObject> edges;
     private GraphRepository graphs;
     private long subjectId;
     private long scanId;
-    private boolean committing;
     private EditText markdown;
     private LinearLayout nodesList;
     private LinearLayout edgesList;
@@ -59,8 +71,12 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
         setContentView(R.layout.activity_extraction_review);
         subjectId = getIntent().getLongExtra(SlideScannerActivity.EXTRA_SUBJECT_ID, -1);
         scanId = getIntent().getLongExtra(EXTRA_SCAN_ID, -1);
+        reviewState = new ViewModelProvider(this).get(ReviewState.class);
+        nodes = reviewState.nodes;
+        edges = reviewState.edges;
         graphs = new GraphRepository(this);
         markdown = findViewById(R.id.reviewMarkdown);
+        markdown.setSaveEnabled(false);
         nodesList = findViewById(R.id.reviewNodes);
         edgesList = findViewById(R.id.reviewEdges);
         status = findViewById(R.id.reviewStatus);
@@ -96,9 +112,12 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
             if (extraction.getLong("scan_id") != scanId) {
                 throw new JSONException("Mismatched extraction scan ID");
             }
-            markdown.setText(extraction.optString("extracted_markdown", ""));
-            copyArray(extraction.optJSONArray("nodes"), nodes);
-            copyArray(extraction.optJSONArray("edges"), edges);
+            if (reviewState.markdown == null) {
+                reviewState.markdown = extraction.optString("extracted_markdown", "");
+                copyArray(extraction.optJSONArray("nodes"), nodes);
+                copyArray(extraction.optJSONArray("edges"), edges);
+            }
+            markdown.setText(reviewState.markdown);
         } catch (IOException | JSONException error) {
             status.setText(R.string.review_load_failed);
             commitButton.setEnabled(false);
@@ -107,6 +126,27 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
         findViewById(R.id.reviewAddEdge).setOnClickListener(v -> editEdge(-1));
         commitButton.setOnClickListener(v -> confirmCommit());
         findViewById(R.id.reviewCancel).setOnClickListener(v -> finish());
+        markdown.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                reviewState.markdown = s.toString();
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+        if (reviewState.committing) {
+            commitButton.setEnabled(false);
+            status.setText(R.string.review_committing);
+        }
+        reviewState.commitResult.observe(this, result -> {
+            if (result == null) return;
+            if (!result.isSuccess()) {
+                commitButton.setEnabled(true);
+                status.setText(getString(R.string.scanner_error_format, result.code));
+                return;
+            }
+            setResult(RESULT_OK);
+            finish();
+        });
         render();
     }
 
@@ -327,7 +367,7 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
     }
 
     private void confirmCommit() {
-        if (committing) return;
+        if (reviewState.committing) return;
         if (nodes.isEmpty() || nodes.size() > 500 || edges.size() > 2000) {
             status.setText(R.string.review_invalid_graph); return;
         }
@@ -349,18 +389,13 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
             JSONObject payload = new JSONObject().put("scan_id", scanId)
                     .put("nodes", new JSONArray(nodes)).put("edges", new JSONArray(edges))
                     .put("extracted_markdown", markdown.getText().toString());
-            committing = true;
+            reviewState.committing = true;
+            reviewState.commitResult.setValue(null);
             commitButton.setEnabled(false);
             status.setText(R.string.review_committing);
             graphs.commit(subjectId, payload, result -> {
-                if (isFinishing() || isDestroyed()) return;
-                committing = false;
-                commitButton.setEnabled(true);
-                if (!result.isSuccess()) {
-                    status.setText(getString(R.string.scanner_error_format, result.code)); return;
-                }
-                setResult(RESULT_OK);
-                finish();
+                reviewState.committing = false;
+                reviewState.commitResult.setValue(result);
             });
         } catch (JSONException error) {
             status.setText(R.string.review_invalid_graph);
