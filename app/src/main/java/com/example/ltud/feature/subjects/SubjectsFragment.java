@@ -28,6 +28,8 @@ import com.example.ltud.core.ui.SimpleTextWatcher;
 import com.example.ltud.data.remote.dto.SubjectDto;
 import com.example.ltud.data.remote.dto.SubjectGraphDto;
 import com.example.ltud.data.remote.dto.ScanDto;
+import com.example.ltud.data.remote.dto.StudySessionDto;
+import com.example.ltud.data.remote.dto.StudySessionsPageDto;
 import com.example.ltud.core.utils.DateTimeUtils;
 import com.example.ltud.data.repository.AuthRepository;
 import com.example.ltud.data.repository.GraphRepository;
@@ -152,9 +154,9 @@ public final class SubjectsFragment extends Fragment {
     private LinearLayout layoutScanHistory;
     private View layoutSubjectDetail;
     private TextView tvSubjectCountBadge;
+    private TextView tvSubjectsTotalBadge;
     private TextView tvSubjectsEmpty;
     private TextView tvSelectedSubjectName;
-    private TextView tvSubjectsTotalBadge;
     private TextView tvSelectedSubjectMeta;
     private TextView btnSortSubjects;
     private EditText edtSubjectSearch;
@@ -174,6 +176,7 @@ public final class SubjectsFragment extends Fragment {
     private int subjectListRequestVersion;
     private int subjectDetailRequestVersion;
     private int graphRequestVersion;
+    private int historyRequestVersion;
     private boolean sortByCoverage = false;
     private int detailTabIndex = TAB_SLIDES;
     private AppPreferences appPreferences;
@@ -181,6 +184,9 @@ public final class SubjectsFragment extends Fragment {
     private SubjectRepository subjectRepository;
     private GraphRepository graphRepository;
     private SubjectGraphDto subjectGraph;
+    private final List<StudySessionDto> studySessions = new ArrayList<>();
+    private boolean historyLoading;
+    private String historyError;
 
     public SubjectsFragment() {
         super(R.layout.fragment_subjects);
@@ -229,13 +235,13 @@ public final class SubjectsFragment extends Fragment {
         layoutScanHistory = view.findViewById(R.id.layoutScanHistory);
         layoutSubjectDetail = view.findViewById(R.id.layoutSubjectDetail);
         tvSubjectCountBadge = view.findViewById(R.id.tvSubjectCountBadge);
+        tvSubjectsTotalBadge = view.findViewById(R.id.tvSubjectsTotalBadge);
         tvSubjectsEmpty = view.findViewById(R.id.tvSubjectsEmpty);
         tvSelectedSubjectName = view.findViewById(R.id.tvSelectedSubjectName);
         tvSelectedSubjectMeta = view.findViewById(R.id.tvSelectedSubjectMeta);
         btnSortSubjects = view.findViewById(R.id.btnSortSubjects);
         edtSubjectSearch = view.findViewById(R.id.edtSubjectSearch);
 
-        tvSubjectsTotalBadge = view.findViewById(R.id.tvSubjectsTotalBadge);
         tabSlides = view.findViewById(R.id.tabSlides);
         tabGraph = view.findViewById(R.id.tabGraph);
         tabHistory = view.findViewById(R.id.tabHistory);
@@ -328,13 +334,13 @@ public final class SubjectsFragment extends Fragment {
             return;
         }
         tvSubjectCountBadge.setText("0");
+        tvSubjectsTotalBadge.setText(R.string.subjects_total_sign_in);
         layoutSubjectsList.removeAllViews();
         tvSubjectsEmpty.setText(R.string.subject_sign_in_empty);
         tvSubjectsEmpty.setVisibility(View.VISIBLE);
         layoutSubjectDetail.setVisibility(View.GONE);
     }
 
-        tvSubjectsTotalBadge.setText(R.string.subjects_total_sign_in);
     static List<SubjectDto> filterAndSortRemoteSubjects(
             @NonNull List<SubjectDto> source,
             @NonNull String query,
@@ -364,28 +370,22 @@ public final class SubjectsFragment extends Fragment {
             return;
         }
         int requestVersion = ++subjectListRequestVersion;
+        tvSubjectsTotalBadge.setText(R.string.subjects_total_loading);
         subjectRepository.listSubjects(1, 50, null, "updated_at_desc", result -> {
             if (!isAdded() || layoutSubjectsList == null
                     || requestVersion != subjectListRequestVersion || !isRemoteSessionActive()) {
                 return;
             }
             if (!result.isSuccess() || result.value == null) {
-        tvSubjectsTotalBadge.setText(R.string.subjects_total_loading);
+                tvSubjectsTotalBadge.setText(R.string.subjects_total_error);
                 tvSelectedSubjectMeta.setText(R.string.subject_detail_error);
                 tvSelectedSubjectMeta.setClickable(true);
                 Toast.makeText(requireContext(), R.string.subject_load_failed, Toast.LENGTH_SHORT)
                         .show();
                 return;
             }
-                tvSubjectsTotalBadge.setText(R.string.subjects_total_error);
             remoteSubjects.clear();
             remoteSubjects.addAll(result.value.subjects);
-            boolean selectedStillPresent = false;
-            for (SubjectDto item : remoteSubjects) {
-                if (item.id == selectedRemoteSubjectId) selectedStillPresent = true;
-            }
-            if (!selectedStillPresent) selectedRemoteSubjectId = remoteSubjects.isEmpty()
-                    ? -1L : remoteSubjects.get(0).id;
             if (result.value.summary == null) {
                 tvSubjectsTotalBadge.setText(R.string.subjects_total_error);
             } else {
@@ -393,6 +393,12 @@ public final class SubjectsFragment extends Fragment {
                 tvSubjectsTotalBadge.setText(getResources().getQuantityString(
                         R.plurals.subjects_total_count, total, total));
             }
+            boolean selectedStillPresent = false;
+            for (SubjectDto item : remoteSubjects) {
+                if (item.id == selectedRemoteSubjectId) selectedStillPresent = true;
+            }
+            if (!selectedStillPresent) selectedRemoteSubjectId = remoteSubjects.isEmpty()
+                    ? -1L : remoteSubjects.get(0).id;
             tvSelectedSubjectName.setText("");
             for (SubjectDto item : remoteSubjects) {
                 if (item.id == selectedRemoteSubjectId) {
@@ -630,7 +636,7 @@ public final class SubjectsFragment extends Fragment {
         int requestVersion = ++graphRequestVersion;
         subjectGraph = null;
         renderSlides();
-        renderHistory();
+        loadStudyHistory();
         if (layoutTabGraph instanceof LinearLayout) {
             View summary = ((LinearLayout) layoutTabGraph).getChildAt(0);
             if (summary instanceof TextView) ((TextView) summary).setText("");
@@ -651,7 +657,6 @@ public final class SubjectsFragment extends Fragment {
             try {
                 subjectGraph = SubjectGraphDto.fromJson(result.value);
                 renderSlides();
-                renderHistory();
                 if (layoutTabGraph instanceof LinearLayout) {
                     View summary = ((LinearLayout) layoutTabGraph).getChildAt(0);
                     if (summary instanceof TextView) ((TextView) summary).setText(getString(
@@ -668,17 +673,55 @@ public final class SubjectsFragment extends Fragment {
         if (layoutScanHistory == null) return;
         layoutScanHistory.removeAllViews();
         if (layoutTabHistory instanceof LinearLayout) {
-            View empty = ((LinearLayout) layoutTabHistory).getChildAt(1);
-            empty.setVisibility(subjectGraph == null || subjectGraph.scans.isEmpty()
-                    ? View.VISIBLE : View.GONE);
+            TextView empty = (TextView) ((LinearLayout) layoutTabHistory).getChildAt(1);
+            empty.setVisibility(studySessions.isEmpty() ? View.VISIBLE : View.GONE);
+            if (historyError != null) empty.setText(getString(R.string.subject_history_load_failed, historyError));
+            else empty.setText(historyLoading ? R.string.subject_detail_loading : R.string.subjects_history_tab_empty);
         }
-        if (subjectGraph == null) return;
-        for (ScanDto scan : subjectGraph.scans) {
-            TextView row = addScanText(layoutScanHistory, getString(R.string.subject_scan_history_row,
-                    scan.title, scan.status, DateTimeUtils.formatDateTime(scan.createdAt,
-                            ZoneId.systemDefault(), getResources().getConfiguration().getLocales().get(0))));
-            row.setOnClickListener(v -> showScan(scan));
+        for (StudySessionDto session : studySessions) {
+            addScanText(layoutScanHistory, getString(R.string.subject_study_history_row,
+                    DateTimeUtils.formatDateTime(session.completedAt == null ? session.createdAt : session.completedAt,
+                            ZoneId.systemDefault(), getResources().getConfiguration().getLocales().get(0)),
+                    session.durationMinutes));
         }
+    }
+
+    private void loadStudyHistory() {
+        int requestVersion = ++historyRequestVersion;
+        studySessions.clear();
+        historyError = null;
+        historyLoading = isAdded() && isRemoteSessionActive() && selectedRemoteSubjectId > 0;
+        renderHistory();
+        if (historyLoading) loadStudyHistoryPage(selectedRemoteSubjectId, 1, requestVersion);
+    }
+
+    private void loadStudyHistoryPage(long subjectId, int page, int requestVersion) {
+        graphRepository.studySessions(subjectId, page, result -> {
+            if (!isAdded() || layoutScanHistory == null || !isRemoteSessionActive()
+                    || selectedRemoteSubjectId != subjectId || historyRequestVersion != requestVersion) return;
+            if (!result.isSuccess() || result.value == null) {
+                historyLoading = false;
+                historyError = result.code;
+                studySessions.clear();
+                renderHistory();
+                return;
+            }
+            try {
+                StudySessionsPageDto items = result.value;
+                for (StudySessionDto session : items.sessions) {
+                    if (session.subjectId != subjectId) throw new JSONException("Wrong subject in history");
+                    studySessions.add(session);
+                }
+                historyLoading = items.hasNext;
+                renderHistory();
+                if (historyLoading) loadStudyHistoryPage(subjectId, page + 1, requestVersion);
+            } catch (JSONException error) {
+                historyLoading = false;
+                historyError = "INVALID_RESPONSE";
+                studySessions.clear();
+                renderHistory();
+            }
+        });
     }
 
     private void showScan(ScanDto scan) {
@@ -845,6 +888,7 @@ public final class SubjectsFragment extends Fragment {
         layoutScanHistory = null;
         layoutSubjectDetail = null;
         tvSubjectCountBadge = null;
+        tvSubjectsTotalBadge = null;
         tvSubjectsEmpty = null;
         tvSelectedSubjectName = null;
         tvSelectedSubjectMeta = null;
@@ -888,7 +932,6 @@ public final class SubjectsFragment extends Fragment {
             tvLectures.setText(fragment.getString(R.string.subjects_lectures_format, stats.lectures));
             tvCoverage.setText(fragment.getString(R.string.subjects_coverage_format, stats.coverage));
 
-        tvSubjectsTotalBadge = null;
             int progressColor = ContextCompat.getColor(fragment.requireContext(),
                     style.masteredStyle ? R.color.lg_mastered : R.color.lg_primary_accent);
             int trackColor = ContextCompat.getColor(fragment.requireContext(), R.color.lg_surface_pill_info);

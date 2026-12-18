@@ -1,6 +1,9 @@
 package com.example.ltud.feature.scanner;
 
 import android.os.Bundle;
+import android.app.Dialog;
+import android.view.Window;
+import android.view.WindowManager;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
@@ -17,6 +20,8 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
+import com.example.ltud.core.components.KnowledgeGraph2DView;
+import com.example.ltud.core.components.KnowledgeGraphData;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.data.repository.GraphRepository;
 import com.google.android.material.card.MaterialCardView;
@@ -43,8 +48,11 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
         public ReviewState() {}
         final List<JSONObject> nodes = new ArrayList<>();
         final List<JSONObject> edges = new ArrayList<>();
+        final Set<String> externalKeys = new HashSet<>();
         final MutableLiveData<com.example.ltud.data.repository.AuthRepository.Result<JSONObject>> commitResult = new MutableLiveData<>();
         String markdown;
+        String editorDraft;
+        boolean editorOpen;
         boolean committing;
     }
 
@@ -54,7 +62,7 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
     private GraphRepository graphs;
     private long subjectId;
     private long scanId;
-    private EditText markdown;
+    private KnowledgeGraph2DView graphView;
     private LinearLayout nodesList;
     private LinearLayout edgesList;
     private TextView status;
@@ -75,8 +83,9 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
         nodes = reviewState.nodes;
         edges = reviewState.edges;
         graphs = new GraphRepository(this);
-        markdown = findViewById(R.id.reviewMarkdown);
-        markdown.setSaveEnabled(false);
+        graphView = findViewById(R.id.reviewGraph);
+        graphView.setPreserveInputPositions(true);
+        findViewById(R.id.reviewMarkdownOpen).setOnClickListener(v -> openMarkdown());
         nodesList = findViewById(R.id.reviewNodes);
         edgesList = findViewById(R.id.reviewEdges);
         status = findViewById(R.id.reviewStatus);
@@ -84,7 +93,9 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
         edgesCount = findViewById(R.id.reviewEdgesCount);
         commitButton = findViewById(R.id.reviewCommit);
         SystemBarInsets.applyBottomBarPadding(findViewById(R.id.reviewFooter));
-        ((AppHeaderView) findViewById(R.id.reviewHeader)).setOnBackClickListener(v -> finish());
+        AppHeaderView header = findViewById(R.id.reviewHeader);
+        header.applyTopBarInsets();
+        header.setOnBackClickListener(v -> finish());
         status.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -116,8 +127,15 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
                 reviewState.markdown = extraction.optString("extracted_markdown", "");
                 copyArray(extraction.optJSONArray("nodes"), nodes);
                 copyArray(extraction.optJSONArray("edges"), edges);
+                Set<String> extractedKeys = new HashSet<>();
+                for (JSONObject node : nodes) extractedKeys.add(node.optString("canonical_key"));
+                for (JSONObject edge : edges) {
+                    String source = edge.optString("source_canonical_key");
+                    String target = edge.optString("target_canonical_key");
+                    if (!source.isEmpty() && !extractedKeys.contains(source)) reviewState.externalKeys.add(source);
+                    if (!target.isEmpty() && !extractedKeys.contains(target)) reviewState.externalKeys.add(target);
+                }
             }
-            markdown.setText(reviewState.markdown);
         } catch (IOException | JSONException error) {
             status.setText(R.string.review_load_failed);
             commitButton.setEnabled(false);
@@ -126,13 +144,6 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
         findViewById(R.id.reviewAddEdge).setOnClickListener(v -> editEdge(-1));
         commitButton.setOnClickListener(v -> confirmCommit());
         findViewById(R.id.reviewCancel).setOnClickListener(v -> finish());
-        markdown.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
-                reviewState.markdown = s.toString();
-            }
-            @Override public void afterTextChanged(Editable s) {}
-        });
         if (reviewState.committing) {
             commitButton.setEnabled(false);
             status.setText(R.string.review_committing);
@@ -148,6 +159,7 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
             finish();
         });
         render();
+        if (reviewState.editorOpen) openMarkdown();
     }
 
     private static void copyArray(JSONArray source, List<JSONObject> target) throws JSONException {
@@ -255,12 +267,46 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
                 }).show();
     }
 
-    private boolean hasNode(String key) {
+    private boolean hasExtractedNode(String key) {
         for (JSONObject node : nodes) if (key.equals(node.optString("canonical_key"))) return true;
         return false;
     }
 
+    private boolean hasNode(String key) {
+        return hasExtractedNode(key) || reviewState.externalKeys.contains(key);
+    }
+
     private void render() {
+        List<KnowledgeGraphData.GraphNode> graphNodes = new ArrayList<>();
+        List<KnowledgeGraphData.GraphEdge> graphEdges = new ArrayList<>();
+        for (JSONObject node : nodes) {
+            String tier = node.optString("tier", "MUTED");
+            int visualTier = "PRIMARY".equals(tier) ? KnowledgeGraphData.TIER_PRIMARY
+                    : "SECONDARY".equals(tier) ? KnowledgeGraphData.TIER_SECONDARY
+                    : KnowledgeGraphData.TIER_MUTED;
+            double x = node.optDouble("pos_x", Double.NaN);
+            double y = node.optDouble("pos_y", Double.NaN);
+            graphNodes.add(new KnowledgeGraphData.GraphNode(node.optString("canonical_key"),
+                    node.optString("title"), node.optString("summary"),
+                    (float) x, (float) y,
+                    (float) node.optDouble("suggested_radius_dp", 3.8),
+                    KnowledgeGraphData.STATUS_UNEXPLORED, visualTier, false));
+        }
+        Set<String> referencedExternalKeys = new HashSet<>();
+        for (JSONObject edge : edges) {
+            String source = edge.optString("source_canonical_key");
+            String target = edge.optString("target_canonical_key");
+            graphEdges.add(new KnowledgeGraphData.GraphEdge(source, target));
+            if (reviewState.externalKeys.contains(source) && !hasExtractedNode(source)) referencedExternalKeys.add(source);
+            if (reviewState.externalKeys.contains(target) && !hasExtractedNode(target)) referencedExternalKeys.add(target);
+        }
+        for (String key : referencedExternalKeys) {
+            graphNodes.add(new KnowledgeGraphData.GraphNode(key, key, "",
+                    Float.NaN, Float.NaN, 3.8f,
+                    KnowledgeGraphData.STATUS_UNEXPLORED,
+                    KnowledgeGraphData.TIER_MUTED, false));
+        }
+        graphView.setGraphData(new KnowledgeGraphData.GraphData(graphNodes, graphEdges));
         nodesList.removeAllViews();
         nodesCount.setText(getResources().getQuantityString(R.plurals.review_concept_count,
                 nodes.size(), nodes.size()));
@@ -373,6 +419,7 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
         }
         Set<String> keys = new HashSet<>();
         for (JSONObject node : nodes) keys.add(node.optString("canonical_key"));
+        keys.addAll(reviewState.externalKeys);
         for (JSONObject edge : edges) {
             if (!keys.contains(edge.optString("source_canonical_key"))
                     || !keys.contains(edge.optString("target_canonical_key"))) {
@@ -386,9 +433,20 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
 
     private void commit() {
         try {
+            JSONArray commitNodes = new JSONArray();
+            for (JSONObject node : nodes) {
+                JSONObject accepted = new JSONObject()
+                        .put("canonical_key", node.getString("canonical_key"))
+                        .put("title", node.getString("title"))
+                        .put("summary", node.getString("summary"));
+                for (String optional : new String[]{"formula_latex", "pos_x", "pos_y", "pos_z"}) {
+                    if (node.has(optional) && !node.isNull(optional)) accepted.put(optional, node.get(optional));
+                }
+                commitNodes.put(accepted);
+            }
             JSONObject payload = new JSONObject().put("scan_id", scanId)
-                    .put("nodes", new JSONArray(nodes)).put("edges", new JSONArray(edges))
-                    .put("extracted_markdown", markdown.getText().toString());
+                    .put("nodes", commitNodes).put("edges", new JSONArray(edges))
+                    .put("extracted_markdown", reviewState.markdown);
             reviewState.committing = true;
             reviewState.commitResult.setValue(null);
             commitButton.setEnabled(false);
@@ -399,6 +457,50 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
             });
         } catch (JSONException error) {
             status.setText(R.string.review_invalid_graph);
+        }
+    }
+
+    private void openMarkdown() {
+        if (!reviewState.editorOpen) reviewState.editorDraft = reviewState.markdown;
+        reviewState.editorOpen = true;
+        Dialog dialog = new Dialog(this);
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(dp(16), dp(16), dp(16), dp(16));
+        layout.setBackgroundColor(ContextCompat.getColor(this, R.color.home_surface_card));
+        TextView heading = cardText(getString(R.string.review_markdown), R.color.home_text_primary, 20, true);
+        layout.addView(heading);
+        EditText editor = field(reviewState.editorDraft == null ? "" : reviewState.editorDraft,
+                getString(R.string.review_markdown_hint));
+        editor.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                reviewState.editorDraft = s.toString();
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+        editor.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
+        editor.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        layout.addView(editor, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+        com.google.android.material.button.MaterialButton save = new com.google.android.material.button.MaterialButton(this);
+        save.setText(R.string.review_editor_done);
+        save.setOnClickListener(v -> {
+            reviewState.markdown = editor.getText().toString();
+            reviewState.editorOpen = false;
+            dialog.dismiss();
+        });
+        layout.addView(save);
+        dialog.setOnCancelListener(ignored -> reviewState.editorOpen = false);
+        dialog.setContentView(layout);
+        dialog.show();
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.MATCH_PARENT);
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+                    | WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         }
     }
 }

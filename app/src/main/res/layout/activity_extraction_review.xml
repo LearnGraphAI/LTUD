@@ -41,6 +41,22 @@
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="@color/home_text_slate" />
 
+            <com.example.ltud.core.components.KnowledgeGraph2DView
+                android:id="@+id/reviewGraph"
+                android:layout_width="match_parent"
+                android:layout_height="280dp"
+                android:layout_marginTop="16dp"
+                android:background="@color/home_surface_card"
+                android:contentDescription="@string/review_graph_description" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/reviewMarkdownOpen"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/review_markdown" />
+
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -125,48 +141,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:cardBackgroundColor="@color/home_surface_card"
-                app:cardCornerRadius="16dp"
-                app:strokeColor="@color/home_border_slate"
-                app:strokeWidth="1dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/review_markdown"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textColor="@color/home_text_primary" />
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/review_markdown_hint"
-                        android:textAppearance="?attr/textAppearanceBodySmall"
-                        android:textColor="@color/home_text_muted" />
-                    <com.google.android.material.textfield.TextInputLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        app:boxBackgroundMode="outline">
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/reviewMarkdown"
-                            android:layout_width="match_parent"
-                            android:layout_height="160dp"
-                            android:gravity="top|start"
-                            android:inputType="textMultiLine"
-                            android:padding="12dp"
-                            android:textAppearance="?attr/textAppearanceBodyMedium" />
-                    </com.google.android.material.textfield.TextInputLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

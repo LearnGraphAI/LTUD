@@ -5,6 +5,7 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 
 import com.example.ltud.data.remote.ApiResponse;
+import com.example.ltud.data.remote.dto.StudySessionsPageDto;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -44,6 +45,23 @@ public final class GraphRepository {
     public void graph(long subjectId, @NonNull AuthRepository.Callback<JSONObject> callback) {
         request("GET", "/subjects/" + subjectId + "/graph", null,
                 12000, 200, "SUCCESS", callback);
+    }
+
+    public void studySessions(long subjectId, int page,
+                              @NonNull AuthRepository.Callback<StudySessionsPageDto> callback) {
+        auth.executeAuthorized("GET", "/subjects/" + subjectId + "/study-sessions?page=" + page + "&limit=100",
+                null, response -> {
+                    if (!response.is(200, "SUCCESS")) return AuthRepository.unexpected(response);
+                    if (!(response.meta instanceof JSONObject) || response.objectData() == null) {
+                        return AuthRepository.Result.fail("UNEXPECTED_RESPONSE", response.status, 0);
+                    }
+                    try {
+                        return AuthRepository.Result.ok(StudySessionsPageDto.fromJson(
+                                response.objectData(), (JSONObject) response.meta));
+                    } catch (JSONException error) {
+                        return AuthRepository.Result.fail("INVALID_RESPONSE", response.status, 0);
+                    }
+                }, callback);
     }
 
     public void scan(long subjectId, long scanId,

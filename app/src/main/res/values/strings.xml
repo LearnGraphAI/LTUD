@@ -356,7 +356,9 @@
     <string name="subjects_upload_slide">Tải ảnh hoặc PDF mới</string>
     <string name="subjects_graph_tab_summary">Bản đồ tri thức gồm 24 khái niệm và 44 liên kết tiên quyết.</string>
     <string name="subjects_graph_tab_cta">Mở Bản đồ Tri thức 2D →</string>
-    <string name="subjects_history_tab_empty">Chưa có phiên kiểm tra chẩn đoán nào cho môn này.</string>
+    <string name="subjects_history_tab_empty">Chưa có phiên học nào cho môn này.</string>
+    <string name="subject_study_history_row">Phiên học hoàn thành · %1$s\n%2$d phút</string>
+    <string name="subject_history_load_failed">Không thể tải lịch sử học (%1$s).</string>
     <string name="subjects_fab_add">Thêm môn học</string>
 
     <string name="subject_cs202_code">CS202</string>
@@ -795,7 +797,9 @@
     <string name="extraction_review_title">Xem lại kết quả trích xuất</string>
     <string name="review_header_subtitle">Kiểm tra trước khi lưu</string>
     <string name="review_intro">AI đã tạo bản nháp sơ đồ từ tài liệu của bạn. Chạm vào từng mục để kiểm tra và chỉnh sửa.</string>
-    <string name="review_markdown">Nội dung tài liệu</string>
+    <string name="review_markdown">Nội dung</string>
+    <string name="review_editor_done">Xong</string>
+    <string name="review_graph_description">Sơ đồ khái niệm từ kết quả phân tích</string>
     <string name="review_markdown_hint">Bản trích xuất gốc, có thể chỉnh sửa trước khi lưu.</string>
     <string name="review_nodes">Khái niệm</string>
     <string name="review_edges">Quan hệ</string>
