@@ -43,6 +43,7 @@ import java.util.Locale;
 public final class SubjectsFragment extends Fragment {
 
     private static final String STATE_SELECTED_CODE = "state_selected_code";
+    private static final String STATE_SELECTED_REMOTE_ID = "state_selected_remote_id";
     private static final String STATE_SORT_COVERAGE = "state_sort_coverage";
     private static final String STATE_DETAIL_TAB = "state_detail_tab";
     private static final String DEFAULT_SUBJECT_CODE = "CS202";
@@ -143,6 +144,7 @@ public final class SubjectsFragment extends Fragment {
     private TextView tvSubjectCountBadge;
     private TextView tvSubjectsEmpty;
     private TextView tvSelectedSubjectName;
+    private TextView tvSelectedSubjectMeta;
     private TextView btnSortSubjects;
     private EditText edtSubjectSearch;
 
@@ -160,6 +162,8 @@ public final class SubjectsFragment extends Fragment {
     private final List<SubjectDto> remoteSubjects = new ArrayList<>();
     private String selectedSubjectCode = DEFAULT_SUBJECT_CODE;
     private long selectedRemoteSubjectId = -1L;
+    private int subjectListRequestVersion;
+    private int subjectDetailRequestVersion;
     private boolean sortByCoverage = false;
     private int detailTabIndex = TAB_SLIDES;
     private AppPreferences appPreferences;
@@ -176,6 +180,7 @@ public final class SubjectsFragment extends Fragment {
 
         if (savedInstanceState != null) {
             selectedSubjectCode = savedInstanceState.getString(STATE_SELECTED_CODE, DEFAULT_SUBJECT_CODE);
+            selectedRemoteSubjectId = savedInstanceState.getLong(STATE_SELECTED_REMOTE_ID, -1L);
             sortByCoverage = savedInstanceState.getBoolean(STATE_SORT_COVERAGE, false);
             detailTabIndex = savedInstanceState.getInt(STATE_DETAIL_TAB, TAB_SLIDES);
         }
@@ -191,6 +196,9 @@ public final class SubjectsFragment extends Fragment {
         renderSlides();
         selectDetailTab(detailTabIndex);
         if (isRemoteSessionActive()) {
+            tvSelectedSubjectName.setText("");
+            tvSelectedSubjectMeta.setText(R.string.subject_detail_loading);
+            tvSelectedSubjectMeta.setVisibility(View.VISIBLE);
             loadRemoteSubjects();
         }
     }
@@ -216,6 +224,7 @@ public final class SubjectsFragment extends Fragment {
         tvSubjectCountBadge = view.findViewById(R.id.tvSubjectCountBadge);
         tvSubjectsEmpty = view.findViewById(R.id.tvSubjectsEmpty);
         tvSelectedSubjectName = view.findViewById(R.id.tvSelectedSubjectName);
+        tvSelectedSubjectMeta = view.findViewById(R.id.tvSelectedSubjectMeta);
         btnSortSubjects = view.findViewById(R.id.btnSortSubjects);
         edtSubjectSearch = view.findViewById(R.id.edtSubjectSearch);
 
@@ -266,6 +275,11 @@ public final class SubjectsFragment extends Fragment {
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 renderSubjects();
             }
+        });
+        tvSelectedSubjectMeta.setOnClickListener(v -> {
+            if (!isRemoteSessionActive()) return;
+            if (remoteSubjects.isEmpty()) loadRemoteSubjects();
+            else loadSelectedSubjectDetail();
         });
 
         tabSlides.setOnClickListener(v -> selectDetailTab(TAB_SLIDES));
@@ -361,20 +375,74 @@ public final class SubjectsFragment extends Fragment {
         if (subjectRepository == null) {
             return;
         }
+        int requestVersion = ++subjectListRequestVersion;
         subjectRepository.listSubjects(1, 50, null, "updated_at_desc", result -> {
-            if (!isAdded() || layoutSubjectsList == null) {
+            if (!isAdded() || layoutSubjectsList == null
+                    || requestVersion != subjectListRequestVersion || !isRemoteSessionActive()) {
                 return;
             }
             if (!result.isSuccess() || result.value == null) {
+                tvSelectedSubjectMeta.setText(R.string.subject_detail_error);
+                tvSelectedSubjectMeta.setClickable(true);
                 Toast.makeText(requireContext(), R.string.subject_load_failed, Toast.LENGTH_SHORT)
                         .show();
                 return;
             }
             remoteSubjects.clear();
             remoteSubjects.addAll(result.value.subjects);
-            if (selectedRemoteSubjectId <= 0 && !remoteSubjects.isEmpty()) {
-                selectedRemoteSubjectId = remoteSubjects.get(0).id;
-                tvSelectedSubjectName.setText(remoteSubjects.get(0).name);
+            boolean selectedStillPresent = false;
+            for (SubjectDto item : remoteSubjects) {
+                if (item.id == selectedRemoteSubjectId) selectedStillPresent = true;
+            }
+            if (!selectedStillPresent) selectedRemoteSubjectId = remoteSubjects.isEmpty()
+                    ? -1L : remoteSubjects.get(0).id;
+            tvSelectedSubjectName.setText("");
+            for (SubjectDto item : remoteSubjects) {
+                if (item.id == selectedRemoteSubjectId) {
+                    tvSelectedSubjectName.setText(item.name);
+                    break;
+                }
+            }
+            renderSubjects();
+            loadSelectedSubjectDetail();
+        });
+    }
+
+    private void loadSelectedSubjectDetail() {
+        int requestVersion = ++subjectDetailRequestVersion;
+        long subjectId = selectedRemoteSubjectId;
+        if (subjectId <= 0) {
+            tvSelectedSubjectName.setText("");
+            tvSelectedSubjectMeta.setText(R.string.subject_detail_empty);
+            tvSelectedSubjectMeta.setVisibility(View.VISIBLE);
+            tvSelectedSubjectMeta.setClickable(false);
+            return;
+        }
+        tvSelectedSubjectMeta.setText(R.string.subject_detail_loading);
+        tvSelectedSubjectMeta.setVisibility(View.VISIBLE);
+        tvSelectedSubjectMeta.setClickable(false);
+        subjectRepository.getSubject(subjectId, result -> {
+            if (!isAdded() || tvSelectedSubjectMeta == null || !isRemoteSessionActive()
+                    || subjectId != selectedRemoteSubjectId
+                    || requestVersion != subjectDetailRequestVersion) return;
+            if (!result.isSuccess() || result.value == null || result.value.id != subjectId) {
+                tvSelectedSubjectMeta.setText(R.string.subject_detail_error);
+                tvSelectedSubjectMeta.setClickable(true);
+                return;
+            }
+            SubjectDto detail = result.value;
+            tvSelectedSubjectName.setText(detail.name);
+            String summary = getString(R.string.subject_detail_summary,
+                    detail.documentCount, detail.gapCount, detail.coveragePercent);
+            tvSelectedSubjectMeta.setText(detail.description == null
+                    || detail.description.trim().isEmpty() ? summary
+                    : summary + "\n" + detail.description.trim());
+            tvSelectedSubjectMeta.setClickable(false);
+            for (int i = 0; i < remoteSubjects.size(); i++) {
+                if (remoteSubjects.get(i).id == subjectId) {
+                    remoteSubjects.set(i, detail);
+                    break;
+                }
             }
             renderSubjects();
         });
@@ -398,9 +466,11 @@ public final class SubjectsFragment extends Fragment {
             card.setBackgroundResource(isSelected ? R.drawable.bg_card_selected : R.drawable.bg_card_outlined);
             bindRemoteSubjectCard(card, item);
             card.setOnClickListener(v -> {
+                if (selectedRemoteSubjectId == item.id) return;
                 selectedRemoteSubjectId = item.id;
                 tvSelectedSubjectName.setText(item.name);
                 renderSubjects();
+                loadSelectedSubjectDetail();
             });
             card.setOnLongClickListener(v -> {
                 showRemoteSubjectActions(item);
@@ -633,18 +703,22 @@ public final class SubjectsFragment extends Fragment {
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString(STATE_SELECTED_CODE, selectedSubjectCode);
+        outState.putLong(STATE_SELECTED_REMOTE_ID, selectedRemoteSubjectId);
         outState.putBoolean(STATE_SORT_COVERAGE, sortByCoverage);
         outState.putInt(STATE_DETAIL_TAB, detailTabIndex);
     }
 
     @Override
     public void onDestroyView() {
+        ++subjectListRequestVersion;
+        ++subjectDetailRequestVersion;
         headerTopBar = null;
         layoutSubjectsList = null;
         layoutSlidesContainer = null;
         tvSubjectCountBadge = null;
         tvSubjectsEmpty = null;
         tvSelectedSubjectName = null;
+        tvSelectedSubjectMeta = null;
         btnSortSubjects = null;
         edtSubjectSearch = null;
         tabSlides = null;

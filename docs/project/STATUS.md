@@ -1,5 +1,10 @@
 # Project status
 
+## Subject detail integration — 18 December 2026
+
+- Authenticated Subjects now calls `GET /subjects/{id}` for the selected subject after list load and selection changes. The detail header and matching list card use the returned name, description, document count, gap count and coverage. Selection survives recreation; stale callbacks are ignored, and a removed subject falls back to the first remaining item.
+- Loading, empty, error and tap-to-retry states are shown in the existing detail header. Guest preview remains local. `:app:assembleDebug :app:testDebugUnitTest --offline` passed. On an API 37 emulator connected to isolated Flask/PostgreSQL, initial Beta showed 72% coverage; after Alpha changed on the server, selecting Alpha showed its fresh 54% coverage and new description, and selecting Beta restored Beta details.
+
 ## Managed guest profile integration — 18 December 2026
 
 - Guest entry creates or reads its own managed profile through `/users` and `/users/{id}`. Profile and edit screens fetch and patch it; an explicitly confirmed profile deletion calls DELETE. The guest identity is derived from a random device secret stored with Android Keystore encryption, preserved across logout, and excluded from backup.

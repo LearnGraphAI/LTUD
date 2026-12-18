@@ -712,6 +712,10 @@
     <string name="subject_deleted_toast">Đã xóa môn học.</string>
     <string name="subject_empty_state">Chưa có môn học nào. Nhấn + để tạo môn học đầu tiên.</string>
     <string name="subject_load_failed">Không thể tải danh sách môn học.</string>
+    <string name="subject_detail_loading">Đang tải chi tiết môn học…</string>
+    <string name="subject_detail_error">Không tải được chi tiết. Chạm để thử lại.</string>
+    <string name="subject_detail_empty">Chọn một môn học để xem chi tiết.</string>
+    <string name="subject_detail_summary">%1$d tài liệu • %2$d lỗ hổng • %3$d%% bao phủ</string>
     <string name="subject_meta_summary">%1$d tài liệu • %2$d lỗ hổng</string>
     <string name="subject_action_edit">Chỉnh sửa</string>
     <string name="subject_action_delete">Xóa môn học</string>

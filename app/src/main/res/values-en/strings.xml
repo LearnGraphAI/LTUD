@@ -713,6 +713,10 @@
     <string name="subject_deleted_toast">Subject deleted.</string>
     <string name="subject_empty_state">No subjects yet. Tap + to create your first subject.</string>
     <string name="subject_load_failed">Could not load subjects.</string>
+    <string name="subject_detail_loading">Loading subject details…</string>
+    <string name="subject_detail_error">Could not load details. Tap to retry.</string>
+    <string name="subject_detail_empty">Select a subject to view details.</string>
+    <string name="subject_detail_summary">%1$d documents • %2$d gaps • %3$d%% coverage</string>
     <string name="subject_meta_summary">%1$d docs • %2$d gaps</string>
     <string name="subject_action_edit">Edit</string>
     <string name="subject_action_delete">Delete subject</string>
