@@ -318,17 +318,13 @@
 
     <!-- Frame 1: Danh sách Môn học -->
     <string name="subjects_title">Thư Viện Môn Học</string>
-    <string name="subjects_semester_current">Tất cả môn học</string>
-    <string name="subjects_semester_desc">Tất cả môn học</string>
-    <string name="subjects_active_count_badge">Đang tải…</string>
     <string name="subjects_total_loading">Đang tải…</string>
     <string name="subjects_total_error">Không tải được</string>
     <string name="subjects_total_sign_in">Đăng nhập để xem</string>
     <plurals name="subjects_total_count">
         <item quantity="other">%d môn học</item>
     </plurals>
-    <string name="subjects_search_hint">Tìm tên môn học, mã học phần, khái niệm…</string>
-    <string name="subjects_filter_desc">Bộ lọc tìm kiếm</string>
+    <string name="subjects_search_hint">Tìm tên môn học</string>
     <string name="subjects_section_title">Danh Sách Môn Học</string>
     <string name="subjects_sort_progress">Sắp xếp theo tiến độ</string>
     <string name="subjects_sort_default">Mặc định</string>

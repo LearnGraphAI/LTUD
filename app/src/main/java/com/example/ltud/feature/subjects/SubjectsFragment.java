@@ -154,7 +154,6 @@ public final class SubjectsFragment extends Fragment {
     private LinearLayout layoutScanHistory;
     private View layoutSubjectDetail;
     private TextView tvSubjectCountBadge;
-    private TextView tvSubjectsTotalBadge;
     private TextView tvSubjectsEmpty;
     private TextView tvSelectedSubjectName;
     private TextView tvSelectedSubjectMeta;
@@ -235,7 +234,6 @@ public final class SubjectsFragment extends Fragment {
         layoutScanHistory = view.findViewById(R.id.layoutScanHistory);
         layoutSubjectDetail = view.findViewById(R.id.layoutSubjectDetail);
         tvSubjectCountBadge = view.findViewById(R.id.tvSubjectCountBadge);
-        tvSubjectsTotalBadge = view.findViewById(R.id.tvSubjectsTotalBadge);
         tvSubjectsEmpty = view.findViewById(R.id.tvSubjectsEmpty);
         tvSelectedSubjectName = view.findViewById(R.id.tvSelectedSubjectName);
         tvSelectedSubjectMeta = view.findViewById(R.id.tvSelectedSubjectMeta);
@@ -262,8 +260,6 @@ public final class SubjectsFragment extends Fragment {
         ));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
 
-        View.OnClickListener previewNoticeListener = v -> MainActivity.showPreviewNotice(this, v);
-        view.findViewById(R.id.btnSubjectFilter).setOnClickListener(previewNoticeListener);
         view.findViewById(R.id.btnSyncAi).setOnClickListener(v -> loadSubjectGraph());
         view.findViewById(R.id.btnUploadSlide).setOnClickListener(v -> openScanner());
         view.findViewById(R.id.fabAddSubject).setOnClickListener(v -> {
@@ -334,7 +330,6 @@ public final class SubjectsFragment extends Fragment {
             return;
         }
         tvSubjectCountBadge.setText("0");
-        tvSubjectsTotalBadge.setText(R.string.subjects_total_sign_in);
         layoutSubjectsList.removeAllViews();
         tvSubjectsEmpty.setText(R.string.subject_sign_in_empty);
         tvSubjectsEmpty.setVisibility(View.VISIBLE);
@@ -370,14 +365,12 @@ public final class SubjectsFragment extends Fragment {
             return;
         }
         int requestVersion = ++subjectListRequestVersion;
-        tvSubjectsTotalBadge.setText(R.string.subjects_total_loading);
         subjectRepository.listSubjects(1, 50, null, "updated_at_desc", result -> {
             if (!isAdded() || layoutSubjectsList == null
                     || requestVersion != subjectListRequestVersion || !isRemoteSessionActive()) {
                 return;
             }
             if (!result.isSuccess() || result.value == null) {
-                tvSubjectsTotalBadge.setText(R.string.subjects_total_error);
                 tvSelectedSubjectMeta.setText(R.string.subject_detail_error);
                 tvSelectedSubjectMeta.setClickable(true);
                 Toast.makeText(requireContext(), R.string.subject_load_failed, Toast.LENGTH_SHORT)
@@ -386,13 +379,6 @@ public final class SubjectsFragment extends Fragment {
             }
             remoteSubjects.clear();
             remoteSubjects.addAll(result.value.subjects);
-            if (result.value.summary == null) {
-                tvSubjectsTotalBadge.setText(R.string.subjects_total_error);
-            } else {
-                int total = result.value.summary.totalSubjects;
-                tvSubjectsTotalBadge.setText(getResources().getQuantityString(
-                        R.plurals.subjects_total_count, total, total));
-            }
             boolean selectedStillPresent = false;
             for (SubjectDto item : remoteSubjects) {
                 if (item.id == selectedRemoteSubjectId) selectedStillPresent = true;
@@ -888,7 +874,6 @@ public final class SubjectsFragment extends Fragment {
         layoutScanHistory = null;
         layoutSubjectDetail = null;
         tvSubjectCountBadge = null;
-        tvSubjectsTotalBadge = null;
         tvSubjectsEmpty = null;
         tvSelectedSubjectName = null;
         tvSelectedSubjectMeta = null;

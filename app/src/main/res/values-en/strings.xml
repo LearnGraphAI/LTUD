@@ -318,9 +318,6 @@
 
     <!-- Frame 1: Subjects -->
     <string name="subjects_title">Subject Library</string>
-    <string name="subjects_semester_current">All subjects</string>
-    <string name="subjects_semester_desc">All subjects</string>
-    <string name="subjects_active_count_badge">Loading…</string>
     <string name="subjects_total_loading">Loading…</string>
     <string name="subjects_total_error">Unavailable</string>
     <string name="subjects_total_sign_in">Sign in to view</string>
@@ -328,8 +325,7 @@
         <item quantity="one">%d subject</item>
         <item quantity="other">%d subjects</item>
     </plurals>
-    <string name="subjects_search_hint">Search subject name, course code, concept…</string>
-    <string name="subjects_filter_desc">Search filters</string>
+    <string name="subjects_search_hint">Search subject name</string>
     <string name="subjects_section_title">Subject List</string>
     <string name="subjects_sort_progress">Sort by progress</string>
     <string name="subjects_sort_default">Default</string>
