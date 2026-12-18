@@ -83,7 +83,7 @@
     <string name="auth_social_google_caption">Supports Google Workspace for Education (.edu / .edu.vn)</string>
     <string name="auth_create_prompt">Don\'t have an account? </string>
     <string name="auth_create_link">Create free account</string>
-    <string name="auth_guest_button">Continue as Guest (Offline)</string>
+    <string name="auth_guest_button">Continue as Guest</string>
 
     <string name="auth_register_badge">Learn smarter</string>
     <string name="auth_register_title">Create New Account</string>
@@ -620,7 +620,10 @@
     <string name="profile_biometric_requires_account">Please sign in with an account (not Guest mode) before enabling biometric login.</string>
     <string name="profile_biometric_not_enrolled">No fingerprint or face biometrics are enrolled on this device.</string>
     <string name="profile_biometric_unsupported">This device does not support biometric authentication.</string>
-    <string name="profile_guest_affiliation">Guest Mode (Offline)</string>
+    <string name="profile_guest_affiliation">Guest Mode</string>
+    <string name="profile_guest_delete_action">Delete guest profile</string>
+    <string name="profile_guest_delete_confirm">Delete the guest profile from the server and this device?</string>
+    <string name="profile_guest_delete_failed">Could not delete the guest profile. Please try again.</string>
     <string name="profile_offline_sync_title">Learning data</string>
     <string name="profile_offline_sync_status">Online</string>
     <string name="profile_offline_sync_message">Learning data is loaded from the server with a network connection.</string>

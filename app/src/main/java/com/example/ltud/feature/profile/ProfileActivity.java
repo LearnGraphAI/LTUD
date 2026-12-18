@@ -144,9 +144,7 @@ public class ProfileActivity extends AppCompatActivity {
     private void renderProfileHeader() {
         String name = appPreferences.getProfileName(getString(R.string.profile_default_name));
         tvProfileName.setText(name);
-        tvProfileSchoolMajor.setText(appPreferences.isGuestSelected()
-                ? getString(R.string.profile_guest_affiliation)
-                : loadCompactAffiliation());
+        tvProfileSchoolMajor.setText(loadCompactAffiliation());
         ProfileAvatarStorage.bindAvatarAsync(
                 ivProfileAvatar,
                 appPreferences.getProfileAvatarPath(),
@@ -168,7 +166,15 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void syncRemoteProfileAndStats() {
-        if (appPreferences.isGuestSelected() || !authRepository.hasSession()) {
+        if (appPreferences.isGuestSelected()) {
+            profileRepository.fetchGuestProfile(result -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (result.isSuccess()) renderProfileHeader();
+                else Toast.makeText(this, R.string.profile_load_failed, Toast.LENGTH_SHORT).show();
+            });
+            return;
+        }
+        if (!authRepository.hasSession()) {
             return;
         }
         profileRepository.fetchProfile(result -> {
@@ -218,7 +224,7 @@ public class ProfileActivity extends AppCompatActivity {
     @NonNull
     private String loadCompactAffiliation() {
         String schoolMajor = appPreferences.getProfileSchoolMajor(
-                getString(R.string.profile_default_school_major));
+                appPreferences.isGuestSelected() ? "" : getString(R.string.profile_default_school_major));
         return ProfileDisplayHelper.formatCompactAffiliation(
                 schoolMajor, getString(R.string.profile_affiliation_missing));
     }
@@ -319,12 +325,33 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void showLogoutConfirmationDialog() {
-        new MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.profile_logout_confirm_title)
                 .setMessage(R.string.profile_logout_confirm_message)
                 .setNegativeButton(R.string.profile_logout_cancel_action, null)
                 .setPositiveButton(R.string.profile_logout_confirm_action,
-                        (dialog, which) -> performLogout())
+                        (dialog, which) -> performLogout());
+        if (appPreferences.isGuestSelected()) {
+            builder.setNeutralButton(R.string.profile_guest_delete_action,
+                    (dialog, which) -> confirmGuestDeletion());
+        }
+        builder.show();
+    }
+
+    private void confirmGuestDeletion() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.profile_guest_delete_action)
+                .setMessage(R.string.profile_guest_delete_confirm)
+                .setNegativeButton(R.string.profile_logout_cancel_action, null)
+                .setPositiveButton(R.string.profile_guest_delete_action, (dialog, which) ->
+                        profileRepository.deleteGuestProfile(result -> {
+                            if (isFinishing() || isDestroyed()) return;
+                            if (result.isSuccess()) {
+                                appPreferences.clearGuestProfile();
+                                renderProfileHeader();
+                            } else Toast.makeText(this, R.string.profile_guest_delete_failed,
+                                    Toast.LENGTH_LONG).show();
+                        }))
                 .show();
     }
 

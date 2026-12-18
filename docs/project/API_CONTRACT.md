@@ -93,7 +93,7 @@ Error example: `{"success":false,"code":"OTP_INVALID","message":"Otp invalid","d
 4. OTP screen: on resend use the new server challenge ID and `resend_after`; never generate or validate OTP locally.
 5. Session: send access JWT to protected routes, rotate both tokens together on refresh, clear local session after unrecoverable auth failure or logout. Keep guest state separate. Do not log passwords, OTPs or tokens or save tokens in plaintext preferences.
 
-Legacy `/users` still creates unauthenticated guest records using client `id` and `full_name`. It rejects `email` and `auth_provider` on create and `email` on patch. Listing shows guests only; registered user reads/mutations require that account's access JWT. Guest IDs are client supplied and have no remote ownership guarantee; the Android app must not treat them as authenticated accounts. Google Sign-In and linking are not implemented.
+Managed guest profiles use a device-held secret through `X-Guest-Token`. Android generates 32 random bytes, encodes them as unpadded base64url for the header, and supplies `id = guest_v1_` plus lowercase SHA-256 hex of the raw bytes. The secret is encrypted at rest and retained across logout. Managed guest reads and mutations require the matching header; registered user reads/mutations require that account's access JWT. Google Sign-In and linking are not implemented.
 
 ## Shared response shapes
 
@@ -119,15 +119,15 @@ These endpoints need no JWT and perform no writes. Database and Redis health che
 
 | Method and path | Auth | Request | Success `data` | Common failures |
 | --- | --- | --- | --- | --- |
-| GET `/users` | Public | `page` positive integer, default 1; `limit` 1–100, default 20 | 200 `SUCCESS`: guest `SafeUser[]`, `meta.pagination` | 422 `VALIDATION_ERROR` |
-| POST `/users` | Public | JSON `id`, `full_name` required strings (1–255 chars); optional nullable `avatar_url`, `university`, `major` strings | 201 `CREATED`: guest `SafeUser` | 400 `BAD_REQUEST`, 422 `VALIDATION_ERROR`, 409 `USER_ALREADY_EXISTS` |
-| GET `/users/{user_id}` | Guest public; EMAIL owner requires access JWT | `user_id` string path | 200 `SUCCESS`: `SafeUser` | 401 `UNAUTHORIZED`, 403 `FORBIDDEN`, 404 `USER_NOT_FOUND` |
-| PATCH `/users/{user_id}` | Guest public; EMAIL owner requires access JWT | At least one of `full_name`, `avatar_url`, `university`, `major`; nullable except `full_name` | 200 `SUCCESS`: updated `SafeUser` | 400 `BAD_REQUEST`, 401, 403, 404, 422 |
-| DELETE `/users/{user_id}` | Guest public; EMAIL owner requires access JWT | None | 200 `SUCCESS`: null | 401, 403, 404 |
+| GET `/users` | Public | `page` positive integer, default 1; `limit` 1–100, default 20 | 200 `SUCCESS`: legacy guest `SafeUser[]`, `meta.pagination`; managed guests excluded | 422 `VALIDATION_ERROR` |
+| POST `/users` | `X-Guest-Token` for managed guest | JSON `id`, `full_name` required strings (1–255 chars); optional nullable `avatar_url`, `university`, `major` strings | 201 `CREATED`: guest `SafeUser`; identical managed retry returns 200 `SUCCESS` without overwriting | 400 `BAD_REQUEST`, 422 `VALIDATION_ERROR`, 409 `USER_ALREADY_EXISTS` |
+| GET `/users/{user_id}` | Matching `X-Guest-Token` for managed guest; EMAIL owner requires access JWT | `user_id` string path | 200 `SUCCESS`: `SafeUser` | 401 `UNAUTHORIZED`, 403 `FORBIDDEN`, 404 `USER_NOT_FOUND` |
+| PATCH `/users/{user_id}` | Matching `X-Guest-Token` for managed guest; EMAIL owner requires access JWT | At least one of `full_name`, `avatar_url`, `university`, `major`; nullable except `full_name` | 200 `SUCCESS`: updated `SafeUser` | 400 `BAD_REQUEST`, 401, 403, 404, 422 |
+| DELETE `/users/{user_id}` | Matching `X-Guest-Token` for managed guest; EMAIL owner requires access JWT | None | 200 `SUCCESS`: null | 401, 403, 404 |
 | GET `/users/me` | Access JWT for verified EMAIL account | None | 200 `SUCCESS`: `SafeUser` directly | 401 `UNAUTHORIZED` or `TOKEN_REVOKED` |
 | PUT `/users/me` | Access JWT for verified EMAIL account | At least one of `full_name`, `avatar_url`, `university`, `major` | 200 `SUCCESS`: updated `SafeUser` directly | 400 `INVALID_REQUEST`, 401, 422 `VALIDATION_ERROR` |
 
-Guest creation accepts a client-supplied ID; list results include guests only and sort by `created_at DESC`, then `id ASC`. `GET /users` reports `total_pages = ceil(total_items / limit)`; the empty case is 0. `POST /users` and `PATCH /users/{user_id}` reject unknown/read-only fields. Guest IDs have no ownership proof, so guest access must not be treated as account authentication. `PUT /users/me` trims text; `full_name` must be nonblank and at most 255 characters, `avatar_url` must be a nullable HTTP(S) URL of at most 2048 characters, and `university`/`major` are nullable strings of at most 255 characters. Blank optional values become null.
+Android stores the guest secret before POST so retries preserve identity. `GET /users` has no personal Android profile use. `GET /users` reports `total_pages = ceil(total_items / limit)`; the empty case is 0. `POST /users` and `PATCH /users/{user_id}` reject unknown/read-only fields. `PUT /users/me` trims text; `full_name` must be nonblank and at most 255 characters, `avatar_url` must be a nullable HTTP(S) URL of at most 2048 characters, and `university`/`major` are nullable strings of at most 255 characters. Blank optional values become null.
 
 ## Subjects (access JWT; owner only)
 

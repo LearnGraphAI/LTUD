@@ -83,7 +83,7 @@
     <string name="auth_social_google_caption">Hỗ trợ tài khoản Google Giáo dục (.edu / .edu.vn)</string>
     <string name="auth_create_prompt">Chưa có tài khoản? </string>
     <string name="auth_create_link">Tạo tài khoản miễn phí</string>
-    <string name="auth_guest_button">Tiếp tục với chế độ Khách (Offline)</string>
+    <string name="auth_guest_button">Tiếp tục với chế độ Khách</string>
 
     <string name="auth_register_badge">Học tập thông minh hơn</string>
     <string name="auth_register_title">Tạo tài khoản mới</string>
@@ -619,7 +619,10 @@
     <string name="profile_biometric_requires_account">Vui lòng đăng nhập bằng tài khoản (không phải chế độ Khách) trước khi bật sinh trắc học.</string>
     <string name="profile_biometric_not_enrolled">Thiết bị chưa thiết lập vân tay hoặc nhận diện khuôn mặt.</string>
     <string name="profile_biometric_unsupported">Thiết bị không hỗ trợ xác thực sinh trắc học.</string>
-    <string name="profile_guest_affiliation">Chế độ Khách (Offline)</string>
+    <string name="profile_guest_affiliation">Chế độ Khách</string>
+    <string name="profile_guest_delete_action">Xóa hồ sơ khách</string>
+    <string name="profile_guest_delete_confirm">Xóa hồ sơ khách trên máy chủ và dữ liệu hồ sơ lưu trên thiết bị?</string>
+    <string name="profile_guest_delete_failed">Không thể xóa hồ sơ khách. Vui lòng thử lại.</string>
     <string name="profile_offline_sync_title">Dữ liệu học tập</string>
     <string name="profile_offline_sync_status">Trực tuyến</string>
     <string name="profile_offline_sync_message">Dữ liệu học tập được tải từ máy chủ khi có kết nối mạng.</string>

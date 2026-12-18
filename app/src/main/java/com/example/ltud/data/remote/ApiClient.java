@@ -41,6 +41,11 @@ public final class ApiClient {
 
     public ApiResponse<Object> call(String method, String path, @Nullable JSONObject body,
                             @Nullable String bearerToken) throws IOException {
+        return call(method, path, body, bearerToken, null);
+    }
+
+    public ApiResponse<Object> call(String method, String path, @Nullable JSONObject body,
+                            @Nullable String bearerToken, @Nullable String guestToken) throws IOException {
         URL url = new URL(ApiConfig.BASE_URL + path);
         long startedAt = SystemClock.elapsedRealtime();
         String phase = "open";
@@ -56,11 +61,15 @@ public final class ApiClient {
         try {
             phase = "configure";
             connection.setRequestMethod(method);
+            if (guestToken != null) connection.setInstanceFollowRedirects(false);
             connection.setConnectTimeout(TIMEOUT_MS);
             connection.setReadTimeout(TIMEOUT_MS);
             connection.setRequestProperty("Accept", "application/json");
             if (bearerToken != null) {
                 connection.setRequestProperty("Authorization", "Bearer " + bearerToken);
+            }
+            if (guestToken != null) {
+                connection.setRequestProperty("X-Guest-Token", guestToken);
             }
             byte[] requestBytes = null;
             if (body != null) {

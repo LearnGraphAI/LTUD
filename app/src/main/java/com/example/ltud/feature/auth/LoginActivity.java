@@ -1,5 +1,7 @@
 package com.example.ltud.feature.auth;
 
+import android.widget.Toast;
+
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -54,7 +56,9 @@ public class LoginActivity extends AppCompatActivity {
                     Runnable action = pendingLocalNetworkAction;
                     pendingLocalNetworkAction = null;
                     if (granted && action != null) action.run();
-                    else if (!granted) showLocalNetworkPermissionMessage();
+                    else if (!granted && new AppPreferences(getApplicationContext()).isGuestSelected()) {
+                        navigateToMainCleared();
+                    } else if (!granted) showLocalNetworkPermissionMessage();
                 });
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
@@ -198,6 +202,7 @@ public class LoginActivity extends AppCompatActivity {
         isSubmitting = submitting;
         btnSubmitLogin.setEnabled(!submitting);
         cardLoginGoogle.setEnabled(!submitting);
+        findViewById(R.id.btnContinueGuest).setEnabled(!submitting);
     }
 
     private void showMessage(@StringRes int resId) {
@@ -214,9 +219,20 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void continueAsGuest() {
+        if (isSubmitting || pendingLocalNetworkAction != null) return;
+        setSubmitting(true);
         authRepository.signOutLocal();
         new AppPreferences(getApplicationContext()).selectGuest();
-        navigateToMainCleared();
+        runWithLocalNetworkAccess(() -> {
+            new com.example.ltud.data.repository.ProfileRepository(getApplicationContext())
+                    .fetchGuestProfile(result -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (!result.isSuccess()) {
+                            Toast.makeText(this, R.string.profile_load_failed, Toast.LENGTH_LONG).show();
+                        }
+                        navigateToMainCleared();
+                    });
+        });
     }
 
     private void navigateToMainCleared() {

@@ -222,6 +222,22 @@ public final class AppPreferences {
                 .remove(KEY_PROFILE_AVATAR_PATH).remove(KEY_PROFILE_AVATAR_URL).apply();
     }
 
+    public void syncGuestProfile(@NonNull String name, @Nullable String university,
+                                 @Nullable String major) {
+        String combined = university == null ? major
+                : major == null ? university : university + " - " + major;
+        SharedPreferences.Editor editor = preferences.edit().putString(KEY_GUEST_PROFILE_NAME, name);
+        if (combined == null) editor.remove(KEY_GUEST_PROFILE_SCHOOL_MAJOR);
+        else editor.putString(KEY_GUEST_PROFILE_SCHOOL_MAJOR, combined);
+        editor.apply();
+    }
+
+    public void clearGuestProfile() {
+        preferences.edit().remove(KEY_GUEST_PROFILE_NAME)
+                .remove(KEY_GUEST_PROFILE_SCHOOL_MAJOR)
+                .remove(KEY_GUEST_PROFILE_AVATAR_PATH).apply();
+    }
+
     public static int normalizeDailyGoalMinutes(int minutes) {
         for (int option : DAILY_GOAL_OPTIONS) {
             if (option == minutes) {

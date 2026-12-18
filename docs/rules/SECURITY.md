@@ -15,7 +15,7 @@ This file defines the local security and permission rules.
 ## Authentication and secrets
 - Store current access/refresh tokens using the existing Android Keystore-backed protection. Do not add an outdated dependency automatically.
 - Refresh eligible protected requests at most once for `TOKEN_EXPIRED`; prevent loops. Clear on definitive revocation, but preserve the session on transient transport failure.
-- Guest selection is a local entry preference and the legacy guest API has no ownership guarantee; do not fake cloud credentials or bypass future authorization. Guest-to-account migration needs an approved ownership/merge policy.
+- Guest selection is a local entry preference. Managed guest profiles use the encrypted device-held `X-Guest-Token` credential described in `API_CONTRACT.md`; guest-to-account migration needs an approved ownership/merge policy.
 - For APIs not implemented by Backend, use clearly labeled fakes only in tests/debug; never present them as live service results.
 
 ## Permissions / FileProvider

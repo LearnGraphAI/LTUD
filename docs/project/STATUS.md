@@ -1,5 +1,10 @@
 # Project status
 
+## Managed guest profile integration — 18 December 2026
+
+- Guest entry creates or reads its own managed profile through `/users` and `/users/{id}`. Profile and edit screens fetch and patch it; an explicitly confirmed profile deletion calls DELETE. The guest identity is derived from a random device secret stored with Android Keystore encryption, preserved across logout, and excluded from backup.
+- Android `:app:assembleDebug :app:testDebugUnitTest --offline` passed. Live UI and backend integration are being verified separately.
+
 ## Remote-only / TIMESTAMPTZ migration — 13 December 2026
 
 - Verified source: Java 11/XML/Material 3, namespace com.example.ltud, minSdk 24. Added only desugar_jdk_libs 2.0.3 and core-library desugaring for Java Time; SDK/AGP and networking stack unchanged.

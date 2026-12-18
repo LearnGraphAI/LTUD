@@ -133,7 +133,7 @@ public class EditProfileActivity extends AppCompatActivity {
         }
 
         boolean authenticated = !appPreferences.isGuestSelected() && authRepository.hasSession();
-        edtStudentEmail.setEnabled(!authenticated);
+        edtStudentEmail.setEnabled(!authenticated && !appPreferences.isGuestSelected());
         String defaultSchoolMajor = getString(R.string.profile_default_school_major);
         String savedSchoolMajor = appPreferences.getProfileSchoolMajor(defaultSchoolMajor);
         if (savedInstanceState == null) {
@@ -163,6 +163,14 @@ public class EditProfileActivity extends AppCompatActivity {
             selectedGoalMinutes = AppPreferences.normalizeDailyGoalMinutes(
                     savedInstanceState.getInt(STATE_SELECTED_GOAL, appPreferences.getDailyGoalMinutes()));
             stagedAvatarPath = savedInstanceState.getString(STATE_STAGED_AVATAR_PATH);
+        }
+        if (appPreferences.isGuestSelected() && savedInstanceState == null) {
+            profileRepository.fetchGuestProfile(result -> {
+                if (isFinishing() || isDestroyed() || !result.isSuccess() || result.value == null) return;
+                edtFullName.setText(result.value.fullName);
+                String affiliation = combineAffiliation(result.value.university, result.value.major);
+                edtSchoolMajor.setText(affiliation);
+            });
         }
 
         updateStudentMeta(savedSchoolMajor);
@@ -352,7 +360,19 @@ public class EditProfileActivity extends AppCompatActivity {
             @NonNull String schoolMajor,
             @Nullable String committedAvatarPath
     ) {
-        if (appPreferences.isGuestSelected() || !authRepository.hasSession()) {
+        if (appPreferences.isGuestSelected()) {
+            String[] parts = splitAffiliation(schoolMajor);
+            profileRepository.updateGuestProfile(fullName, parts[0], parts[1], result -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (result.isSuccess()) finishLocalProfileSave(fullName, email, schoolMajor, committedAvatarPath);
+                else {
+                    setSaveEnabled(true);
+                    Toast.makeText(this, R.string.profile_save_failed, Toast.LENGTH_LONG).show();
+                }
+            });
+            return;
+        }
+        if (!authRepository.hasSession()) {
             finishLocalProfileSave(fullName, email, schoolMajor, committedAvatarPath);
             return;
         }
