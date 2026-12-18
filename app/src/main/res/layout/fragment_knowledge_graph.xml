@@ -13,6 +13,8 @@
         android:layout_height="wrap_content"
         app:headerBrandBackground="@drawable/bg_learngraph_logo"
         app:headerBrandIcon="@drawable/ic_learngraph_logo_mark"
+        app:headerShowBack="true"
+        app:headerBackContentDescription="@string/common_back_desc"
         app:headerPillShowChevron="true"
         app:headerPillText="@string/graph_subject_pill"
         app:headerShowAvatar="true"
@@ -66,6 +68,7 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvFilterAllCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"
@@ -94,6 +97,7 @@
                             android:background="@drawable/bg_dot_gap" />
 
                         <TextView
+                            android:id="@+id/tvFilterGap"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"
@@ -121,6 +125,7 @@
                             android:background="@drawable/bg_dot_fragile" />
 
                         <TextView
+                            android:id="@+id/tvFilterFragile"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"
@@ -151,6 +156,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"
+                            android:id="@+id/tvFilterMastered"
                             android:text="@string/graph_filter_mastered"
                             android:textColor="@color/lg_mastered_text"
                             android:textSize="12sp"

@@ -318,9 +318,16 @@
 
     <!-- Frame 1: Subjects -->
     <string name="subjects_title">Subject Library</string>
-    <string name="subjects_semester_current">Semester 1, 2024 – 2025</string>
-    <string name="subjects_semester_desc">Select semester</string>
-    <string name="subjects_active_count_badge">4 Active Subjects</string>
+    <string name="subjects_semester_current">All subjects</string>
+    <string name="subjects_semester_desc">All subjects</string>
+    <string name="subjects_active_count_badge">Loading…</string>
+    <string name="subjects_total_loading">Loading…</string>
+    <string name="subjects_total_error">Unavailable</string>
+    <string name="subjects_total_sign_in">Sign in to view</string>
+    <plurals name="subjects_total_count">
+        <item quantity="one">%d subject</item>
+        <item quantity="other">%d subjects</item>
+    </plurals>
     <string name="subjects_search_hint">Search subject name, course code, concept…</string>
     <string name="subjects_filter_desc">Search filters</string>
     <string name="subjects_section_title">Subject List</string>

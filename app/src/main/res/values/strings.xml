@@ -318,9 +318,15 @@
 
     <!-- Frame 1: Danh sách Môn học -->
     <string name="subjects_title">Thư Viện Môn Học</string>
-    <string name="subjects_semester_current">Học kỳ 1, 2024 – 2025</string>
-    <string name="subjects_semester_desc">Chọn học kỳ</string>
-    <string name="subjects_active_count_badge">4 Môn Đang Học</string>
+    <string name="subjects_semester_current">Tất cả môn học</string>
+    <string name="subjects_semester_desc">Tất cả môn học</string>
+    <string name="subjects_active_count_badge">Đang tải…</string>
+    <string name="subjects_total_loading">Đang tải…</string>
+    <string name="subjects_total_error">Không tải được</string>
+    <string name="subjects_total_sign_in">Đăng nhập để xem</string>
+    <plurals name="subjects_total_count">
+        <item quantity="other">%d môn học</item>
+    </plurals>
     <string name="subjects_search_hint">Tìm tên môn học, mã học phần, khái niệm…</string>
     <string name="subjects_filter_desc">Bộ lọc tìm kiếm</string>
     <string name="subjects_section_title">Danh Sách Môn Học</string>
@@ -362,12 +368,16 @@
     <!-- Frame 2: Bản đồ Tri thức -->
     <string name="graph_title">Bản đồ Tri thức</string>
     <string name="graph_subtitle">Lộ trình tiên quyết 2D</string>
-    <string name="graph_subject_pill">Cấu trúc Dữ liệu</string>
+    <string name="graph_subject_pill">Chọn môn học</string>
     <string name="graph_filter_all">Tất cả</string>
-    <string name="graph_filter_all_count">18</string>
-    <string name="graph_filter_gap">Lỗ hổng (2)</string>
-    <string name="graph_filter_fragile">Cần ôn (3)</string>
-    <string name="graph_filter_mastered">Đã vững (13)</string>
+    <string name="graph_filter_all_count">0</string>
+    <string name="graph_filter_gap">Lỗ hổng (0)</string>
+    <string name="graph_filter_fragile">Cần ôn (0)</string>
+    <string name="graph_filter_mastered">Đã vững (0)</string>
+    <string name="graph_filter_gap_count">Lỗ hổng (%1$d)</string>
+    <string name="graph_filter_fragile_count">Cần ôn (%1$d)</string>
+    <string name="graph_filter_mastered_count">Đã vững (%1$d)</string>
+    <string name="graph_choose_subject">Chọn môn học</string>
     <string name="graph_legend_mastered">Vững</string>
     <string name="graph_legend_fragile">Mơ hồ</string>
     <string name="graph_legend_gap">Lỗ hổng</string>
