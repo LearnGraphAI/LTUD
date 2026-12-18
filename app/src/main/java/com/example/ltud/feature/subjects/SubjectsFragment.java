@@ -172,6 +172,7 @@ public final class SubjectsFragment extends Fragment {
     private long selectedRemoteSubjectId = -1L;
     private int subjectListRequestVersion;
     private int subjectDetailRequestVersion;
+    private int graphRequestVersion;
     private boolean sortByCoverage = false;
     private int detailTabIndex = TAB_SLIDES;
     private AppPreferences appPreferences;
@@ -615,16 +616,22 @@ public final class SubjectsFragment extends Fragment {
     }
 
     private void loadSubjectGraph() {
+        int requestVersion = ++graphRequestVersion;
+        subjectGraph = null;
+        renderSlides();
+        renderHistory();
+        if (layoutTabGraph instanceof LinearLayout) {
+            View summary = ((LinearLayout) layoutTabGraph).getChildAt(0);
+            if (summary instanceof TextView) ((TextView) summary).setText("");
+        }
         if (!isAdded() || !isRemoteSessionActive() || selectedRemoteSubjectId <= 0) {
-            subjectGraph = null;
-            renderSlides();
             return;
         }
         long requestedId = selectedRemoteSubjectId;
-        subjectGraph = null;
-        renderSlides();
         graphRepository.graph(requestedId, result -> {
-            if (!isAdded() || layoutSlidesContainer == null || selectedRemoteSubjectId != requestedId) return;
+            if (!isAdded() || layoutSlidesContainer == null || !isRemoteSessionActive()
+                    || selectedRemoteSubjectId != requestedId
+                    || requestVersion != graphRequestVersion) return;
             if (!result.isSuccess() || result.value == null) {
                 layoutSlidesContainer.removeAllViews();
                 addScanText(layoutSlidesContainer, getString(R.string.subject_graph_load_failed, result.code));
@@ -666,8 +673,9 @@ public final class SubjectsFragment extends Fragment {
     private void showScan(ScanDto scan) {
         long scanId = scan.id;
         if (scanId <= 0) return;
-        graphRepository.scan(selectedRemoteSubjectId, scanId, result -> {
-            if (!isAdded()) return;
+        long subjectId = selectedRemoteSubjectId;
+        graphRepository.scan(subjectId, scanId, result -> {
+            if (!isAdded() || selectedRemoteSubjectId != subjectId || !isRemoteSessionActive()) return;
             if (!result.isSuccess() || result.value == null) {
                 Toast.makeText(requireContext(), getString(R.string.subject_scan_load_failed, result.code),
                         Toast.LENGTH_SHORT).show();
@@ -688,19 +696,20 @@ public final class SubjectsFragment extends Fragment {
                             markdown))
                     .setPositiveButton(fileUrl.isEmpty() ? R.string.subject_scan_close : R.string.subject_scan_open,
                             (d, w) -> { if (!fileUrl.isEmpty()) startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(fileUrl))); })
-                    .setNeutralButton(R.string.subject_scan_delete, (d, w) -> confirmDeleteScan(scanId))
+                    .setNeutralButton(R.string.subject_scan_delete, (d, w) -> confirmDeleteScan(subjectId, scanId))
                     .setNegativeButton(R.string.subject_scan_close, null).show();
         });
     }
 
-    private void confirmDeleteScan(long scanId) {
+    private void confirmDeleteScan(long subjectId, long scanId) {
         new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.subject_scan_delete_confirm)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.subject_scan_delete, (d, w) ->
-                        graphRepository.deleteScan(selectedRemoteSubjectId, scanId, result -> {
+                        graphRepository.deleteScan(subjectId, scanId, result -> {
                             if (!isAdded()) return;
-                            if (result.isSuccess()) loadSubjectGraph();
-                            else Toast.makeText(requireContext(), getString(
+                            if (result.isSuccess()) {
+                                if (selectedRemoteSubjectId == subjectId) loadSubjectGraph();
+                            } else if (selectedRemoteSubjectId == subjectId) Toast.makeText(requireContext(), getString(
                                     R.string.subject_scan_load_failed, result.code), Toast.LENGTH_SHORT).show();
                         })).show();
     }
