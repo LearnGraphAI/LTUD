@@ -6,12 +6,12 @@ Base path: `/api/v1`. JSON bodies require `Content-Type: application/json`. Ever
 
 All absolute timestamps in public responses are ISO 8601 UTC strings with exactly three fractional digits and `Z`, for example `"2023-11-14T22:13:20.000Z"`. Nullable timestamps are JSON `null`. The client should parse them as instants, not local calendar times. The affected fields are:
 
-| Endpoints | Response fields |
-| --- | --- |
-| `/users`, `/users/{id}`, `/users/me`, `/auth/register/verify`, `/auth/login`, `/auth/me` | `created_at` in each user object |
-| `/subjects`, `/subjects/{id}` | `created_at`, `updated_at` |
-| `/flashcards`, `/reviews/due`, `/reviews/{id}/submit` | `last_reviewed_at`, `next_review_at`, `created_at`, `updated_at` in flashcard objects; review summary `next_review_at` |
-| `/search` | `created_at` in each document result |
+| Endpoints                                                                                | Response fields                                                                                                        |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `/users`, `/users/{id}`, `/users/me`, `/auth/register/verify`, `/auth/login`, `/auth/me` | `created_at` in each user object                                                                                       |
+| `/subjects`, `/subjects/{id}`                                                            | `created_at`, `updated_at`                                                                                             |
+| `/flashcards`, `/reviews/due`, `/reviews/{id}/submit`                                    | `last_reviewed_at`, `next_review_at`, `created_at`, `updated_at` in flashcard objects; review summary `next_review_at` |
+| `/search`                                                                                | `created_at` in each document result                                                                                   |
 
 There are no public timestamp request parameters in the current implementation. `expires_in`, `refresh_expires_in`, `resend_after`, `Retry-After`, `interval_days` and durations remain integers in their documented units. JWT `iat`, `exp` and `nbf` remain epoch seconds.
 
@@ -21,25 +21,43 @@ All `expires_in`, `refresh_expires_in`, `resend_after` and `Retry-After` values 
 
 ## Public routes
 
-| Method and route | Required JSON | Success | Data |
-| --- | --- | --- | --- |
-| POST `/auth/register` | `full_name`, `email`, `password`; optional `university`, `major` | 202 `OTP_SENT` | `challenge_id`, `expires_in`, `resend_after` |
-| POST `/auth/register/verify` | `challenge_id`, `otp` | 201 `REGISTER_SUCCESS` | `user` |
-| POST `/auth/otp/resend` | `challenge_id` | 202 `OTP_SENT` | new `challenge_id`, `expires_in`, `resend_after` |
-| POST `/auth/login` | `email`, `password` | 200 `LOGIN_SUCCESS` | `user`, `access_token`, `refresh_token`, `token_type`, `expires_in`, `refresh_expires_in` |
-| POST `/auth/password/forgot` | `email` | 202 `PASSWORD_RESET_REQUESTED` | `challenge_id`, `expires_in`, `resend_after` |
-| POST `/auth/password/verify` | `challenge_id`, `otp` | 200 `OTP_VERIFIED` | `reset_token`, `expires_in` |
-| POST `/auth/password/reset` | `reset_token`, `new_password` | 200 `PASSWORD_RESET_SUCCESS` | null |
+| Method and route             | Required JSON                                                    | Success                        | Data                                                                                      |
+| ---------------------------- | ---------------------------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------- |
+| POST `/auth/register`        | `full_name`, `email`, `password`; optional `university`, `major` | 202 `OTP_SENT`                 | `challenge_id`, `expires_in`, `resend_after`                                              |
+| POST `/auth/register/verify` | `challenge_id`, `otp`                                            | 201 `REGISTER_SUCCESS`         | `user`                                                                                    |
+| POST `/auth/otp/resend`      | `challenge_id`                                                   | 202 `OTP_SENT`                 | new `challenge_id`, `expires_in`, `resend_after`                                          |
+| POST `/auth/login`           | `email`, `password`                                              | 200 `LOGIN_SUCCESS`            | `user`, `access_token`, `refresh_token`, `token_type`, `expires_in`, `refresh_expires_in` |
+| POST `/auth/password/forgot` | `email`                                                          | 202 `PASSWORD_RESET_REQUESTED` | `challenge_id`, `expires_in`, `resend_after`                                              |
+| POST `/auth/password/verify` | `challenge_id`, `otp`                                            | 200 `OTP_VERIFIED`             | `reset_token`, `expires_in`                                                               |
+| POST `/auth/password/reset`  | `reset_token`, `new_password`                                    | 200 `PASSWORD_RESET_SUCCESS`   | null                                                                                      |
 
 Registration request fields: `full_name` is a required nonblank string of at most 255 characters; `email` is a required valid email string, trimmed/lowercased and at most 320 characters; `password` is a required string of 8–128 characters and at most 1024 UTF-8 bytes. `university` and `major` are optional strings or `null`, each at most 255 characters after trimming. Missing, `null`, empty and whitespace-only values become `null`; Unicode including Vietnamese is accepted. Other types and unknown fields return 422 `VALIDATION_ERROR` with field-name arrays under `errors`.
 
 Example registration request and response:
 
 ```json
-{"full_name":"Nguyen Van A","email":"student@example.com","password":"Example123","university":"PTIT","major":"Information Technology"}
+{
+  "full_name": "Nguyen Van A",
+  "email": "student@example.com",
+  "password": "Example123",
+  "university": "PTIT",
+  "major": "Information Technology"
+}
 ```
+
 ```json
-{"success":true,"code":"OTP_SENT","message":"Otp sent","data":{"challenge_id":"opaque-challenge","expires_in":300,"resend_after":60},"errors":null,"meta":null}
+{
+  "success": true,
+  "code": "OTP_SENT",
+  "message": "Otp sent",
+  "data": {
+    "challenge_id": "opaque-challenge",
+    "expires_in": 300,
+    "resend_after": 60
+  },
+  "errors": null,
+  "meta": null
+}
 ```
 
 Registration verify request: `{"challenge_id":"opaque-challenge","otp":"012345"}`. Response: `{"success":true,"code":"REGISTER_SUCCESS","message":"Register success","data":{"user":{"id":"uuid-text","full_name":"Nguyen Van A","email":"student@example.com","avatar_url":null,"university":"PTIT","major":"Information Technology","auth_provider":"EMAIL","created_at":"2023-11-14T22:13:20.000Z"}},"errors":null,"meta":null}`. No account or JWT exists before OTP verification; verification does not log in. The server saves university and major in the initial OTP challenge and copies them to the user only after successful verification. Do not send registration fields in the verification request; extra fields produce 422 `VALIDATION_ERROR`.
@@ -58,30 +76,30 @@ Reset request: `{"reset_token":"opaque-reset-token","new_password":"another long
 
 Use `Authorization: Bearer <access_token>` for `GET /auth/me`, `POST /auth/logout`, `GET /users/me`, and `PUT /users/me`. Use `Authorization: Bearer <refresh_token>` **only** for `POST /auth/refresh`.
 
-| Method and route | Success | Data |
-| --- | --- | --- |
-| POST `/auth/refresh` | 200 `TOKEN_REFRESHED` | New `access_token`, `refresh_token`, `token_type: "Bearer"`, `expires_in`, `refresh_expires_in` |
-| POST `/auth/logout` | 200 `LOGOUT_SUCCESS` | null |
-| GET `/auth/me` | 200 `SUCCESS` | `user` |
-| GET `/users/me` | 200 `SUCCESS` | Safe `user` object (`id`, `full_name`, `email`, `avatar_url`, `university`, `major`, `auth_provider`, `created_at`) |
-| PUT `/users/me` | 200 `SUCCESS` | Updated safe `user` object (`full_name`, `avatar_url`, `university`, `major` writable) |
+| Method and route     | Success               | Data                                                                                                                |
+| -------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| POST `/auth/refresh` | 200 `TOKEN_REFRESHED` | New `access_token`, `refresh_token`, `token_type: "Bearer"`, `expires_in`, `refresh_expires_in`                     |
+| POST `/auth/logout`  | 200 `LOGOUT_SUCCESS`  | null                                                                                                                |
+| GET `/auth/me`       | 200 `SUCCESS`         | `user`                                                                                                              |
+| GET `/users/me`      | 200 `SUCCESS`         | Safe `user` object (`id`, `full_name`, `email`, `avatar_url`, `university`, `major`, `auth_provider`, `created_at`) |
+| PUT `/users/me`      | 200 `SUCCESS`         | Updated safe `user` object (`full_name`, `avatar_url`, `university`, `major` writable)                              |
 
 Refresh response example: `{"success":true,"code":"TOKEN_REFRESHED","message":"Token refreshed","data":{"access_token":"new-access-jwt","refresh_token":"new-refresh-jwt","token_type":"Bearer","expires_in":900,"refresh_expires_in":604800},"errors":null,"meta":null}`. Save both new tokens atomically; reuse of the previous refresh token revokes the whole session family. Logout revokes that family, including outstanding access/refresh tokens. `/auth/me` response: `{"success":true,"code":"SUCCESS","message":"Success","data":{"user":{"id":"uuid-text","full_name":"Nguyen Van A","email":"student@example.com","avatar_url":null,"university":"PTIT","major":"Information Technology","auth_provider":"EMAIL","created_at":"2023-11-14T22:13:20.000Z"}},"errors":null,"meta":null}`. `/users/me` `GET`/`PUT` response returns the safe user object directly in `data`: `{"success":true,"code":"SUCCESS","message":"Request successful","data":{"id":"uuid-text","full_name":"Nguyen Van A","email":"student@example.com","avatar_url":null,"university":"PTIT","major":"Information Technology","auth_provider":"EMAIL","created_at":"2023-11-14T22:13:20.000Z"},"errors":null,"meta":null}`. `PUT /users/me` accepts `full_name` (nonblank, 1–255 chars), `avatar_url` (nullable `http`/`https` URL, max 2048 chars), `university` (nullable, max 255 chars), and `major` (nullable, max 255 chars); at least one writable field is required and unknown/read-only fields (`email`, `id`, `auth_provider`, `created_at`) return 422 `VALIDATION_ERROR`. Logout response: `{"success":true,"code":"LOGOUT_SUCCESS","message":"Logout success","data":null,"errors":null,"meta":null}`.
 
 ## Errors and limits
 
-| HTTP | Code | Meaning |
-| --- | --- | --- |
-| 400 | `INVALID_REQUEST` | Malformed or non-JSON object request |
-| 422 | `VALIDATION_ERROR` | Missing, invalid or extra field |
-| 409 | `EMAIL_ALREADY_EXISTS` | Register or final verification conflict |
-| 401 | `INVALID_CREDENTIALS` | Generic login failure |
-| 400 | `OTP_INVALID`, `OTP_EXPIRED`, `OTP_ALREADY_USED` | Challenge unusable, expired or consumed |
-| 429 | `OTP_ATTEMPTS_EXCEEDED`, `RATE_LIMITED` | OTP attempts exhausted or request limit |
-| 400 | `RESET_TOKEN_INVALID` | Reset grant invalid, expired or consumed |
-| 401 | `UNAUTHORIZED`, `TOKEN_EXPIRED`, `TOKEN_REVOKED` | JWT missing/invalid, expired or revoked |
-| 503 | `EMAIL_SERVICE_UNAVAILABLE`, `DATABASE_UNAVAILABLE`, `SERVICE_UNAVAILABLE` | Mail, database or secret configuration unavailable |
-| 500 | `INTERNAL_ERROR` | Sanitized unexpected error |
+| HTTP | Code                                                                       | Meaning                                            |
+| ---- | -------------------------------------------------------------------------- | -------------------------------------------------- |
+| 400  | `INVALID_REQUEST`                                                          | Malformed or non-JSON object request               |
+| 422  | `VALIDATION_ERROR`                                                         | Missing, invalid or extra field                    |
+| 409  | `EMAIL_ALREADY_EXISTS`                                                     | Register or final verification conflict            |
+| 401  | `INVALID_CREDENTIALS`                                                      | Generic login failure                              |
+| 400  | `OTP_INVALID`, `OTP_EXPIRED`, `OTP_ALREADY_USED`                           | Challenge unusable, expired or consumed            |
+| 429  | `OTP_ATTEMPTS_EXCEEDED`, `RATE_LIMITED`                                    | OTP attempts exhausted or request limit            |
+| 400  | `RESET_TOKEN_INVALID`                                                      | Reset grant invalid, expired or consumed           |
+| 401  | `UNAUTHORIZED`, `TOKEN_EXPIRED`, `TOKEN_REVOKED`                           | JWT missing/invalid, expired or revoked            |
+| 503  | `EMAIL_SERVICE_UNAVAILABLE`, `DATABASE_UNAVAILABLE`, `SERVICE_UNAVAILABLE` | Mail, database or secret configuration unavailable |
+| 500  | `INTERNAL_ERROR`                                                           | Sanitized unexpected error                         |
 
 Error example: `{"success":false,"code":"OTP_INVALID","message":"Otp invalid","data":null,"errors":null,"meta":null}`. Default OTP lifetime 300 seconds; resend cooldown 60 seconds; 5 failed attempts per challenge; 5 OTP requests per email/purpose/hour and 30 per IP/purpose/hour; 20 verifications per email/purpose/hour and 100 per IP/purpose/hour; 10 failed logins per email/15 minutes and 50 per IP/15 minutes. These limits and token durations are server configurable. Registration deliberately reveals existing account email with 409; rate limits mitigate abuse. Recovery uses synchronous SMTP, so response timing can still differ between real and dummy challenges; the public body and status are identical.
 
@@ -107,11 +125,11 @@ For paginated responses, `meta.pagination` contains `page`, `limit`, `total_item
 
 ## Health endpoints (public)
 
-| Method and path | Success `data` | Failure |
-| --- | --- | --- |
-| GET `/health` | 200 `SUCCESS`: `{status: "healthy", version: string}` | Global 5xx envelope if unexpected failure |
-| GET `/health/database` | 200 `SUCCESS`: `{connected: true}` | 503 `DATABASE_UNAVAILABLE` |
-| GET `/health/redis` | 200 `SUCCESS`: `{connected: true}` | 503 `REDIS_UNAVAILABLE` |
+| Method and path        | Success `data`                                        | Failure                                   |
+| ---------------------- | ----------------------------------------------------- | ----------------------------------------- |
+| GET `/health`          | 200 `SUCCESS`: `{status: "healthy", version: string}` | Global 5xx envelope if unexpected failure |
+| GET `/health/database` | 200 `SUCCESS`: `{connected: true}`                    | 503 `DATABASE_UNAVAILABLE`                |
+| GET `/health/redis`    | 200 `SUCCESS`: `{connected: true}`                    | 503 `REDIS_UNAVAILABLE`                   |
 
 These endpoints need no JWT and perform no writes. Database and Redis health checks report connection availability; `GET /health` reports Flask process health.
 
@@ -131,33 +149,60 @@ Android stores the guest secret before POST so retries preserve identity. `GET /
 
 ## Subjects (access JWT; owner only)
 
-| Method and path | Request | Success `data` | Common failures |
-| --- | --- | --- | --- |
-| GET `/subjects` | `page` ≥1 default 1, `limit` 1–100 default 20; optional `search` up to 100 chars; `sort` default `updated_at_desc` | 200 `SUCCESS`: `Subject[]`; `meta.pagination` and `meta.summary` | 401, 422 `VALIDATION_ERROR` |
-| GET `/subjects/{subject_id}` | Positive integer path | 200 `SUCCESS`: `Subject` | 401, 403 `FORBIDDEN`, 404 `SUBJECT_NOT_FOUND` |
-| POST `/subjects` | JSON `name` required; optional `code`, `description`, `color_hex`, `coverage_percent` | 201 `CREATED`: `Subject` | 400 `INVALID_REQUEST`, 401, 422 |
-| PUT `/subjects/{subject_id}` | At least one writable subject field | 200 `SUCCESS`: updated `Subject` | 400, 401, 403, 404, 422 |
-| DELETE `/subjects/{subject_id}` | None | 200 `SUCCESS`: null | 401, 403, 404 |
+| Method and path                 | Request                                                                                                            | Success `data`                                                   | Common failures                               |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- | --------------------------------------------- |
+| GET `/subjects`                 | `page` ≥1 default 1, `limit` 1–100 default 20; optional `search` up to 100 chars; `sort` default `updated_at_desc` | 200 `SUCCESS`: `Subject[]`; `meta.pagination` and `meta.summary` | 401, 422 `VALIDATION_ERROR`                   |
+| GET `/subjects/{subject_id}`    | Positive integer path                                                                                              | 200 `SUCCESS`: `Subject`                                         | 401, 403 `FORBIDDEN`, 404 `SUBJECT_NOT_FOUND` |
+| POST `/subjects`                | JSON `name` required; optional `code`, `description`, `color_hex`, `coverage_percent`                              | 201 `CREATED`: `Subject`                                         | 400 `INVALID_REQUEST`, 401, 422               |
+| PUT `/subjects/{subject_id}`    | At least one writable subject field                                                                                | 200 `SUCCESS`: updated `Subject`                                 | 400, 401, 403, 404, 422                       |
+| DELETE `/subjects/{subject_id}` | None                                                                                                               | 200 `SUCCESS`: null                                              | 401, 403, 404                                 |
 
 `sort` accepts `updated_at_desc`, `updated_at_asc`, `name_asc`, `name_desc`, `coverage_desc`. Search matches name or code case-insensitively; `%` and `_` are treated literally. `meta.summary` has integer `total_subjects`, `total_documents`, `total_gaps` and numeric `average_coverage_percent`. `name` is 1–255 nonblank characters; `code` is nullable ≤64; `description` nullable ≤2000; `color_hex` matches `#RRGGBB` (default `#4F46E5`); `coverage_percent` is an integer 0–100 (default 0). `user_id`, counts and timestamps are server controlled. Unknown fields return 422.
 
+## Document scans and knowledge graph (access JWT; subject owner only)
+
+All paths below use the `/api/v1` base path and the shared six-field envelope. Create a subject with `POST /subjects` first. These routes are synchronous; extraction returns a preview and does not save nodes or Markdown until graph commit.
+
+| Method and path                                    | Purpose and request                                                                                                                                                                             | Success `data`                                                                                                                                       | Common failures                                                                                                                                                           |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST `/subjects/{subject_id}/scans/presign-upload` | Create a `PENDING` scan; JSON `document_title`, `mime_type`, `file_size_bytes` required, nullable `filename` optional                                                                           | 201 `CREATED`: `scan_id`, `storage_key`, `upload_url`, `upload_method: "PUT"`, `upload_headers: {"Content-Type": mime_type}`, `expires_in` (seconds) | 400 `INVALID_REQUEST`, 401, 403, 404 `SUBJECT_NOT_FOUND`, 413 `IMAGE_TOO_LARGE`/`FILE_TOO_LARGE`, 422 `VALIDATION_ERROR`, 503 `SERVICE_UNAVAILABLE`                       |
+| POST `/ai/documents/extract-graph`                 | Extract graph from an uploaded image or PDF scan; JSON `subject_id`, `scan_id` required, optional `existing_nodes`                                                                              | 200 `SUCCESS`: `ExtractedGraph` plus `scan_id`, temporary `file_url`                                                                                 | 400 `FILE_NOT_UPLOADED`/`EMPTY_FILE`, 401, 403, 404 `SUBJECT_NOT_FOUND`/`SCAN_NOT_FOUND`, 413, 422, 502 `AI_SERVICE_ERROR`/`STORAGE_ERROR`, 503, 504 `AI_SERVICE_TIMEOUT` |
+| POST `/ai/documents/extract-graph-pdf`             | Same request and response as extraction, but requires a PDF scan                                                                                                                                | 200 `SUCCESS`: `ExtractedPdfGraph` plus `scan_id`, temporary `file_url`                                                                              | Same extraction failures; non-PDF scan returns 422 `VALIDATION_ERROR`                                                                                                     |
+| POST `/subjects/{subject_id}/graph/commit`         | Save a reviewed extraction preview and merge it into the subject graph; JSON `scan_id`, nonempty `nodes` required; `edges`, `document_title`, `extracted_markdown`, `recompute_layout` optional | 200 `SUCCESS`: `subject`, `scan`, `nodes`, `edges`, `stats`, `warnings`                                                                              | 400 `INVALID_REQUEST`, 401, 403, 404 `SUBJECT_NOT_FOUND`/`SCAN_NOT_FOUND`, 422 `VALIDATION_ERROR`, 503 `DATABASE_UNAVAILABLE`                                             |
+| GET `/subjects/{subject_id}/graph`                 | Load the saved graph and scan list                                                                                                                                                              | 200 `SUCCESS`: `subject`, `nodes`, `edges`, `scans`                                                                                                  | 401, 403, 404 `SUBJECT_NOT_FOUND`                                                                                                                                         |
+| GET `/subjects/{subject_id}/scans/{scan_id}`       | Load scan details, including `extracted_markdown`                                                                                                                                               | 200 `SUCCESS`: `Scan` with temporary `file_url`                                                                                                      | 401, 403, 404 `SUBJECT_NOT_FOUND`/`SCAN_NOT_FOUND`                                                                                                                        |
+| DELETE `/subjects/{subject_id}/scans/{scan_id}`    | Delete scan record and its R2 object                                                                                                                                                            | 200 `SUCCESS`: null                                                                                                                                  | 401, 403, 404 `SUBJECT_NOT_FOUND`/`SCAN_NOT_FOUND`                                                                                                                        |
+| POST `/ai/graph/layout`                            | Ask AI to recompute graph positions without saving them                                                                                                                                         | 200 `SUCCESS`: `nodes`, `edges`, `warnings`                                                                                                          | 400 `INVALID_REQUEST`, 401, 422, 502, 503, 504                                                                                                                            |
+
+Upload flow: after presign, send raw file bytes directly to `upload_url` with HTTP `PUT` and exactly the returned `Content-Type` header; this R2 request does not use the Flask bearer JWT. The presign response does not upload the file. The upload URL expires after `expires_in` seconds (default 300). Allowed MIME values are `image/jpeg`, `image/jpg` (normalized to `image/jpeg`), `image/png`, `image/webp`, and `application/pdf`; default maximum sizes are 5 MiB for images and 20 MiB for PDFs. `document_title` is 1–255 characters; optional `filename` is nullable and at most 255 characters; `file_size_bytes` is positive. Call extraction only after PUT succeeds; the backend checks the R2 object and actual size. Extraction routes automatically use the PDF AI pipeline for PDF scans; `/extract-graph-pdf` explicitly rejects non-PDF scans. The AI service URL/key are server configuration and must not be sent by Android.
+
+Extraction request example: `{"subject_id":1,"scan_id":7}`. `existing_nodes` may contain up to 500 objects with nonblank `canonical_key` (max 128) and `title` (max 255). The backend adds stored nodes of the subject to that list, deduplicated by `canonical_key`, and forwards at most 500. `ExtractedGraph` contains `extracted_markdown`, `ocr_engine_used`, `used_vision_fallback`, `nodes`, `edges`, `warnings`. `ExtractedPdfGraph` instead contains `total_pages`, `pages_processed`, `vision_fallback_pages`, `ocr_engines_used`, `extracted_markdown`, `nodes`, `edges`, `warnings`. Both also receive `scan_id` and `file_url` from the backend. Image and PDF extraction use synchronous AI calls (configured defaults 90 and 180 seconds); after the R2 existence/size check, the scan becomes `PROCESSING`, then `FAILED` on AI or signed-download failure. A successful preview remains `PROCESSING` until commit. `file_url` is a temporary signed R2 GET URL; fetch a fresh one from graph/detail later.
+
+Each extracted node has `canonical_key`, `title`, `summary`, nullable `formula_latex`, nullable `category`, integer `level`, `tier` (`PRIMARY`, `SECONDARY`, `MUTED`), `suggested_radius_dp`, and normalized `pos_x`, `pos_y`, `pos_z` in [0, 1]. Each edge has `source_canonical_key`, `target_canonical_key`, `relation_type` (`PREREQUISITE`, `PART_OF`, `RELATED`) and `weight` in [0, 1]. `PREREQUISITE` points from prerequisite to dependent concept. The extraction preview is the input for review/edit UI; pass its `nodes`, `edges`, and `extracted_markdown` to commit after any accepted edits.
+
+Commit accepts 1–500 nodes (`canonical_key` max 128, `title` max 255, `summary` max 4000), up to 2000 edges, optional nullable `formula_latex` (max 2000), `category` (max 120), `level`, `tier`, `suggested_radius_dp`, and normalized positions. The optional presentation fields `category`, `level`, `tier`, and `suggested_radius_dp` are accepted but not persisted as node columns; read responses recompute `level`, `tier`, and `suggested_radius_dp` from the graph. `document_title` is nullable (max 255); `extracted_markdown` is nullable and defaults to empty; `recompute_layout` defaults to true. Existing nodes match by normalized `canonical_key`; commit updates their title/summary/formula and preserves mastery, while new nodes start `UNEXPLORED` with score 0. Existing edge weights take the maximum; self-loops, orphan edges and prerequisite cycles are skipped with `warnings`. If the AI layout service is configured and `recompute_layout=true`, commit attempts warm-start layout; its failure produces a warning and retains existing positions. Commit marks the scan `COMPLETED`. `stats` reports `nodes_created`, `nodes_updated`, `edges_created`, `total_nodes`, `total_edges`.
+
+Saved `Scan` has `id`, `subject_id`, `title`, `storage_key`, nullable `file_url`, `mime_type`, nullable `file_size_bytes`, nullable `original_filename`, `status` (`PENDING`, `PROCESSING`, `COMPLETED`, `FAILED`), `created_at`; detail and commit responses additionally include nullable `extracted_markdown`. Saved graph nodes add database IDs, subject/document IDs, mastery fields, computed presentation fields and review/creation timestamps. Saved edges add IDs and source/target node IDs. `GET /subjects/{id}/graph` returns an empty `nodes`/`edges` array when the subject has no graph; its scan list omits Markdown. Deleting a scan leaves its concept nodes attached to the subject with `document_id: null` because of the database `ON DELETE SET NULL` relation. R2 object deletion is best effort after the database record is deleted.
+
+Standalone layout request accepts 1–1000 `nodes` with `canonical_key` and optional nullable `pos_x`, `pos_y`, `pos_z` in [0, 1], plus up to 5000 `edges` in the same shape as above. It returns the AI layout's nodes (positions and computed presentation fields), edges and warnings. It does not check subject ownership because no subject ID is supplied; it requires a valid access JWT and does not persist coordinates. Commit already performs layout by default, so clients normally do not need this route.
+
 ## Flashcards and reviews (access JWT; owner only)
 
-| Method and path | Request | Success `data` | Common failures |
-| --- | --- | --- | --- |
-| POST `/flashcards` | JSON `subject_id`, `front`, `back` required; optional `node_id`, `difficulty`, `is_suspended` | 201 `CREATED`: `Flashcard` | 400 `INVALID_REQUEST`, 401, 403, 404 `SUBJECT_NOT_FOUND`, 422 |
-| GET `/flashcards` | `page` ≥1 default 1, `limit` 1–100 default 20; optional `subject_id` or `subjectId`, `is_suspended=true|false` | 200 `SUCCESS`: `Flashcard[]`, `meta.pagination` | 401, 403, 404, 422 |
-| GET `/reviews/due` | Same pagination and optional subject filter | 200 `SUCCESS`: due, unsuspended `Flashcard[]`, `meta.pagination` | 401, 403, 404, 422 |
-| POST `/reviews/{flashcard_id}/submit` | Integer path; JSON `quality` integer 0–5 | 200 `SUCCESS`: `{flashcard: Flashcard, review: ReviewSummary}` | 400, 401, 403, 404 `FLASHCARD_NOT_FOUND`, 422 |
+| Method and path                       | Request                                                                                                 | Success `data`                                                   | Common failures                                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------- | ------------------ |
+| POST `/flashcards`                    | JSON `subject_id`, `front`, `back` required; optional `node_id`, `difficulty`, `is_suspended`           | 201 `CREATED`: `Flashcard`                                       | 400 `INVALID_REQUEST`, 401, 403, 404 `SUBJECT_NOT_FOUND`, 422 |
+| GET `/flashcards`                     | `page` ≥1 default 1, `limit` 1–100 default 20; optional `subject_id` or `subjectId`, `is_suspended=true | false`                                                           | 200 `SUCCESS`: `Flashcard[]`, `meta.pagination`               | 401, 403, 404, 422 |
+| GET `/reviews/due`                    | Same pagination and optional subject filter                                                             | 200 `SUCCESS`: due, unsuspended `Flashcard[]`, `meta.pagination` | 401, 403, 404, 422                                            |
+| POST `/reviews/{flashcard_id}/submit` | Integer path; JSON `quality` integer 0–5                                                                | 200 `SUCCESS`: `{flashcard: Flashcard, review: ReviewSummary}`   | 400, 401, 403, 404 `FLASHCARD_NOT_FOUND`, 422                 |
 
 `subject_id` and nonnull `node_id` must be positive integers; node must belong to the subject. `front` is nonblank ≤2000 characters, `back` nonblank ≤5000; both are trimmed. `difficulty` is 1, 2 or 3 (default 2); `is_suspended` defaults false. List order is `created_at DESC, id DESC`. Due means `next_review_at <= now` in UTC and `is_suspended=false`; due order is `next_review_at ASC, id ASC`. `ReviewSummary` has `quality`, `previous_interval_days`, `new_interval_days`, `ease_factor`, `repetitions`, `next_review_at`. The review updates SM-2 scheduling and the returned flashcard.
 
 ## Analytics and search (access JWT; owner only)
 
-| Method and path | Request | Success `data` | Common failures |
-| --- | --- | --- | --- |
+| Method and path           | Request                                               | Success `data`                     | Common failures                        |
+| ------------------------- | ----------------------------------------------------- | ---------------------------------- | -------------------------------------- | ---------------------------------------------- | --------------------------------------------- | -------- |
 | GET `/analytics/overview` | Optional positive integer `subject_id` or `subjectId` | 200 `SUCCESS`: `AnalyticsOverview` | 401, 403, 404 `SUBJECT_NOT_FOUND`, 422 |
-| GET `/search` | Required `q` of 1–100 nonblank chars; `type=all|subjects|documents|concepts` default `all`; `limit` 1–50 default 10 | 200 `SUCCESS`: `SearchResults`, `meta.counts` | 401, 422 |
+| GET `/search`             | Required `q` of 1–100 nonblank chars; `type=all       | subjects                           | documents                              | concepts`default`all`; `limit` 1–50 default 10 | 200 `SUCCESS`: `SearchResults`, `meta.counts` | 401, 422 |
 
 `AnalyticsOverview` contains `streak: {current_days, longest_days}` (integers, UTC calendar days), `study_time: {total_minutes, completed_sessions}` (integers), `due_reviews_count` (integer count of due concept nodes), `ebbinghaus_retention: {average_retention_percent, reviewed_concepts_count, average_stability_days, curve}` and `weak_concepts[]`. Each curve item has integer `day` and numeric `retention_percent`. Each weak concept has `node_id`, `subject_id` (integers), `subject_name`, `title`, `mastery_status` (strings), `mastery_score`, `incorrect_attempts`, `total_attempts` (integers), `accuracy_percent` (number or null). Current daily streaks use UTC because user timezone is not stored.
 

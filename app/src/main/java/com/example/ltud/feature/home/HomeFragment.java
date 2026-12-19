@@ -147,7 +147,7 @@ public final class HomeFragment extends Fragment {
                         : getString(R.string.subject_meta_summary,
                                 subject.documentCount, subject.gapCount);
                 layoutSubjects.addView(createSubjectCard(
-                        inflater, subject.name, subtitle, subject.coveragePercent));
+                        inflater, subject.id, subject.name, subtitle, subject.coveragePercent));
             }
         });
     }
@@ -159,6 +159,13 @@ public final class HomeFragment extends Fragment {
             @NonNull String subtitle,
             int coverage
     ) {
+        return createSubjectCard(inflater, -1, subjectTitle, subtitle, coverage);
+    }
+
+    @NonNull
+    private View createSubjectCard(@NonNull LayoutInflater inflater, long subjectId,
+                                   @NonNull String subjectTitle, @NonNull String subtitle,
+                                   int coverage) {
         View itemView = inflater.inflate(R.layout.item_home_subject, layoutSubjects, false);
         TextView tvTitle = itemView.findViewById(R.id.tvSubjectTitle);
         TextView tvGpa = itemView.findViewById(R.id.tvSubjectGpa);
@@ -170,8 +177,10 @@ public final class HomeFragment extends Fragment {
         tvPercent.setText(getString(R.string.home_subject_percent_format, coverage));
         progressBar.setProgress(coverage);
 
-        itemView.setOnClickListener(v ->
-                MainActivity.withHost(this, host -> host.openKnowledgeGraph(subjectTitle)));
+        itemView.setOnClickListener(v -> MainActivity.withHost(this, host -> {
+            if (subjectId > 0) host.openKnowledgeGraph(subjectId, subjectTitle);
+            else host.selectTab(R.id.nav_subjects);
+        }));
         return itemView;
     }
 
@@ -182,7 +191,7 @@ public final class HomeFragment extends Fragment {
         cardQuickTutor.setOnClickListener(v ->
                 MainActivity.withHost(this, MainActivity::openAiTutor));
         btnViewGraphDetails.setOnClickListener(v -> MainActivity.withHost(
-                this, host -> host.openKnowledgeGraph(getString(R.string.graph_subject_pill))));
+                this, host -> host.selectTab(R.id.nav_subjects)));
         btnManageSubjects.setOnClickListener(v ->
                 MainActivity.withHost(this, host -> host.selectTab(R.id.nav_subjects)));
         btnStartPath.setOnClickListener(v ->
@@ -192,7 +201,7 @@ public final class HomeFragment extends Fragment {
         headerHome.setOnActionClickListener(v -> GlobalSearchDialog.show(
                 requireContext(),
                 (subjectId, subjectName) -> MainActivity.withHost(
-                        this, host -> host.openKnowledgeGraph(subjectName))
+                        this, host -> host.openKnowledgeGraph(subjectId, subjectName))
         ));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerHome);
 

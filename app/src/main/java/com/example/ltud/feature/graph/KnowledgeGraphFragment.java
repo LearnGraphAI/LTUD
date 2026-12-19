@@ -2,11 +2,13 @@ package com.example.ltud.feature.graph;
 
 import android.app.Dialog;
 import android.graphics.Typeface;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.text.SpannableStringBuilder;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.TextView;
 
 import androidx.annotation.ColorRes;
@@ -14,6 +16,7 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.appcompat.widget.ListPopupWindow;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
@@ -23,19 +26,37 @@ import com.example.ltud.core.components.KnowledgeGraph2DView;
 import com.example.ltud.core.components.KnowledgeGraphData;
 import com.example.ltud.core.components.KnowledgeGraphFullscreenDialog;
 import com.example.ltud.core.ui.TextSpanHelper;
+import com.example.ltud.data.remote.dto.SubjectGraphDto;
+import com.example.ltud.data.remote.dto.SubjectDto;
+import com.example.ltud.data.repository.GraphRepository;
+import com.example.ltud.data.repository.SubjectRepository;
 import com.example.ltud.feature.home.BottomNavHelper;
 import com.example.ltud.feature.home.MainActivity;
 import com.example.ltud.feature.profile.ProfileAvatarStorage;
+import org.json.JSONException;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.text.Collator;
 
 public final class KnowledgeGraphFragment extends Fragment {
 
     private static final String ARG_SUBJECT_NAME = "arg_subject_name";
+    private static final String ARG_SUBJECT_ID = "arg_subject_id";
+    private static final String STATE_SUBJECT_ID = "state_subject_id";
+    private static final String STATE_SUBJECT_NAME = "state_subject_name";
     private static final String DEFAULT_FOCUSED_NODE_ID = "n-dp";
 
     private AppHeaderView headerKnowledgeGraph;
     private KnowledgeGraph2DView canvasView;
     private KnowledgeGraphData.GraphData currentGraphData;
     private Dialog fullscreenGraphDialog;
+    private ListPopupWindow subjectPopup;
     private TextView tvSelectedNodeTitle;
     private TextView tvSelectedNodeMeta;
     private TextView tvNodeSeverity;
@@ -51,14 +72,24 @@ public final class KnowledgeGraphFragment extends Fragment {
     private View filterMastered;
     private View btnAskAiTutor;
     private View btnStudyNow;
+    private GraphRepository graphs;
+    private SubjectRepository subjects;
+    private long subjectId;
+    private int graphRequestVersion;
+    private int subjectListRequestVersion;
 
     public KnowledgeGraphFragment() {
         super(R.layout.fragment_knowledge_graph);
     }
 
     public static KnowledgeGraphFragment newInstance(@Nullable String subjectName) {
+        return newInstance(-1, subjectName);
+    }
+
+    public static KnowledgeGraphFragment newInstance(long subjectId, @Nullable String subjectName) {
         KnowledgeGraphFragment fragment = new KnowledgeGraphFragment();
         Bundle args = new Bundle();
+        args.putLong(ARG_SUBJECT_ID, subjectId);
         if (subjectName != null) {
             args.putString(ARG_SUBJECT_NAME, subjectName);
         }
@@ -70,17 +101,124 @@ public final class KnowledgeGraphFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         initViews(view);
+        graphs = new GraphRepository(requireContext());
+        subjects = new SubjectRepository(requireContext());
+        subjectId = getArguments() == null ? -1 : getArguments().getLong(ARG_SUBJECT_ID, -1);
+        if (savedInstanceState != null) {
+            subjectId = savedInstanceState.getLong(STATE_SUBJECT_ID, subjectId);
+            String selectedName = savedInstanceState.getString(STATE_SUBJECT_NAME);
+            if (selectedName != null) headerKnowledgeGraph.setPillText(selectedName);
+        }
 
-        if (getArguments() != null && getArguments().containsKey(ARG_SUBJECT_NAME)) {
+        if (savedInstanceState == null && getArguments() != null
+                && getArguments().containsKey(ARG_SUBJECT_NAME)) {
             headerKnowledgeGraph.setPillText(
                     getArguments().getString(ARG_SUBJECT_NAME, getString(R.string.graph_subject_pill)));
         }
 
-        // Temporary mock payload; replace with mapped backend GraphData response when API is wired.
-        currentGraphData = MockKnowledgeGraphData.getDefaultGraph();
+        currentGraphData = new KnowledgeGraphData.GraphData(Collections.emptyList(), Collections.emptyList());
         canvasView.setGraphData(currentGraphData);
-        renderDefaultDiagnosticText();
+        updateFilterCounts();
+        tvDiagnosticSummary.setText(R.string.graph_loading_live);
         setupListeners();
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        if (canvasView != null) loadGraph();
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putLong(STATE_SUBJECT_ID, subjectId);
+        if (headerKnowledgeGraph != null) {
+            outState.putString(STATE_SUBJECT_NAME, headerKnowledgeGraph.getPillText().toString());
+        }
+    }
+
+    private void loadGraph() {
+        int requestVersion = ++graphRequestVersion;
+        if (subjectId <= 0) {
+            tvDiagnosticSummary.setText(R.string.graph_select_subject);
+            return;
+        }
+        tvDiagnosticSummary.setText(R.string.graph_loading_live);
+        long requestedSubjectId = subjectId;
+        graphs.graph(requestedSubjectId, result -> {
+            if (!isAdded() || canvasView == null || requestVersion != graphRequestVersion) return;
+            if (!result.isSuccess() || result.value == null) {
+                tvDiagnosticSummary.setText(getString(R.string.graph_load_error, result.code));
+                return;
+            }
+            try {
+                SubjectGraphDto graph = SubjectGraphDto.fromJson(result.value);
+                currentGraphData = graph.toCanvas();
+                canvasView.setGraphData(currentGraphData);
+                updateFilterCounts();
+                tvDiagnosticSummary.setText(graph.nodes.isEmpty()
+                        ? R.string.graph_empty_live : R.string.graph_select_node_live);
+                if (graph.needsLayout() && !graph.nodes.isEmpty()
+                        && graph.nodes.size() <= 1000 && graph.edges.size() <= 5000) {
+                    requestMissingLayout(result.value, requestVersion);
+                }
+            } catch (JSONException error) {
+                tvDiagnosticSummary.setText(R.string.graph_invalid_response);
+            }
+        });
+    }
+
+    private void requestMissingLayout(JSONObject saved, int requestVersion) {
+        try {
+            JSONArray requestNodes = new JSONArray();
+            JSONArray sourceNodes = saved.getJSONArray("nodes");
+            for (int i = 0; i < sourceNodes.length(); i++) {
+                JSONObject node = sourceNodes.getJSONObject(i);
+                JSONObject item = new JSONObject().put("canonical_key", node.getString("canonical_key"));
+                for (String key : new String[]{"pos_x", "pos_y", "pos_z"}) {
+                    double value = node.optDouble(key, Double.NaN);
+                    if (Double.isFinite(value) && value >= 0 && value <= 1) item.put(key, value);
+                }
+                requestNodes.put(item);
+            }
+            JSONArray requestEdges = new JSONArray();
+            JSONArray savedEdges = saved.getJSONArray("edges");
+            for (int i = 0; i < savedEdges.length(); i++) {
+                JSONObject edge = savedEdges.getJSONObject(i);
+                requestEdges.put(new JSONObject()
+                        .put("source_canonical_key", edge.getString("source_canonical_key"))
+                        .put("target_canonical_key", edge.getString("target_canonical_key"))
+                        .put("relation_type", edge.getString("relation_type"))
+                        .put("weight", edge.getDouble("weight")));
+            }
+            JSONObject request = new JSONObject().put("nodes", requestNodes).put("edges", requestEdges);
+            graphs.layout(request, result -> {
+                if (!isAdded() || canvasView == null || requestVersion != graphRequestVersion
+                        || !result.isSuccess() || result.value == null) return;
+                try {
+                    Map<String, JSONObject> layoutNodes = new HashMap<>();
+                    JSONArray computed = result.value.getJSONArray("nodes");
+                    for (int i = 0; i < computed.length(); i++) {
+                        JSONObject node = computed.getJSONObject(i);
+                        layoutNodes.put(node.getString("canonical_key"), node);
+                    }
+                    for (int i = 0; i < sourceNodes.length(); i++) {
+                        JSONObject node = sourceNodes.getJSONObject(i);
+                        JSONObject layout = layoutNodes.get(node.getString("canonical_key"));
+                        if (layout == null) continue;
+                        for (String key : new String[]{"pos_x", "pos_y", "pos_z"}) {
+                            if (layout.has(key) && !layout.isNull(key)) node.put(key, layout.get(key));
+                        }
+                    }
+                    currentGraphData = SubjectGraphDto.fromJson(saved).toCanvas();
+                    canvasView.setGraphData(currentGraphData);
+                } catch (JSONException ignored) {
+                    // The canvas retains its local fallback positions.
+                }
+            });
+        } catch (JSONException ignored) {
+            // The canvas retains its local fallback positions.
+        }
     }
 
     private void initViews(@NonNull View view) {
@@ -120,7 +258,9 @@ public final class KnowledgeGraphFragment extends Fragment {
         filterMastered.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphData.STATUS_MASTERED));
 
         ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerKnowledgeGraph);
-        headerKnowledgeGraph.setOnPillClickListener(v -> MainActivity.showPreviewNotice(this, v));
+        headerKnowledgeGraph.setOnBackClickListener(v -> requireActivity()
+                .getOnBackPressedDispatcher().onBackPressed());
+        headerKnowledgeGraph.setOnPillClickListener(this::showSubjectPicker);
         btnAskAiTutor.setOnClickListener(v ->
                 MainActivity.withHost(this, MainActivity::openAiTutor));
         btnStudyNow.setOnClickListener(v ->
@@ -128,6 +268,103 @@ public final class KnowledgeGraphFragment extends Fragment {
         BottomNavHelper.bindFragmentProfileAvatar(this, headerKnowledgeGraph);
 
         canvasView.setOnNodeSelectedListener(this::bindSelectedNode);
+    }
+
+    private void showSubjectPicker(@NonNull View anchor) {
+        if (subjectPopup != null && subjectPopup.isShowing()) {
+            subjectPopup.dismiss();
+            return;
+        }
+        int requestVersion = ++subjectListRequestVersion;
+        loadSubjectPage(1, new ArrayList<>(), requestVersion, anchor);
+    }
+
+    private void loadSubjectPage(int page, @NonNull List<SubjectDto> collected,
+                                 int requestVersion, @NonNull View anchor) {
+        subjects.listSubjects(page, 50, null, "updated_at_desc", result -> {
+            if (!isAdded() || headerKnowledgeGraph == null
+                    || requestVersion != subjectListRequestVersion) return;
+            if (!result.isSuccess() || result.value == null) {
+                tvDiagnosticSummary.setText(R.string.subject_load_failed);
+                return;
+            }
+            collected.addAll(result.value.subjects);
+            if (result.value.subjects.size() == 50) {
+                loadSubjectPage(page + 1, collected, requestVersion, anchor);
+                return;
+            }
+            if (collected.isEmpty()) {
+                tvDiagnosticSummary.setText(R.string.graph_select_subject);
+                return;
+            }
+            Collator collator = Collator.getInstance(getResources().getConfiguration().getLocales().get(0));
+            collected.sort((first, second) -> {
+                int byName = collator.compare(first.name, second.name);
+                return byName != 0 ? byName : Long.compare(first.id, second.id);
+            });
+            List<String> names = new ArrayList<>(collected.size());
+            int selected = -1;
+            for (int i = 0; i < collected.size(); i++) {
+                names.add(collected.get(i).name);
+                if (collected.get(i).id == subjectId) selected = i;
+            }
+            ListPopupWindow popup = new ListPopupWindow(requireContext());
+            subjectPopup = popup;
+            popup.setAnchorView(anchor);
+            popup.setModal(true);
+            popup.setOnDismissListener(() -> {
+                if (subjectPopup == popup) subjectPopup = null;
+            });
+            int popupWidth = Math.max(anchor.getWidth(),
+                    (int) (220 * getResources().getDisplayMetrics().density));
+            popup.setWidth(popupWidth);
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(),
+                    R.layout.item_graph_subject_dropdown, names);
+            popup.setAdapter(adapter);
+            View sampleRow = adapter.getView(0, null, new android.widget.ListView(requireContext()));
+            int rowHeight = sampleRow.getLayoutParams().height;
+            Rect backgroundPadding = new Rect();
+            if (popup.getBackground() != null) popup.getBackground().getPadding(backgroundPadding);
+            popup.setHeight(Math.min(names.size(), 5) * rowHeight
+                    + backgroundPadding.top + backgroundPadding.bottom);
+            popup.setOnItemClickListener((parent, row, position, id) -> {
+                SubjectDto subject = collected.get(position);
+                popup.dismiss();
+                if (subject.id == subjectId) return;
+                subjectId = subject.id;
+                headerKnowledgeGraph.setPillText(subject.name);
+                currentGraphData = new KnowledgeGraphData.GraphData(
+                        Collections.emptyList(), Collections.emptyList());
+                canvasView.setGraphData(currentGraphData);
+                canvasView.setStatusFilter(KnowledgeGraphData.STATUS_ALL);
+                updateFilterCounts();
+                loadGraph();
+            });
+            popup.show();
+            popup.getListView().setDivider(null);
+            popup.getListView().setDividerHeight(0);
+            popup.getListView().setChoiceMode(android.widget.ListView.CHOICE_MODE_SINGLE);
+            if (selected >= 0) {
+                popup.getListView().setItemChecked(selected, true);
+            }
+        });
+    }
+
+    private void updateFilterCounts() {
+        int all = 0, gap = 0, fragile = 0, mastered = 0;
+        for (KnowledgeGraphData.GraphNode node : currentGraphData.nodes) {
+            all++;
+            if (node.status == KnowledgeGraphData.STATUS_GAP) gap++;
+            else if (node.status == KnowledgeGraphData.STATUS_FRAGILE) fragile++;
+            else if (node.status == KnowledgeGraphData.STATUS_MASTERED) mastered++;
+        }
+        ((TextView) requireView().findViewById(R.id.tvFilterAllCount)).setText(String.valueOf(all));
+        ((TextView) requireView().findViewById(R.id.tvFilterGap)).setText(
+                getString(R.string.graph_filter_gap_count, gap));
+        ((TextView) requireView().findViewById(R.id.tvFilterFragile)).setText(
+                getString(R.string.graph_filter_fragile_count, fragile));
+        ((TextView) requireView().findViewById(R.id.tvFilterMastered)).setText(
+                getString(R.string.graph_filter_mastered_count, mastered));
     }
 
     private void showFullscreenGraphDialog() {
@@ -158,15 +395,9 @@ public final class KnowledgeGraphFragment extends Fragment {
     }
 
     private void bindSelectedNode(@NonNull KnowledgeGraphData.GraphNode node) {
-        if (DEFAULT_FOCUSED_NODE_ID.equals(node.id)) {
-            tvSelectedNodeTitle.setText(R.string.graph_node_default_title);
-            tvSelectedNodeMeta.setText(R.string.graph_node_default_meta);
-            renderDefaultDiagnosticText();
-        } else {
-            tvSelectedNodeTitle.setText(node.label);
-            tvSelectedNodeMeta.setText(node.meta);
-            tvDiagnosticSummary.setText(getString(R.string.graph_diag_node_format, node.label));
-        }
+        tvSelectedNodeTitle.setText(node.label);
+        tvSelectedNodeMeta.setText(node.meta);
+        tvDiagnosticSummary.setText(getString(R.string.graph_diag_node_format, node.label));
         applyNodeSeverityBadge(node.status);
     }
 
@@ -232,6 +463,10 @@ public final class KnowledgeGraphFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        graphRequestVersion++;
+        subjectListRequestVersion++;
+        if (subjectPopup != null) subjectPopup.dismiss();
+        subjectPopup = null;
         if (fullscreenGraphDialog != null && fullscreenGraphDialog.isShowing()) {
             fullscreenGraphDialog.dismiss();
         }

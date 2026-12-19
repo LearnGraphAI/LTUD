@@ -35,7 +35,7 @@
                 android:paddingHorizontal="@dimen/spacing_screen"
                 android:paddingTop="8dp">
 
-                <!-- Semester & Quick Stats row -->
+                <!-- Search and subject count -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -44,113 +44,40 @@
                     android:orientation="horizontal">
 
                     <LinearLayout
-                        android:id="@+id/btnSemesterPicker"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
+                        android:layout_height="48dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_pill_surface"
-                        android:clickable="true"
-                        android:focusable="true"
+                        android:background="@drawable/bg_search_input"
+                        android:elevation="1dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:paddingHorizontal="14dp">
+                        android:paddingStart="12dp"
+                        android:paddingEnd="8dp">
 
                         <ImageView
-                            android:layout_width="14dp"
-                            android:layout_height="15dp"
-                            android:contentDescription="@string/subjects_semester_desc"
-                            android:src="@drawable/ic_calendar" />
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:contentDescription="@string/common_search_desc"
+                            android:src="@drawable/ic_search" />
 
-                        <TextView
+                        <EditText
+                            android:id="@+id/edtSubjectSearch"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginHorizontal="6dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginStart="8dp"
                             android:layout_weight="1"
-                            android:ellipsize="end"
+                            android:background="@android:color/transparent"
+                            android:hint="@string/subjects_search_hint"
+                            android:imeOptions="actionSearch"
+                            android:importantForAutofill="no"
+                            android:inputType="text"
                             android:maxLines="1"
-                            android:text="@string/subjects_semester_current"
                             android:textColor="@color/text_primary"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-
-                        <ImageView
-                            android:layout_width="10dp"
-                            android:layout_height="6dp"
-                            android:contentDescription="@string/subjects_semester_desc"
-                            android:src="@drawable/ic_chevron_down" />
+                            android:textColorHint="@color/lg_text_muted"
+                            android:textSize="14sp" />
                     </LinearLayout>
 
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_pill_mastered_soft"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="10dp">
-
-                        <ImageView
-                            android:layout_width="12dp"
-                            android:layout_height="14dp"
-                            android:contentDescription="@string/subjects_active_count_badge"
-                            android:src="@drawable/ic_bolt" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
-                            android:text="@string/subjects_active_count_badge"
-                            android:textColor="@color/lg_mastered_text"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
                 </LinearLayout>
-
-                <!-- Search Input Dock -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_search_input"
-                    android:elevation="1dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="6dp">
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:contentDescription="@string/common_search_desc"
-                        android:src="@drawable/ic_search" />
-
-                    <EditText
-                        android:id="@+id/edtSubjectSearch"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginHorizontal="10dp"
-                        android:layout_weight="1"
-                        android:background="@android:color/transparent"
-                        android:hint="@string/subjects_search_hint"
-                        android:imeOptions="actionSearch"
-                        android:importantForAutofill="no"
-                        android:inputType="text"
-                        android:maxLines="1"
-                        android:textColor="@color/text_primary"
-                        android:textColorHint="@color/lg_text_muted"
-                        android:textSize="14sp" />
-
-                    <ImageButton
-                        android:id="@+id/btnSubjectFilter"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/subjects_filter_desc"
-                        android:padding="10dp"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_filter_tune" />
-                </LinearLayout>
-
                 <!-- Section Header -->
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -218,6 +145,7 @@
 
                 <!-- Subject Detail Quick View Card -->
                 <LinearLayout
+                    android:id="@+id/layoutSubjectDetail"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
@@ -259,7 +187,7 @@
                                 android:layout_height="wrap_content"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:text="@string/subject_cs202_name"
+                                android:text="@string/subject_detail_select"
                                 android:textColor="@color/text_primary"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
@@ -483,18 +411,18 @@
                         android:visibility="gone">
 
                         <TextView
+                            android:id="@+id/tvSubjectGraphState"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/subjects_graph_tab_summary"
+                            android:text="@string/subject_detail_loading"
                             android:textColor="@color/lg_text_secondary"
                             android:textSize="13sp" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnOpenGraphFromTab"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:id="@+id/layoutSubjectConcepts"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:text="@string/subjects_graph_tab_cta" />
+                            android:orientation="vertical" />
                     </LinearLayout>
 
                     <!-- Tab Content 3: History -->
@@ -507,6 +435,11 @@
                         android:orientation="vertical"
                         android:padding="14dp"
                         android:visibility="gone">
+
+                        <LinearLayout android:id="@+id/layoutScanHistory"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
 
                         <TextView
                             android:layout_width="match_parent"

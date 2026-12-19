@@ -109,7 +109,7 @@ public final class CreateFlashcardFragment extends Fragment {
         headerTopBar.setOnActionClickListener(v -> GlobalSearchDialog.show(
                 requireContext(),
                 (subjectId, subjectName) -> MainActivity.withHost(
-                        this, host -> host.openKnowledgeGraph(subjectName))
+                        this, host -> host.openKnowledgeGraph(subjectId, subjectName))
         ));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
         btnAiGenerateFlashcard.setOnClickListener(v -> MainActivity.showPreviewNotice(this, v));

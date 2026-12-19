@@ -1,11 +1,14 @@
 package com.example.ltud.feature.subjects;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -24,12 +27,19 @@ import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.core.ui.SimpleTextWatcher;
 import com.example.ltud.data.remote.dto.SubjectDto;
+import com.example.ltud.data.remote.dto.SubjectGraphDto;
+import com.example.ltud.data.remote.dto.ScanDto;
+import com.example.ltud.data.remote.dto.StudySessionDto;
+import com.example.ltud.data.remote.dto.StudySessionsPageDto;
+import com.example.ltud.core.utils.DateTimeUtils;
 import com.example.ltud.data.repository.AuthRepository;
+import com.example.ltud.data.repository.GraphRepository;
 import com.example.ltud.data.repository.SubjectRepository;
 import com.example.ltud.feature.auth.AuthErrorText;
 import com.example.ltud.feature.home.BottomNavHelper;
 import com.example.ltud.feature.home.MainActivity;
 import com.example.ltud.feature.profile.ProfileAvatarStorage;
+import com.example.ltud.feature.scanner.SlideScannerActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
@@ -39,14 +49,15 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.time.ZoneId;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public final class SubjectsFragment extends Fragment {
 
-    private static final String STATE_SELECTED_CODE = "state_selected_code";
-    private static final String STATE_SELECTED_REMOTE_ID = "state_selected_remote_id";
     private static final String STATE_SORT_COVERAGE = "state_sort_coverage";
     private static final String STATE_DETAIL_TAB = "state_detail_tab";
-    private static final String DEFAULT_SUBJECT_CODE = "CS202";
+    private static final String STATE_SUBJECT_ID = "state_subject_id";
 
     private static final int TAB_SLIDES = 0;
     private static final int TAB_GRAPH = 1;
@@ -141,6 +152,10 @@ public final class SubjectsFragment extends Fragment {
     private AppHeaderView headerTopBar;
     private LinearLayout layoutSubjectsList;
     private LinearLayout layoutSlidesContainer;
+    private LinearLayout layoutScanHistory;
+    private LinearLayout layoutSubjectConcepts;
+    private TextView tvSubjectGraphState;
+    private View layoutSubjectDetail;
     private TextView tvSubjectCountBadge;
     private TextView tvSubjectsEmpty;
     private TextView tvSelectedSubjectName;
@@ -158,17 +173,23 @@ public final class SubjectsFragment extends Fragment {
     private View layoutTabGraph;
     private View layoutTabHistory;
 
-    private final List<SubjectItem> allSubjects = new ArrayList<>();
     private final List<SubjectDto> remoteSubjects = new ArrayList<>();
-    private String selectedSubjectCode = DEFAULT_SUBJECT_CODE;
     private long selectedRemoteSubjectId = -1L;
     private int subjectListRequestVersion;
     private int subjectDetailRequestVersion;
+    private int graphRequestVersion;
+    private int historyRequestVersion;
     private boolean sortByCoverage = false;
     private int detailTabIndex = TAB_SLIDES;
     private AppPreferences appPreferences;
     private AuthRepository authRepository;
     private SubjectRepository subjectRepository;
+    private GraphRepository graphRepository;
+    private ScanPreviewLoader previewLoader;
+    private SubjectGraphDto subjectGraph;
+    private final List<StudySessionDto> studySessions = new ArrayList<>();
+    private boolean historyLoading;
+    private String historyError;
 
     public SubjectsFragment() {
         super(R.layout.fragment_subjects);
@@ -179,17 +200,17 @@ public final class SubjectsFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         if (savedInstanceState != null) {
-            selectedSubjectCode = savedInstanceState.getString(STATE_SELECTED_CODE, DEFAULT_SUBJECT_CODE);
-            selectedRemoteSubjectId = savedInstanceState.getLong(STATE_SELECTED_REMOTE_ID, -1L);
             sortByCoverage = savedInstanceState.getBoolean(STATE_SORT_COVERAGE, false);
             detailTabIndex = savedInstanceState.getInt(STATE_DETAIL_TAB, TAB_SLIDES);
+            selectedRemoteSubjectId = savedInstanceState.getLong(STATE_SUBJECT_ID, -1);
         }
 
         appPreferences = new AppPreferences(requireContext().getApplicationContext());
         authRepository = AuthRepository.get(requireContext().getApplicationContext());
         subjectRepository = new SubjectRepository(requireContext().getApplicationContext());
+        graphRepository = new GraphRepository(requireContext().getApplicationContext());
+        previewLoader = new ScanPreviewLoader(requireContext().getCacheDir());
 
-        initSubjectsData();
         bindViews(view);
         setupListeners(view);
         renderSubjects();
@@ -210,17 +231,15 @@ public final class SubjectsFragment extends Fragment {
                 && authRepository.hasSession();
     }
 
-    private void initSubjectsData() {
-        allSubjects.clear();
-        // Temporary mock payload; replace with local SubjectDao/repository data when wired.
-        allSubjects.addAll(MockSubjectsData.getDefaultSubjects());
-    }
-
     private void bindViews(@NonNull View view) {
         headerTopBar = view.findViewById(R.id.headerTopBar);
 
         layoutSubjectsList = view.findViewById(R.id.layoutSubjectsList);
         layoutSlidesContainer = view.findViewById(R.id.layoutSlidesContainer);
+        layoutScanHistory = view.findViewById(R.id.layoutScanHistory);
+        layoutSubjectConcepts = view.findViewById(R.id.layoutSubjectConcepts);
+        tvSubjectGraphState = view.findViewById(R.id.tvSubjectGraphState);
+        layoutSubjectDetail = view.findViewById(R.id.layoutSubjectDetail);
         tvSubjectCountBadge = view.findViewById(R.id.tvSubjectCountBadge);
         tvSubjectsEmpty = view.findViewById(R.id.tvSubjectsEmpty);
         tvSelectedSubjectName = view.findViewById(R.id.tvSelectedSubjectName);
@@ -244,15 +263,12 @@ public final class SubjectsFragment extends Fragment {
         headerTopBar.setOnActionClickListener(v -> GlobalSearchDialog.show(
                 requireContext(),
                 (subjectId, subjectName) -> MainActivity.withHost(
-                        this, host -> host.openKnowledgeGraph(subjectName))
+                        this, host -> host.openKnowledgeGraph(subjectId, subjectName))
         ));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
 
-        View.OnClickListener previewNoticeListener = v -> MainActivity.showPreviewNotice(this, v);
-        view.findViewById(R.id.btnSemesterPicker).setOnClickListener(previewNoticeListener);
-        view.findViewById(R.id.btnSubjectFilter).setOnClickListener(previewNoticeListener);
-        view.findViewById(R.id.btnSyncAi).setOnClickListener(previewNoticeListener);
-        view.findViewById(R.id.btnUploadSlide).setOnClickListener(previewNoticeListener);
+        view.findViewById(R.id.btnSyncAi).setOnClickListener(v -> loadSubjectGraph());
+        view.findViewById(R.id.btnUploadSlide).setOnClickListener(v -> openScanner());
         view.findViewById(R.id.fabAddSubject).setOnClickListener(v -> {
             if (isRemoteSessionActive()) {
                 openCreateSubjectDialog();
@@ -262,7 +278,6 @@ public final class SubjectsFragment extends Fragment {
         });
 
         view.findViewById(R.id.btnOpenFullGraph).setOnClickListener(v -> openGraph());
-        view.findViewById(R.id.btnOpenGraphFromTab).setOnClickListener(v -> openGraph());
 
         btnSortSubjects.setOnClickListener(v -> {
             sortByCoverage = !sortByCoverage;
@@ -320,31 +335,11 @@ public final class SubjectsFragment extends Fragment {
             renderRemoteSubjects();
             return;
         }
-        List<SubjectItem> filtered = filterAndSortSubjects(
-                allSubjects,
-                FormValidator.getTrimmedText(edtSubjectSearch),
-                sortByCoverage,
-                item -> getString(item.titleRes)
-        );
-
-        tvSubjectCountBadge.setText(String.valueOf(filtered.size()));
+        tvSubjectCountBadge.setText("0");
         layoutSubjectsList.removeAllViews();
-        tvSubjectsEmpty.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
-
-        LayoutInflater inflater = LayoutInflater.from(requireContext());
-        for (SubjectItem item : filtered) {
-            View card = inflater.inflate(R.layout.item_subject_card, layoutSubjectsList, false);
-            boolean isSelected = item.code.equals(selectedSubjectCode);
-            card.setBackgroundResource(isSelected ? R.drawable.bg_card_selected : R.drawable.bg_card_outlined);
-
-            SubjectCardBinder.bind(this, card, item);
-            card.setOnClickListener(v -> {
-                selectedSubjectCode = item.code;
-                tvSelectedSubjectName.setText(item.titleRes);
-                renderSubjects();
-            });
-            layoutSubjectsList.addView(card);
-        }
+        tvSubjectsEmpty.setText(R.string.subject_sign_in_empty);
+        tvSubjectsEmpty.setVisibility(View.VISIBLE);
+        layoutSubjectDetail.setVisibility(View.GONE);
     }
 
     static List<SubjectDto> filterAndSortRemoteSubjects(
@@ -405,6 +400,7 @@ public final class SubjectsFragment extends Fragment {
             }
             renderSubjects();
             loadSelectedSubjectDetail();
+            loadSubjectGraph();
         });
     }
 
@@ -458,6 +454,7 @@ public final class SubjectsFragment extends Fragment {
         layoutSubjectsList.removeAllViews();
         tvSubjectsEmpty.setText(R.string.subject_empty_state);
         tvSubjectsEmpty.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
+        layoutSubjectDetail.setVisibility(selectedRemoteSubjectId > 0 ? View.VISIBLE : View.GONE);
 
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (SubjectDto item : filtered) {
@@ -471,6 +468,7 @@ public final class SubjectsFragment extends Fragment {
                 tvSelectedSubjectName.setText(item.name);
                 renderSubjects();
                 loadSelectedSubjectDetail();
+                loadSubjectGraph();
             });
             card.setOnLongClickListener(v -> {
                 showRemoteSubjectActions(item);
@@ -605,15 +603,272 @@ public final class SubjectsFragment extends Fragment {
 
     private void renderSlides() {
         layoutSlidesContainer.removeAllViews();
-        LayoutInflater inflater = LayoutInflater.from(requireContext());
-        List<SlideRowSpec> slides = Arrays.asList(
-                SlideRowSpec.completed(R.string.subjects_slide_1_title, 38, 32, 2),
-                SlideRowSpec.completed(R.string.subjects_slide_2_title, 45, 28, 1),
-                SlideRowSpec.extracting(R.string.subjects_slide_3_title, 52)
-        );
-        for (SlideRowSpec spec : slides) {
-            layoutSlidesContainer.addView(createSlideRow(inflater, spec));
+        boolean hasCompletedScans = false;
+        if (subjectGraph != null) {
+            for (ScanDto scan : subjectGraph.scans) {
+                if (!"COMPLETED".equals(scan.status)) continue;
+                hasCompletedScans = true;
+                View row = LayoutInflater.from(requireContext()).inflate(
+                        R.layout.item_subject_document, layoutSlidesContainer, false);
+                ImageView thumbnail = row.findViewById(R.id.documentThumbnail);
+                thumbnail.setImageResource("application/pdf".equals(scan.mimeType)
+                        ? R.drawable.ic_pdf_doc : R.drawable.ic_image_frame);
+                ((TextView) row.findViewById(R.id.documentTitle)).setText(scan.title);
+                layoutSlidesContainer.addView(row);
+                ScanPreviewLoader loader = previewLoader;
+                long subjectId = selectedRemoteSubjectId;
+                loader.load(scan.id, scan.fileUrl, "application/pdf".equals(scan.mimeType), 240,
+                        bitmap -> {
+                            if (bitmap != null && previewLoader == loader && isAdded()
+                                    && selectedRemoteSubjectId == subjectId && row.getParent() == layoutSlidesContainer) {
+                                thumbnail.setImageBitmap(bitmap);
+                            }
+                        });
+                row.setOnClickListener(v -> showScan(scan));
+            }
         }
+        if (!hasCompletedScans) {
+            addScanText(layoutSlidesContainer, getString(R.string.subject_scans_empty));
+        }
+    }
+
+    private TextView addScanText(LinearLayout container, String text) {
+        TextView row = new TextView(requireContext());
+        row.setText(text);
+        int pad = (int) (12 * getResources().getDisplayMetrics().density);
+        row.setPadding(pad, pad, pad, pad);
+        row.setBackgroundResource(R.drawable.bg_card_subtle_12);
+        container.addView(row);
+        return row;
+    }
+
+    private void loadSubjectGraph() {
+        int requestVersion = ++graphRequestVersion;
+        subjectGraph = null;
+        renderSlides();
+        loadStudyHistory();
+        layoutSubjectConcepts.removeAllViews();
+        tvSubjectGraphState.setText(R.string.subject_detail_loading);
+        if (!isAdded() || !isRemoteSessionActive() || selectedRemoteSubjectId <= 0) {
+            return;
+        }
+        long requestedId = selectedRemoteSubjectId;
+        graphRepository.graph(requestedId, result -> {
+            if (!isAdded() || layoutSlidesContainer == null || !isRemoteSessionActive()
+                    || selectedRemoteSubjectId != requestedId
+                    || requestVersion != graphRequestVersion) return;
+            if (!result.isSuccess() || result.value == null) {
+                layoutSlidesContainer.removeAllViews();
+                addScanText(layoutSlidesContainer, getString(R.string.subject_graph_load_failed, result.code));
+                tvSubjectGraphState.setText(getString(R.string.subject_concepts_load_failed, result.code));
+                return;
+            }
+            try {
+                subjectGraph = SubjectGraphDto.fromJson(result.value);
+                renderSlides();
+                renderSubjectConcepts();
+            } catch (JSONException error) {
+                layoutSlidesContainer.removeAllViews();
+                addScanText(layoutSlidesContainer, getString(R.string.graph_invalid_response));
+                tvSubjectGraphState.setText(R.string.graph_invalid_response);
+            }
+        });
+    }
+
+    private void renderSubjectConcepts() {
+        layoutSubjectConcepts.removeAllViews();
+        tvSubjectGraphState.setText(R.string.subject_graph_concepts_heading);
+        if (subjectGraph.nodes.isEmpty()) {
+            tvSubjectGraphState.setText(R.string.subject_graph_concepts_empty);
+            return;
+        }
+        int spacing = (int) (8 * getResources().getDisplayMetrics().density);
+        for (SubjectGraphDto.Node node : subjectGraph.nodes) {
+            LinearLayout row = new LinearLayout(requireContext());
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            row.setPadding(spacing, spacing, spacing, spacing);
+            LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            rowParams.topMargin = spacing;
+            row.setBackgroundResource(R.drawable.bg_card_subtle_12);
+
+            TextView title = new TextView(requireContext());
+            title.setText(node.title);
+            title.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
+            title.setTextSize(14);
+            row.addView(title, new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+
+            TextView status = new TextView(requireContext());
+            int labelRes;
+            int colorRes;
+            switch (node.masteryStatus) {
+                case "GAP":
+                    labelRes = R.string.graph_legend_gap;
+                    colorRes = R.color.lg_gap_text;
+                    break;
+                case "FRAGILE":
+                    labelRes = R.string.subject_concept_needs_review;
+                    colorRes = R.color.lg_fragile_text;
+                    break;
+                case "MASTERED":
+                    labelRes = R.string.subject_concept_mastered;
+                    colorRes = R.color.lg_mastered_text;
+                    break;
+                default:
+                    labelRes = R.string.graph_legend_unexplored;
+                    colorRes = R.color.lg_text_secondary;
+            }
+            status.setText(labelRes);
+            status.setTextColor(ContextCompat.getColor(requireContext(), colorRes));
+            status.setTextSize(12);
+            status.setTypeface(null, android.graphics.Typeface.BOLD);
+            LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            statusParams.leftMargin = spacing;
+            row.addView(status, statusParams);
+            layoutSubjectConcepts.addView(row, rowParams);
+        }
+    }
+
+    private void renderHistory() {
+        if (layoutScanHistory == null) return;
+        layoutScanHistory.removeAllViews();
+        if (layoutTabHistory instanceof LinearLayout) {
+            TextView empty = (TextView) ((LinearLayout) layoutTabHistory).getChildAt(1);
+            empty.setVisibility(studySessions.isEmpty() ? View.VISIBLE : View.GONE);
+            if (historyError != null) empty.setText(getString(R.string.subject_history_load_failed, historyError));
+            else empty.setText(historyLoading ? R.string.subject_detail_loading : R.string.subjects_history_tab_empty);
+        }
+        for (StudySessionDto session : studySessions) {
+            addScanText(layoutScanHistory, getString(R.string.subject_study_history_row,
+                    DateTimeUtils.formatDateTime(session.completedAt == null ? session.createdAt : session.completedAt,
+                            ZoneId.systemDefault(), getResources().getConfiguration().getLocales().get(0)),
+                    session.durationMinutes));
+        }
+    }
+
+    private void loadStudyHistory() {
+        int requestVersion = ++historyRequestVersion;
+        studySessions.clear();
+        historyError = null;
+        historyLoading = isAdded() && isRemoteSessionActive() && selectedRemoteSubjectId > 0;
+        renderHistory();
+        if (historyLoading) loadStudyHistoryPage(selectedRemoteSubjectId, 1, requestVersion);
+    }
+
+    private void loadStudyHistoryPage(long subjectId, int page, int requestVersion) {
+        graphRepository.studySessions(subjectId, page, result -> {
+            if (!isAdded() || layoutScanHistory == null || !isRemoteSessionActive()
+                    || selectedRemoteSubjectId != subjectId || historyRequestVersion != requestVersion) return;
+            if (!result.isSuccess() || result.value == null) {
+                historyLoading = false;
+                historyError = result.code;
+                studySessions.clear();
+                renderHistory();
+                return;
+            }
+            try {
+                StudySessionsPageDto items = result.value;
+                for (StudySessionDto session : items.sessions) {
+                    if (session.subjectId != subjectId) throw new JSONException("Wrong subject in history");
+                    studySessions.add(session);
+                }
+                historyLoading = items.hasNext;
+                renderHistory();
+                if (historyLoading) loadStudyHistoryPage(subjectId, page + 1, requestVersion);
+            } catch (JSONException error) {
+                historyLoading = false;
+                historyError = "INVALID_RESPONSE";
+                studySessions.clear();
+                renderHistory();
+            }
+        });
+    }
+
+    private void showScan(ScanDto scan) {
+        long scanId = scan.id;
+        if (scanId <= 0) return;
+        long subjectId = selectedRemoteSubjectId;
+        graphRepository.scan(subjectId, scanId, result -> {
+            if (!isAdded() || selectedRemoteSubjectId != subjectId || !isRemoteSessionActive()) return;
+            if (!result.isSuccess() || result.value == null) {
+                Toast.makeText(requireContext(), getString(R.string.subject_scan_load_failed, result.code),
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+            ScanDto detail;
+            try { detail = ScanDto.fromJson(result.value); }
+            catch (JSONException error) {
+                Toast.makeText(requireContext(), R.string.graph_invalid_response, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            String markdown = detail.extractedMarkdown == null ? "" : detail.extractedMarkdown;
+            String fileUrl = detail.fileUrl == null ? "" : detail.fileUrl;
+            int padding = Math.round(16 * getResources().getDisplayMetrics().density);
+            LinearLayout content = new LinearLayout(requireContext());
+            content.setOrientation(LinearLayout.VERTICAL);
+            content.setPadding(padding, padding, padding, padding);
+            ImageView preview = new ImageView(requireContext());
+            preview.setContentDescription(getString(R.string.subject_document_preview));
+            preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            preview.setImageResource("application/pdf".equals(detail.mimeType)
+                    ? R.drawable.ic_pdf_doc : R.drawable.ic_image_frame);
+            content.addView(preview, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, Math.round(320 * getResources().getDisplayMetrics().density)));
+            TextView description = new TextView(requireContext());
+            description.setText(getString(R.string.subject_scan_detail, detail.status,
+                    detail.mimeType, detail.fileSizeBytes == null ? 0 : detail.fileSizeBytes, markdown));
+            content.addView(description);
+            ScrollView scroll = new ScrollView(requireContext());
+            scroll.addView(content);
+            androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(detail.title)
+                    .setView(scroll)
+                    .setPositiveButton(fileUrl.isEmpty() ? R.string.subject_scan_close : R.string.subject_scan_open,
+                            (d, w) -> { if (!fileUrl.isEmpty()) startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(fileUrl))); })
+                    .setNeutralButton(R.string.subject_scan_delete, (d, w) -> confirmDeleteScan(subjectId, scanId))
+                    .setNegativeButton(R.string.subject_scan_close, null).show();
+            ScanPreviewLoader loader = previewLoader;
+            loader.loadDetail(scanId, fileUrl, "application/pdf".equals(detail.mimeType), 1000,
+                    bitmap -> {
+                        if (bitmap != null && previewLoader == loader && dialog.isShowing()) {
+                            preview.setImageBitmap(bitmap);
+                        }
+                    });
+        });
+    }
+
+    private void confirmDeleteScan(long subjectId, long scanId) {
+        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.subject_scan_delete_confirm)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.subject_scan_delete, (d, w) ->
+                        graphRepository.deleteScan(subjectId, scanId, result -> {
+                            if (!isAdded()) return;
+                            if (result.isSuccess()) {
+                                if (selectedRemoteSubjectId == subjectId) loadSubjectGraph();
+                            } else if (selectedRemoteSubjectId == subjectId) Toast.makeText(requireContext(), getString(
+                                    R.string.subject_scan_load_failed, result.code), Toast.LENGTH_SHORT).show();
+                        })).show();
+    }
+
+    private void openScanner() {
+        if (selectedRemoteSubjectId <= 0) {
+            Toast.makeText(requireContext(), R.string.scanner_subject_required, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent intent = new Intent(requireContext(), SlideScannerActivity.class);
+        intent.putExtra(SlideScannerActivity.EXTRA_SUBJECT_ID, selectedRemoteSubjectId);
+        intent.putExtra(SlideScannerActivity.EXTRA_SUBJECT_NAME,
+                tvSelectedSubjectName.getText().toString());
+        startActivity(intent);
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        if (layoutSlidesContainer != null && !remoteSubjects.isEmpty()
+                && selectedRemoteSubjectId > 0) loadSubjectGraph();
     }
 
     @NonNull
@@ -696,25 +951,33 @@ public final class SubjectsFragment extends Fragment {
 
     private void openGraph() {
         String subjectName = tvSelectedSubjectName.getText().toString();
-        MainActivity.withHost(this, host -> host.openKnowledgeGraph(subjectName));
+        if (selectedRemoteSubjectId > 0)
+            MainActivity.withHost(this, host -> host.openKnowledgeGraph(selectedRemoteSubjectId, subjectName));
     }
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putString(STATE_SELECTED_CODE, selectedSubjectCode);
-        outState.putLong(STATE_SELECTED_REMOTE_ID, selectedRemoteSubjectId);
         outState.putBoolean(STATE_SORT_COVERAGE, sortByCoverage);
         outState.putInt(STATE_DETAIL_TAB, detailTabIndex);
+        outState.putLong(STATE_SUBJECT_ID, selectedRemoteSubjectId);
     }
 
     @Override
     public void onDestroyView() {
         ++subjectListRequestVersion;
         ++subjectDetailRequestVersion;
+        ++graphRequestVersion;
+        ++historyRequestVersion;
+        if (previewLoader != null) previewLoader.close();
+        previewLoader = null;
         headerTopBar = null;
         layoutSubjectsList = null;
         layoutSlidesContainer = null;
+        layoutScanHistory = null;
+        layoutSubjectConcepts = null;
+        tvSubjectGraphState = null;
+        layoutSubjectDetail = null;
         tvSubjectCountBadge = null;
         tvSubjectsEmpty = null;
         tvSelectedSubjectName = null;
