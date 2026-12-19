@@ -13,29 +13,19 @@ import org.junit.Test;
 public class WelcomeLogicTest {
 
     @Test
-    public void resolveEntryDestination_forceShowAlwaysShowsOnboarding() {
-        assertEquals(EntryDestination.ONBOARDING,
-                WelcomeActivity.resolveEntryDestination(true, true, true));
-        assertEquals(EntryDestination.ONBOARDING,
-                WelcomeActivity.resolveEntryDestination(true, false, true));
-        assertEquals(EntryDestination.ONBOARDING,
-                WelcomeActivity.resolveEntryDestination(true, false, false));
-    }
-
-    @Test
     public void resolveEntryDestination_prioritizesGuestOverCompletedOnboarding() {
         assertEquals(EntryDestination.GUEST_HOME,
-                WelcomeActivity.resolveEntryDestination(false, true, true));
+                WelcomeActivity.resolveEntryDestination(true, true));
         assertEquals(EntryDestination.GUEST_HOME,
-                WelcomeActivity.resolveEntryDestination(false, true, false));
+                WelcomeActivity.resolveEntryDestination(true, false));
     }
 
     @Test
     public void resolveEntryDestination_routesToLoginOrOnboardingWhenNotGuest() {
         assertEquals(EntryDestination.LOGIN,
-                WelcomeActivity.resolveEntryDestination(false, false, true));
+                WelcomeActivity.resolveEntryDestination(false, true));
         assertEquals(EntryDestination.ONBOARDING,
-                WelcomeActivity.resolveEntryDestination(false, false, false));
+                WelcomeActivity.resolveEntryDestination(false, false));
     }
 
     @Test

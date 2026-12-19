@@ -27,6 +27,7 @@ public final class AuthFormValidator {
     private static final Pattern LOWERCASE_PATTERN = Pattern.compile(".*[a-z].*");
     private static final Pattern DIGIT_PATTERN = Pattern.compile(".*[0-9].*");
     private static final Pattern SYMBOL_PATTERN = Pattern.compile(".*[^A-Za-z0-9].*");
+    private static final Pattern OTP_PATTERN = Pattern.compile("[0-9]{6}");
 
     public enum PasswordStrength {
         EMPTY(0, R.string.auth_strength_default, false),
@@ -158,6 +159,10 @@ public final class AuthFormValidator {
 
     static boolean isValidEmail(@Nullable String email) {
         return !isBlank(email) && EMAIL_PATTERN.matcher(email.trim()).matches();
+    }
+
+    public static boolean isValidOtp(@Nullable String otp) {
+        return otp != null && OTP_PATTERN.matcher(otp).matches();
     }
 
     @NonNull

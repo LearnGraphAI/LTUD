@@ -3,7 +3,6 @@ package com.example.ltud.feature.auth;
 import android.view.View;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import com.example.ltud.R;
@@ -46,29 +45,39 @@ public final class GoogleEduAuthManager {
     }
 
     /**
+     * Shared UI entry point for auth screens that need no completion cleanup callback.
+     */
+    public void startSignInWithFeedback(
+            @NonNull View feedbackAnchor,
+            @NonNull EligibleSessionHandler onEligible
+    ) {
+        startSignInWithFeedback(feedbackAnchor, onEligible, () -> { });
+    }
+
+    /**
      * Shared UI entry point for auth screens to avoid duplicating Snackbar error/unavailable wiring.
      */
     public void startSignInWithFeedback(
             @NonNull View feedbackAnchor,
             @NonNull EligibleSessionHandler onEligible,
-            @Nullable Runnable onComplete
+            @NonNull Runnable onComplete
     ) {
         startSignIn(new AuthCallback() {
             @Override
             public void onEligible(@NonNull GoogleIdentityClaims claims) {
-                finish(onComplete);
+                onComplete.run();
                 onEligible.onEligible(claims);
             }
 
             @Override
             public void onRejected(@StringRes int errorMessageRes) {
-                finish(onComplete);
+                onComplete.run();
                 Snackbar.make(feedbackAnchor, errorMessageRes, Snackbar.LENGTH_LONG).show();
             }
 
             @Override
             public void onBackendUnavailable() {
-                finish(onComplete);
+                onComplete.run();
                 Snackbar.make(feedbackAnchor, R.string.auth_google_edu_unavailable,
                         Snackbar.LENGTH_LONG).show();
             }
@@ -84,12 +93,6 @@ public final class GoogleEduAuthManager {
             callback.onRejected(R.string.auth_google_edu_unverified);
         } else {
             callback.onRejected(R.string.auth_google_edu_invalid_domain);
-        }
-    }
-
-    private static void finish(@Nullable Runnable onComplete) {
-        if (onComplete != null) {
-            onComplete.run();
         }
     }
 }

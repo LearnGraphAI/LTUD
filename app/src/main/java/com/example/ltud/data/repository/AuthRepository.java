@@ -34,6 +34,14 @@ import java.util.concurrent.ExecutionException;
 
 /** Async authentication boundary; public requests never receive credentials. */
 public final class AuthRepository {
+    public static final String FIELD_FULL_NAME = "full_name";
+    public static final String FIELD_EMAIL = "email";
+    public static final String FIELD_PASSWORD = "password";
+    public static final String FIELD_UNIVERSITY = "university";
+    public static final String FIELD_MAJOR = "major";
+    public static final String FIELD_OTP = "otp";
+    public static final String FIELD_NEW_PASSWORD = "new_password";
+    public static final String ERROR_OTP_ATTEMPTS_EXCEEDED = "OTP_ATTEMPTS_EXCEEDED";
     private static final String TAG = "LearnGraphAuth";
     public interface Callback<T> { void onResult(Result<T> result); }
     public interface AuthorizedMapper<T> {
@@ -173,11 +181,11 @@ public final class AuthRepository {
             String normalizedUniversity = optionalProfileField(university);
             String normalizedMajor = optionalProfileField(major);
             ApiResponse<Object> response = client.call("POST", "/auth/register", new JSONObject()
-                    .put("full_name", name).put("email", email(email))
-                    .put("password", password)
-                    .put("university", normalizedUniversity == null
+                    .put(FIELD_FULL_NAME, name).put(FIELD_EMAIL, email(email))
+                    .put(FIELD_PASSWORD, password)
+                    .put(FIELD_UNIVERSITY, normalizedUniversity == null
                             ? JSONObject.NULL : normalizedUniversity)
-                    .put("major", normalizedMajor == null
+                    .put(FIELD_MAJOR, normalizedMajor == null
                             ? JSONObject.NULL : normalizedMajor), null);
             return response.is(202, "OTP_SENT") ? Result.ok(challenge(response)) : unexpected(response);
         }, callback);
@@ -186,7 +194,7 @@ public final class AuthRepository {
     public void verifyRegistration(String challengeId, String otp, Callback<Void> callback) {
         execute(() -> {
             ApiResponse<Object> response = client.call("POST", "/auth/register/verify",
-                    new JSONObject().put("challenge_id", challengeId).put("otp", otp), null);
+                    new JSONObject().put("challenge_id", challengeId).put(FIELD_OTP, otp), null);
             if (!response.is(201, "REGISTER_SUCCESS")) return unexpected(response);
             JSONObject data = response.objectData();
             if (data == null || data.optJSONObject("user") == null)
@@ -207,7 +215,7 @@ public final class AuthRepository {
     public void forgot(String email, Callback<Challenge> callback) {
         execute(() -> {
             ApiResponse<Object> response = client.call("POST", "/auth/password/forgot",
-                    body("email", email(email)), null);
+                    body(FIELD_EMAIL, email(email)), null);
             return response.is(202, "PASSWORD_RESET_REQUESTED")
                     ? Result.ok(challenge(response)) : unexpected(response);
         }, callback);
@@ -216,7 +224,7 @@ public final class AuthRepository {
     public void verifyRecovery(String challengeId, String otp, Callback<ResetGrant> callback) {
         execute(() -> {
             ApiResponse<Object> response = client.call("POST", "/auth/password/verify",
-                    new JSONObject().put("challenge_id", challengeId).put("otp", otp), null);
+                    new JSONObject().put("challenge_id", challengeId).put(FIELD_OTP, otp), null);
             if (!response.is(200, "OTP_VERIFIED")) return unexpected(response);
             JSONObject data = response.objectData();
             if (data == null || data.optString("reset_token", "").isEmpty()
@@ -230,7 +238,7 @@ public final class AuthRepository {
         execute(() -> {
             ApiResponse<Object> response = client.call("POST", "/auth/password/reset",
                     new JSONObject().put("reset_token", resetToken)
-                            .put("new_password", newPassword), null);
+                            .put(FIELD_NEW_PASSWORD, newPassword), null);
             if (!response.is(200, "PASSWORD_RESET_SUCCESS")) return unexpected(response);
             signOutLocal();
             return Result.ok(null);
@@ -242,7 +250,7 @@ public final class AuthRepository {
             long started;
             synchronized (sessionLock) { started = generation; }
             ApiResponse<Object> response = client.call("POST", "/auth/login",
-                    new JSONObject().put("email", email(email)).put("password", password), null);
+                    new JSONObject().put(FIELD_EMAIL, email(email)).put(FIELD_PASSWORD, password), null);
             if (!response.is(200, "LOGIN_SUCCESS")) return unexpected(response);
             JSONObject data = response.objectData();
             if (data == null) return Result.fail("UNEXPECTED_RESPONSE", response.status, 0);

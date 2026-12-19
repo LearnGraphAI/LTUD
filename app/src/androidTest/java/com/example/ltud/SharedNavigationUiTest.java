@@ -12,12 +12,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.example.ltud.core.components.AppHeaderView;
+import com.example.ltud.core.components.DotIndicatorView;
 import com.example.ltud.feature.home.MainActivity;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @RunWith(AndroidJUnit4.class)
 public class SharedNavigationUiTest {
@@ -70,6 +72,32 @@ public class SharedNavigationUiTest {
             header.setTextActionEnabled(true);
             assertFalse(header.findViewById(R.id.btnHeaderAction).isEnabled());
             assertTrue(header.findViewById(R.id.btnHeaderTextAction).isEnabled());
+        });
+    }
+
+    @Test
+    public void dotIndicatorView_updatesCountSelectionAndEmitsCallback() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+            context.setTheme(R.style.Theme_LTUD);
+            DotIndicatorView indicator = new DotIndicatorView(context);
+
+            assertEquals(3, indicator.getDotCount());
+            assertEquals(3, indicator.getChildCount());
+            assertEquals(0, indicator.getSelectedIndex());
+
+            indicator.setSelectedIndex(5);
+            assertEquals(2, indicator.getSelectedIndex());
+            indicator.setSelectedIndex(-2);
+            assertEquals(0, indicator.getSelectedIndex());
+
+            AtomicInteger tappedIndex = new AtomicInteger(-1);
+            indicator.setOnDotSelectedListener(tappedIndex::set);
+            indicator.getChildAt(2).performClick();
+            assertEquals(2, tappedIndex.get());
+
+            indicator.setDotCount(4);
+            assertEquals(4, indicator.getChildCount());
         });
     }
 }

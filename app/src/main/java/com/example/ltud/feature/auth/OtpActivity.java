@@ -4,10 +4,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
-import android.widget.Toast;
 import android.view.LayoutInflater;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
@@ -16,138 +18,298 @@ import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.data.repository.AuthRepository;
 import com.example.ltud.databinding.ActivityAuthOtpBinding;
-import com.google.android.material.snackbar.Snackbar;
 
-/** Registration and recovery share OTP behavior while AuthFlowState separates their purpose. */
+import java.util.EnumSet;
+
+/** Registration and recovery share OTP behavior while OtpMode separates their purpose. */
 public final class OtpActivity extends BaseActivity<ActivityAuthOtpBinding> {
     private static final String EXTRA_PURPOSE = "com.example.ltud.OTP_PURPOSE";
-    private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable timer = new Runnable() {
-        @Override public void run() { renderTimer(); handler.postDelayed(this, 1000); }
-    };
-    private AuthFlowState.Purpose purpose;
-    private AuthFlowState flow;
-    private AuthActionViewModel authViewModel;
-    private boolean busy;
+    private static final long TIMER_TICK_INTERVAL_MS = 1_000L;
+    private static final long SECONDS_PER_MINUTE = 60L;
 
-    public static Intent intent(Context context, AuthFlowState.Purpose purpose) {
+    private enum OtpMode {
+        REGISTER(
+                R.string.auth_otp_register_description,
+                AuthActionViewModel.Action.VERIFY_REGISTRATION
+        ) {
+            @Override
+            void submitVerification(
+                    @NonNull AuthActionViewModel viewModel,
+                    @NonNull String challengeId,
+                    @NonNull String otp
+            ) {
+                viewModel.verifyRegistration(challengeId, otp);
+            }
+        },
+        RECOVERY(
+                R.string.auth_otp_recovery_description,
+                AuthActionViewModel.Action.VERIFY_RECOVERY
+        ) {
+            @Override
+            void submitVerification(
+                    @NonNull AuthActionViewModel viewModel,
+                    @NonNull String challengeId,
+                    @NonNull String otp
+            ) {
+                viewModel.verifyRecovery(challengeId, otp);
+            }
+        };
+
+        @StringRes
+        final int descriptionResId;
+        final AuthActionViewModel.Action verifyAction;
+
+        OtpMode(
+                @StringRes int descriptionResId,
+                @NonNull AuthActionViewModel.Action verifyAction
+        ) {
+            this.descriptionResId = descriptionResId;
+            this.verifyAction = verifyAction;
+        }
+
+        abstract void submitVerification(
+                @NonNull AuthActionViewModel viewModel,
+                @NonNull String challengeId,
+                @NonNull String otp
+        );
+
+        @NonNull
+        static OtpMode fromPurpose(@NonNull AuthFlowState.Purpose purpose) {
+            return purpose == AuthFlowState.Purpose.REGISTER ? REGISTER : RECOVERY;
+        }
+    }
+
+    private final Handler timerHandler = new Handler(Looper.getMainLooper());
+    private final Runnable timerTick = new Runnable() {
+        @Override
+        public void run() {
+            renderTimer();
+            timerHandler.postDelayed(this, TIMER_TICK_INTERVAL_MS);
+        }
+    };
+
+    private AuthFlowState authFlowState;
+    private AuthActionViewModel authViewModel;
+    @Nullable
+    private OtpMode otpMode;
+    @Nullable
+    private AuthActionObserver actionObserver;
+
+    @NonNull
+    public static Intent intent(@NonNull Context context, @NonNull AuthFlowState.Purpose purpose) {
         return new Intent(context, OtpActivity.class).putExtra(EXTRA_PURPOSE, purpose.name());
     }
 
-    @NonNull @Override protected ActivityAuthOtpBinding createBinding(@NonNull LayoutInflater inflater) {
+    @NonNull
+    @Override
+    protected ActivityAuthOtpBinding createBinding(@NonNull LayoutInflater inflater) {
         return ActivityAuthOtpBinding.inflate(inflater);
     }
 
-    @Override protected void initViews() {
+    @Override
+    protected void initViews() {
         SystemBarInsets.applyToPadding(getBinding().rootAuthOtp);
-        flow = AuthFlowState.get();
+        authFlowState = AuthFlowState.get();
         authViewModel = new ViewModelProvider(this).get(AuthActionViewModel.class);
-        try { purpose = AuthFlowState.Purpose.valueOf(getIntent().getStringExtra(EXTRA_PURPOSE)); }
-        catch (RuntimeException error) { finish(); return; }
-        if (!flow.isPurpose(purpose)) { finish(); return; }
-        getBinding().tvOtpDescription.setText(purpose == AuthFlowState.Purpose.REGISTER
-                ? R.string.auth_otp_register_description : R.string.auth_otp_recovery_description);
+        AuthFlowState.Purpose purpose = resolveValidPurpose();
+        if (purpose == null) {
+            finish();
+            return;
+        }
+        otpMode = OtpMode.fromPurpose(purpose);
+        getBinding().tvOtpDescription.setText(otpMode.descriptionResId);
     }
 
-    @Override protected void initListeners() {
-        getBinding().getRoot().findViewById(R.id.btnAuthBack).setOnClickListener(v -> finish());
-        getBinding().btnVerifyOtp.setOnClickListener(v -> verify());
-        getBinding().btnResendOtp.setOnClickListener(v -> resend());
+    @Nullable
+    private AuthFlowState.Purpose resolveValidPurpose() {
+        Intent intent = getIntent();
+        if (intent == null) {
+            return null;
+        }
+        String rawPurpose = intent.getStringExtra(EXTRA_PURPOSE);
+        if (rawPurpose == null || rawPurpose.isEmpty()) {
+            return null;
+        }
+        AuthFlowState.Purpose parsed;
+        try {
+            parsed = AuthFlowState.Purpose.valueOf(rawPurpose);
+        } catch (IllegalArgumentException error) {
+            return null;
+        }
+        return authFlowState.isPurpose(parsed) ? parsed : null;
     }
 
-    @Override protected void observeData() {
-        authViewModel.state().observe(this, state -> {
-            if (state.phase == AuthActionViewModel.Phase.LOADING) setBusy(true);
-            if (state.phase != AuthActionViewModel.Phase.FINISHED || state.result == null) return;
-            AuthRepository.Result<?> result = state.result;
-            AuthActionViewModel.Action action = state.action;
-            authViewModel.acknowledge();
-            setBusy(false);
-            if (result.isSuccess()) {
-                if (action == AuthActionViewModel.Action.RESEND
-                        && result.value instanceof AuthRepository.Challenge) {
-                    flow.replaceChallenge((AuthRepository.Challenge) result.value);
-                    getBinding().edtOtp.setText(null);
-                    getBinding().layoutOtp.setError(null);
-                } else if (action == AuthActionViewModel.Action.VERIFY_REGISTRATION) {
-                    flow.clear();
-                    Intent intent = new Intent(this, LoginActivity.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
-                    finish();
-                } else if (action == AuthActionViewModel.Action.VERIFY_RECOVERY
-                        && result.value instanceof AuthRepository.ResetGrant) {
-                    flow.setResetGrant((AuthRepository.ResetGrant) result.value);
-                    startActivity(new Intent(this, ResetPasswordActivity.class));
-                    finish();
+    @Override
+    protected void initListeners() {
+        AuthFormUi.bindBackButton(this, getBinding().getRoot());
+        getBinding().btnVerifyOtp.setOnClickListener(view -> submitOtpVerification());
+        getBinding().btnResendOtp.setOnClickListener(view -> requestOtpResend());
+    }
+
+    private void submitOtpVerification() {
+        if (otpMode == null || actionObserver == null
+                || actionObserver.isActionBlocked(otpMode.verifyAction)
+                || authFlowState.secondsUntilExpiry() == 0) {
+            return;
+        }
+        ActivityAuthOtpBinding binding = getBinding();
+        String otp = FormValidator.getRawText(binding.edtOtp);
+        if (!AuthFormValidator.isValidOtp(otp)) {
+            AuthFormUi.showFieldError(binding.layoutOtp, binding.edtOtp, R.string.auth_error_otp_format);
+            return;
+        }
+        String challengeId = authFlowState.challengeId();
+        if (challengeId == null) {
+            finish();
+            return;
+        }
+        binding.layoutOtp.setError(null);
+        otpMode.submitVerification(authViewModel, challengeId, otp);
+    }
+
+    private void requestOtpResend() {
+        if (otpMode == null || actionObserver == null
+                || actionObserver.isActionBlocked(AuthActionViewModel.Action.RESEND)
+                || authFlowState.secondsUntilResend() > 0) {
+            return;
+        }
+        String challengeId = authFlowState.challengeId();
+        if (challengeId == null) {
+            finish();
+            return;
+        }
+        authViewModel.resend(challengeId);
+    }
+
+    @Override
+    protected void observeData() {
+        if (otpMode == null) {
+            return;
+        }
+        actionObserver = AuthActionObserver.observe(
+                this,
+                authViewModel,
+                EnumSet.of(otpMode.verifyAction, AuthActionViewModel.Action.RESEND),
+                new AuthActionObserver.Listener() {
+                    @Override
+                    public void onStatusChanged(@NonNull AuthActionObserver.ActionStatus status) {
+                        renderTimer();
+                    }
+
+                    @Override
+                    public void onResult(
+                            @NonNull AuthActionViewModel.Action action,
+                            @NonNull AuthRepository.Result<?> result
+                    ) {
+                        handleOtpResult(action, result);
+                    }
                 }
-            } else showFailure(result);
-            renderTimer();
-        });
+        );
     }
 
-    @Override protected void onStart() {
+    private void handleOtpResult(
+            @NonNull AuthActionViewModel.Action action,
+            @NonNull AuthRepository.Result<?> result
+    ) {
+        if (result.isSuccess()) {
+            handleOtpSuccess(action, result);
+        } else {
+            handleOtpFailure(result);
+        }
+        renderTimer();
+    }
+
+    private void handleOtpSuccess(
+            @NonNull AuthActionViewModel.Action action,
+            @NonNull AuthRepository.Result<?> result
+    ) {
+        if (action == AuthActionViewModel.Action.RESEND
+                && result.value instanceof AuthRepository.Challenge) {
+            applyResentChallenge((AuthRepository.Challenge) result.value);
+            return;
+        }
+        if (action == AuthActionViewModel.Action.VERIFY_REGISTRATION) {
+            authFlowState.clear();
+            AuthNavigator.openLoginCleared(this);
+            return;
+        }
+        if (action == AuthActionViewModel.Action.VERIFY_RECOVERY
+                && result.value instanceof AuthRepository.ResetGrant) {
+            AuthNavigator.openResetPassword(
+                    this, authFlowState, (AuthRepository.ResetGrant) result.value);
+        }
+    }
+
+    private void applyResentChallenge(@NonNull AuthRepository.Challenge challenge) {
+        authFlowState.replaceChallenge(challenge);
+        getBinding().edtOtp.setText(null);
+        getBinding().layoutOtp.setError(null);
+    }
+
+    private void handleOtpFailure(@NonNull AuthRepository.Result<?> result) {
+        if (AuthRepository.ERROR_OTP_ATTEMPTS_EXCEEDED.equals(result.code)) {
+            abortExceededAttempts(result);
+            return;
+        }
+        if (result.retryAfterSeconds > 0) {
+            authFlowState.deferResend(result.retryAfterSeconds);
+        }
+        AuthFormUi.applyServerFieldError(result, AuthRepository.FIELD_OTP, getBinding().layoutOtp);
+        AuthFormUi.showMessage(getBinding().rootAuthOtp, AuthErrorText.forResult(result));
+    }
+
+    private void abortExceededAttempts(@NonNull AuthRepository.Result<?> result) {
+        authFlowState.clear();
+        Toast.makeText(this, AuthErrorText.forResult(result), Toast.LENGTH_LONG).show();
+        finish();
+    }
+
+    @Override
+    protected void onStart() {
         super.onStart();
-        handler.post(timer);
+        if (otpMode != null) {
+            timerHandler.post(timerTick);
+        }
     }
 
-    @Override protected void onStop() {
-        handler.removeCallbacks(timer);
+    @Override
+    protected void onStop() {
+        timerHandler.removeCallbacks(timerTick);
         super.onStop();
     }
 
     private void renderTimer() {
-        if (purpose == null) return;
-        long remaining = flow.secondsUntilExpiry();
-        getBinding().tvOtpTimer.setText(remaining == 0
+        if (otpMode == null) {
+            return;
+        }
+        renderExpiryState();
+        renderResendState();
+    }
+
+    private void renderExpiryState() {
+        long remainingSeconds = authFlowState.secondsUntilExpiry();
+        ActivityAuthOtpBinding binding = getBinding();
+        binding.tvOtpTimer.setText(remainingSeconds == 0
                 ? getString(R.string.auth_otp_expired)
-                : getString(R.string.auth_otp_remaining, remaining / 60, remaining % 60));
-        getBinding().btnVerifyOtp.setEnabled(!busy && remaining > 0);
-        long resend = flow.secondsUntilResend();
-        getBinding().btnResendOtp.setEnabled(!busy && resend == 0);
-        getBinding().btnResendOtp.setText(resend > 0
-                ? getResources().getQuantityString(R.plurals.auth_otp_resend_after,
-                        (int) resend, resend)
+                : getString(
+                        R.string.auth_otp_remaining,
+                        remainingSeconds / SECONDS_PER_MINUTE,
+                        remainingSeconds % SECONDS_PER_MINUTE
+                ));
+        boolean verifyBlocked = actionObserver != null
+                && actionObserver.isActionBlocked(otpMode.verifyAction);
+        binding.btnVerifyOtp.setEnabled(!verifyBlocked && remainingSeconds > 0);
+    }
+
+    private void renderResendState() {
+        long resendSeconds = authFlowState.secondsUntilResend();
+        ActivityAuthOtpBinding binding = getBinding();
+        boolean resendBlocked = actionObserver != null
+                && actionObserver.isActionBlocked(AuthActionViewModel.Action.RESEND);
+        binding.btnResendOtp.setEnabled(!resendBlocked && resendSeconds == 0);
+        binding.btnResendOtp.setText(resendSeconds > 0
+                ? getResources().getQuantityString(
+                        R.plurals.auth_otp_resend_after, (int) resendSeconds, resendSeconds)
                 : getString(R.string.auth_otp_resend));
-    }
-
-    private void setBusy(boolean value) { busy = value; renderTimer(); }
-
-    private void verify() {
-        if (busy || flow.secondsUntilExpiry() == 0) return;
-        String otp = FormValidator.getRawText(getBinding().edtOtp);
-        if (!otp.matches("[0-9]{6}")) {
-            getBinding().layoutOtp.setError(getString(R.string.auth_error_otp_format));
-            return;
-        }
-        String challenge = flow.challengeId();
-        if (challenge == null) { finish(); return; }
-        getBinding().layoutOtp.setError(null);
-        if (purpose == AuthFlowState.Purpose.REGISTER) {
-            authViewModel.verifyRegistration(challenge, otp);
-        } else {
-            authViewModel.verifyRecovery(challenge, otp);
-        }
-    }
-
-    private void resend() {
-        if (busy || flow.secondsUntilResend() > 0) return;
-        String challenge = flow.challengeId();
-        if (challenge == null) { finish(); return; }
-        authViewModel.resend(challenge);
-    }
-
-    private void showFailure(AuthRepository.Result<?> result) {
-        if ("OTP_ATTEMPTS_EXCEEDED".equals(result.code)) {
-            flow.clear();
-            Toast.makeText(this, AuthErrorText.forResult(result), Toast.LENGTH_LONG).show();
-            finish();
-            return;
-        }
-        if (result.retryAfterSeconds > 0) flow.deferResend(result.retryAfterSeconds);
-        if (result.hasFieldError("otp"))
-            getBinding().layoutOtp.setError(getString(R.string.auth_error_validation));
-        Snackbar.make(getBinding().rootAuthOtp, AuthErrorText.forResult(result),
-                Snackbar.LENGTH_LONG).show();
     }
 }

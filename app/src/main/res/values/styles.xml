@@ -39,22 +39,6 @@
         <item name="iconTint">@color/color_on_primary</item>
     </style>
 
-    <!-- Welcome Widgets -->
-    <style name="Widget.LearnGraph.Welcome.DotTarget" parent="">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">42dp</item>
-        <item name="android:minWidth">24dp</item>
-        <item name="android:paddingStart">4dp</item>
-        <item name="android:paddingEnd">4dp</item>
-    </style>
-
-    <style name="Widget.LearnGraph.Welcome.Dot" parent="">
-        <item name="android:layout_width">10dp</item>
-        <item name="android:layout_height">10dp</item>
-        <item name="android:layout_gravity">center</item>
-        <item name="android:background">@drawable/bg_welcome_dot</item>
-    </style>
-
     <!-- Text Appearances -->
     <style name="TextAppearance.LearnGraph.Auth.Title" parent="TextAppearance.Material3.HeadlineMedium">
         <item name="android:fontFamily">@font/inter_bold</item>

@@ -1,10 +1,12 @@
 package com.example.ltud.feature.auth;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
@@ -13,17 +15,15 @@ import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.data.repository.AuthRepository;
 import com.example.ltud.databinding.ActivityForgotPasswordBinding;
-import com.google.android.material.snackbar.Snackbar;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
 
-public class ForgotPasswordActivity extends BaseActivity<ActivityForgotPasswordBinding> {
+import java.util.EnumSet;
+
+public final class ForgotPasswordActivity extends BaseActivity<ActivityForgotPasswordBinding> {
     public static final String EXTRA_PREFILL_EMAIL = "com.example.ltud.PREFILL_EMAIL";
 
-    private TextInputLayout layoutEmail;
-    private TextInputEditText edtEmail;
-    private boolean isSubmitting;
+    private AuthFlowState authFlowState;
     private AuthActionViewModel authViewModel;
+    private AuthActionObserver actionObserver;
 
     @NonNull
     @Override
@@ -34,34 +34,73 @@ public class ForgotPasswordActivity extends BaseActivity<ActivityForgotPasswordB
     @Override
     protected void initViews() {
         SystemBarInsets.applyToPadding(getBinding().rootForgotPassword);
-        layoutEmail = getBinding().layoutRecoveryEmail;
-        edtEmail = getBinding().edtRecoveryEmail;
+        authFlowState = AuthFlowState.get();
         authViewModel = new ViewModelProvider(this).get(AuthActionViewModel.class);
     }
 
-    @Override protected void observeData() {
-        authViewModel.state().observe(this, state -> {
-            if (state.phase == AuthActionViewModel.Phase.LOADING
-                    && state.action == AuthActionViewModel.Action.FORGOT) setSubmitting(true);
-            if (state.phase == AuthActionViewModel.Phase.COOLDOWN
-                    && state.action == AuthActionViewModel.Action.FORGOT) setSubmitting(true);
-            if (state.phase == AuthActionViewModel.Phase.IDLE) setSubmitting(false);
-            if (state.phase != AuthActionViewModel.Phase.FINISHED
-                    || state.action != AuthActionViewModel.Action.FORGOT || state.result == null) return;
-            AuthRepository.Result<?> result = state.result;
-            setSubmitting(false);
-            authViewModel.acknowledge();
-            if (result.isSuccess() && result.value instanceof AuthRepository.Challenge) {
-                AuthFlowState.get().begin(AuthFlowState.Purpose.RECOVERY,
-                        (AuthRepository.Challenge) result.value);
-                startActivity(OtpActivity.intent(this, AuthFlowState.Purpose.RECOVERY));
-            } else {
-                if (result.hasFieldError("email"))
-                    layoutEmail.setError(getString(R.string.auth_error_validation));
-                Snackbar.make(getBinding().rootForgotPassword,
-                        AuthErrorText.forResult(result), Snackbar.LENGTH_LONG).show();
-            }
-        });
+    @Override
+    protected void initListeners() {
+        ActivityForgotPasswordBinding binding = getBinding();
+        AuthFormValidator.bindEmailValidation(binding.layoutRecoveryEmail, binding.edtRecoveryEmail);
+        AuthFormUi.bindBackButton(this, binding.getRoot());
+        binding.btnBackToLogin.setOnClickListener(view -> finish());
+        binding.btnSubmitRecovery.setOnClickListener(view -> submitRecovery());
+        binding.btnRecoverySupport.setOnClickListener(view ->
+                AuthFormUi.showMessage(binding.rootForgotPassword, R.string.auth_support_unavailable));
+    }
+
+    private void submitRecovery() {
+        if (actionObserver.isActionBlocked(AuthActionViewModel.Action.FORGOT)) {
+            return;
+        }
+        ActivityForgotPasswordBinding binding = getBinding();
+        binding.layoutRecoveryEmail.setError(null);
+        String email = FormValidator.getTrimmedText(binding.edtRecoveryEmail);
+        Integer emailError = AuthFormValidator.validateEmail(email);
+        if (emailError != null) {
+            AuthFormUi.showFieldError(binding.layoutRecoveryEmail, binding.edtRecoveryEmail, emailError);
+            return;
+        }
+        authViewModel.forgot(email);
+    }
+
+    @Override
+    protected void observeData() {
+        actionObserver = AuthActionObserver.observe(
+                this,
+                authViewModel,
+                EnumSet.of(AuthActionViewModel.Action.FORGOT),
+                new AuthActionObserver.Listener() {
+                    @Override
+                    public void onStatusChanged(@NonNull AuthActionObserver.ActionStatus status) {
+                        getBinding().btnSubmitRecovery.setEnabled(
+                                !status.isActionBlocked(AuthActionViewModel.Action.FORGOT));
+                    }
+
+                    @Override
+                    public void onResult(
+                            @NonNull AuthActionViewModel.Action action,
+                            @NonNull AuthRepository.Result<?> result
+                    ) {
+                        handleRecoveryResult(result);
+                    }
+                }
+        );
+    }
+
+    private void handleRecoveryResult(@NonNull AuthRepository.Result<?> result) {
+        if (result.isSuccess() && result.value instanceof AuthRepository.Challenge) {
+            AuthNavigator.openOtpChallenge(
+                    this,
+                    authFlowState,
+                    AuthFlowState.Purpose.RECOVERY,
+                    (AuthRepository.Challenge) result.value
+            );
+            return;
+        }
+        AuthFormUi.applyServerFieldError(
+                result, AuthRepository.FIELD_EMAIL, getBinding().layoutRecoveryEmail);
+        AuthFormUi.showMessage(getBinding().rootForgotPassword, AuthErrorText.forResult(result));
     }
 
     @Override
@@ -69,43 +108,15 @@ public class ForgotPasswordActivity extends BaseActivity<ActivityForgotPasswordB
         prefillEmailIfProvided(getInitialSavedInstanceState());
     }
 
-    private void prefillEmailIfProvided(Bundle savedInstanceState) {
-        if (savedInstanceState != null) {
+    private void prefillEmailIfProvided(@Nullable Bundle savedInstanceState) {
+        Intent intent = getIntent();
+        if (savedInstanceState != null || intent == null) {
             return;
         }
-        String prefill = getIntent().getStringExtra(EXTRA_PREFILL_EMAIL);
+        String prefill = intent.getStringExtra(EXTRA_PREFILL_EMAIL);
         if (!TextUtils.isEmpty(prefill)) {
-            edtEmail.setText(prefill);
-            edtEmail.setSelection(prefill.length());
+            getBinding().edtRecoveryEmail.setText(prefill);
+            getBinding().edtRecoveryEmail.setSelection(prefill.length());
         }
-    }
-
-    @Override
-    protected void initListeners() {
-        AuthFormValidator.bindEmailValidation(layoutEmail, edtEmail);
-        getBinding().getRoot().findViewById(R.id.btnAuthBack).setOnClickListener(view -> finish());
-        getBinding().btnBackToLogin.setOnClickListener(view -> finish());
-        getBinding().btnSubmitRecovery.setOnClickListener(view -> submitRecovery());
-        getBinding().btnRecoverySupport.setOnClickListener(view ->
-                Snackbar.make(getBinding().rootForgotPassword, R.string.auth_support_unavailable,
-                        Snackbar.LENGTH_LONG).show());
-    }
-
-    private void submitRecovery() {
-        if (isSubmitting) return;
-        layoutEmail.setError(null);
-        String email = FormValidator.getTrimmedText(edtEmail);
-        Integer emailError = AuthFormValidator.validateEmail(email);
-        if (emailError != null) {
-            layoutEmail.setError(getString(emailError));
-            edtEmail.requestFocus();
-            return;
-        }
-        authViewModel.forgot(email);
-    }
-
-    private void setSubmitting(boolean submitting) {
-        isSubmitting = submitting;
-        getBinding().btnSubmitRecovery.setEnabled(!submitting);
     }
 }
