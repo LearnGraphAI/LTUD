@@ -121,20 +121,30 @@ public final class AuthSessionStore {
     private final KeyValueStore store;
     private final TokenProtector protector;
     private final SharedPreferences guestStore;
+    private final BiometricVault biometricVault;
+    private static TokenPair unlockedBiometricPair;
+    private static TokenPair pendingBiometricPair;
     private static final Object GUEST_LOCK = new Object();
 
     public AuthSessionStore(@NonNull Context context) {
+        this(context, true);
+    }
+
+    @androidx.annotation.VisibleForTesting
+    public AuthSessionStore(@NonNull Context context, boolean manageBiometricKeystoreKey) {
         store = new SharedPrefsKeyValueStore(context.getApplicationContext()
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE));
         protector = new AndroidKeystoreTokenProtector();
         guestStore = context.getApplicationContext().getSharedPreferences(
                 "learngraph_guest_credential", Context.MODE_PRIVATE);
+        biometricVault = new BiometricVault(context, manageBiometricKeystoreKey);
     }
 
     AuthSessionStore(@NonNull KeyValueStore store, @NonNull TokenProtector protector) {
         this.store = store;
         this.protector = protector;
         guestStore = null;
+        biometricVault = null;
     }
 
     public static final class GuestCredential {
@@ -219,6 +229,11 @@ public final class AuthSessionStore {
         if (user.userId.isEmpty() || pair.accessToken.isEmpty() || pair.refreshToken.isEmpty()) {
             return false;
         }
+        if (biometricVault != null && biometricVault.isEnabled()
+                && !user.userId.equals(biometricVault.userId())) {
+            biometricVault.clear();
+            unlockedBiometricPair = null;
+        }
         try {
             JSONObject payload = new JSONObject()
                     .put("user_id", user.userId)
@@ -228,6 +243,13 @@ public final class AuthSessionStore {
                     .put("access_expires_at", pair.accessExpiresAt.toEpochMilli())
                     .put("refresh_expires_at", pair.refreshExpiresAt.toEpochMilli());
             ProtectedPayload encrypted = protector.protect(payload.toString());
+            if (biometricVault != null && biometricVault.isEnabled()) {
+                if (!user.userId.equals(biometricVault.userId())
+                        || !biometricVault.update(user.userId, payload.toString())) return false;
+                unlockedBiometricPair = pair;
+                pendingBiometricPair = null;
+                return true;
+            }
             if (encrypted == null) return false;
             store.putString(KEY_USER_ID, user.userId);
             store.putString(KEY_EMAIL, user.email);
@@ -241,6 +263,7 @@ public final class AuthSessionStore {
 
     @Nullable
     public synchronized TokenPair getTokenPair() {
+        if (biometricVault != null && biometricVault.isEnabled()) return unlockedBiometricPair;
         String iv = store.getString(KEY_PAIR_IV);
         String cipher = store.getString(KEY_ENCRYPTED_PAIR);
         if (iv == null || cipher == null) return null;
@@ -314,15 +337,104 @@ public final class AuthSessionStore {
     }
 
     public boolean isBiometricLoginEnabled() {
-        return store.getBoolean(KEY_BIOMETRIC_ENABLED, false);
+        return biometricVault != null && biometricVault.isEnabled();
     }
 
-    public void setBiometricLoginEnabled(boolean enabled) {
-        store.putBoolean(KEY_BIOMETRIC_ENABLED, enabled);
+    public synchronized boolean setBiometricLoginEnabled(boolean enabled) {
+        if (enabled) return isBiometricLoginEnabled();
+        if (biometricVault == null || !biometricVault.isEnabled()) return true;
+        TokenPair pair = unlockedBiometricPair;
+        SessionInfo user = getTokenUser();
+        if (pair == null || user == null) return false;
+        try {
+            JSONObject payload = new JSONObject()
+                    .put("user_id", user.userId)
+                    .put("access", pair.accessToken)
+                    .put("refresh", pair.refreshToken)
+                    .put("access_expires_at", pair.accessExpiresAt.toEpochMilli())
+                    .put("refresh_expires_at", pair.refreshExpiresAt.toEpochMilli());
+            ProtectedPayload encrypted = protector.protect(payload.toString());
+            if (encrypted == null || !biometricVault.disable(encrypted.ivBase64,
+                    encrypted.cipherBase64)) return false;
+            unlockedBiometricPair = null;
+            pendingBiometricPair = null;
+            return true;
+        } catch (JSONException ignored) { return false; }
+    }
+
+    public synchronized boolean enableBiometric(@NonNull Cipher authenticatedCipher) {
+        if (biometricVault == null || getTokenPair() == null) return false;
+        String raw = protector.unprotect(new ProtectedPayload(
+                store.getString(KEY_PAIR_IV), store.getString(KEY_ENCRYPTED_PAIR)));
+        String userId = store.getString(KEY_USER_ID);
+        if (raw == null || userId == null || !biometricVault.enable(userId, raw, authenticatedCipher)) return false;
+        unlockedBiometricPair = getOrdinaryTokenPair(raw, userId);
+        return true;
+    }
+
+    @Nullable public synchronized TokenPair unlockBiometric(@NonNull Cipher authenticatedCipher) {
+        if (biometricVault == null || !biometricVault.isEnabled()
+                || pendingBiometricPair != null) return null;
+        String raw = biometricVault.unlock(authenticatedCipher);
+        TokenPair pair = raw == null ? null : getOrdinaryTokenPair(raw, biometricVault.userId());
+        pendingBiometricPair = pair;
+        return pair;
+    }
+
+    @Nullable public synchronized TokenPair getPendingBiometricPair() { return pendingBiometricPair; }
+
+    @Nullable public synchronized SessionInfo getPendingBiometricUser() {
+        if (pendingBiometricPair == null) return null;
+        return new SessionInfo(valueOrEmpty(store.getString(KEY_USER_ID)),
+                valueOrEmpty(store.getString(KEY_EMAIL)),
+                valueOrEmpty(store.getString(KEY_DISPLAY_NAME)),
+                valueOrEmpty(store.getString(KEY_PROVIDER)));
+    }
+
+    public synchronized void discardPendingBiometricPair() {
+        pendingBiometricPair = null;
+        if (unlockedBiometricPair == null && biometricVault != null) biometricVault.lock();
+    }
+
+    @androidx.annotation.VisibleForTesting
+    public synchronized void lockBiometricForTest() {
+        unlockedBiometricPair = null;
+        discardPendingBiometricPair();
+    }
+
+    @Nullable private TokenPair getOrdinaryTokenPair(String raw, String userId) {
+        try {
+            JSONObject payload = new JSONObject(raw);
+            if (!payload.optString("user_id").equals(userId)) return null;
+            return new TokenPair(payload.getString("access"), payload.getString("refresh"),
+                    Instant.ofEpochMilli(payload.getLong("access_expires_at")),
+                    Instant.ofEpochMilli(payload.getLong("refresh_expires_at")));
+        } catch (Exception ignored) { return null; }
+    }
+
+    public boolean hasBiometricCredential() {
+        return biometricVault != null && biometricVault.isEnabled();
+    }
+
+    public synchronized void clearBiometricCredential() {
+        if (biometricVault != null) biometricVault.clear();
+        unlockedBiometricPair = null;
+        pendingBiometricPair = null;
+    }
+
+    @Nullable public Cipher biometricEncryptionCipher() throws Exception {
+        return biometricVault == null ? null : biometricVault.encryptionCipher();
+    }
+
+    @Nullable public Cipher biometricDecryptionCipher() throws Exception {
+        return biometricVault == null ? null : biometricVault.decryptionCipher();
     }
 
     public synchronized void clearSession() {
+        if (biometricVault != null) biometricVault.clear();
         store.removeAll();
+        unlockedBiometricPair = null;
+        pendingBiometricPair = null;
     }
 
     private static final class SharedPrefsKeyValueStore implements KeyValueStore {

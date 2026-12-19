@@ -378,7 +378,12 @@ public class ProfileActivity extends AppCompatActivity {
             return;
         }
         if (!isChecked) {
-            authSessionStore.setBiometricLoginEnabled(false);
+            if (!authSessionStore.setBiometricLoginEnabled(false)) {
+                suppressSwitchCallbacks = true;
+                switchBiometricLogin.setChecked(true);
+                suppressSwitchCallbacks = false;
+                showFeedback(R.string.auth_biometric_unavailable);
+            }
             return;
         }
         BiometricAuthHelper.Capability capability = BiometricAuthHelper.checkCapability(this);
@@ -392,12 +397,26 @@ public class ProfileActivity extends AppCompatActivity {
             showFeedback(R.string.profile_biometric_unsupported);
             return;
         }
-        if (appPreferences.isGuestSelected() || !authSessionStore.hasBoundCredential()) {
+        if (appPreferences.isGuestSelected() || authSessionStore.getTokenPair() == null) {
             revertBiometricSwitch();
             showFeedback(R.string.profile_biometric_requires_account);
             return;
         }
-        authSessionStore.setBiometricLoginEnabled(true);
+        BiometricAuthHelper.authenticate(this, authSessionStore, true,
+                getString(R.string.auth_biometric_prompt_title),
+                getString(R.string.auth_biometric_prompt_subtitle),
+                getString(R.string.auth_biometric_fallback),
+                new BiometricAuthHelper.Callback() {
+                    @Override public void onSuccess() { renderSettings(); }
+                    @Override public void onNotEnrolled() { revertBiometricSwitch(); showFeedback(R.string.profile_biometric_not_enrolled); }
+                    @Override public void onUnavailable(BiometricAuthHelper.Capability capability) { revertBiometricSwitch(); showFeedback(R.string.profile_biometric_unsupported); }
+                    @Override public void onNoBoundCredential() { revertBiometricSwitch(); showFeedback(R.string.profile_biometric_requires_account); }
+                    @Override public void onSetupFailure() { revertBiometricSwitch(); showFeedback(R.string.profile_biometric_setup_failed); }
+                    @Override public void onCredentialInvalidated() { revertBiometricSwitch(); showFeedback(R.string.auth_biometric_invalidated); }
+                    @Override public void onLockout(CharSequence message) { revertBiometricSwitch(); showFeedback(R.string.auth_biometric_lockout); }
+                    @Override public void onCancelledOrFallback() { revertBiometricSwitch(); }
+                    @Override public void onError(CharSequence message) { revertBiometricSwitch(); showFeedback(R.string.auth_biometric_unavailable); }
+                });
     }
 
     private void revertBiometricSwitch() {

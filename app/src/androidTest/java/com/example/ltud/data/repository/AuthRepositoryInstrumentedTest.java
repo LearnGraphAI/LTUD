@@ -4,11 +4,13 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.SharedPreferences;
+import android.util.Base64;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -29,13 +31,125 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
+
 @RunWith(AndroidJUnit4.class)
 public class AuthRepositoryInstrumentedTest {
+    private static final byte[] TEST_WRAP_KEY = new byte[32];
+
+    private static Cipher testWrapCipher() throws Exception {
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(TEST_WRAP_KEY, "AES"));
+        return cipher;
+    }
+
+    private static Cipher testUnwrapCipher(TestContext context) throws Exception {
+        String encodedIv = context.getSharedPreferences("learngraph_auth_session", Context.MODE_PRIVATE)
+                .getString("wrap_iv", "");
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(TEST_WRAP_KEY, "AES"),
+                new GCMParameterSpec(128, Base64.decode(encodedIv, Base64.NO_WRAP)));
+        return cipher;
+    }
+
+    @Test public void passwordAccountSwitchReplacesLockedBiometricVault() throws Exception {
+        TestContext context = new TestContext();
+        AuthSessionStore store = new AuthSessionStore(context, false);
+        AuthSessionStore.SessionInfo first = new AuthSessionStore.SessionInfo(
+                "user-1", "first@example.com", "First", "EMAIL");
+        AuthRepository repository = repository(context, store, connection -> {
+            String second = "{" + CREATED + "\"id\":\"user-2\",\"email\":\"second@example.com\","
+                    + "\"full_name\":\"Second\",\"auth_provider\":\"EMAIL\"}";
+            return reply(200, "LOGIN_SUCCESS", "{\"user\":" + second
+                    + ",\"access_token\":\"second-access\",\"refresh_token\":\"second-refresh\","
+                    + "\"token_type\":\"Bearer\",\"expires_in\":900,\"refresh_expires_in\":604800}");
+        });
+        try {
+            assertTrue(store.saveTokenPair(first, new AuthSessionStore.TokenPair(
+                    "first-access", "first-refresh", Instant.now().plusSeconds(900),
+                    Instant.now().plusSeconds(604800))));
+            assertTrue(store.enableBiometric(testWrapCipher()));
+            store.lockBiometricForTest();
+            assertNull(store.getTokenPair());
+            assertTrue(AuthRepositoryInstrumentedTest.<Void>await(callback ->
+                    repository.login("second@example.com", "password8", callback)).isSuccess());
+            assertFalse(store.hasBiometricCredential());
+            assertEquals("user-2", store.getTokenUser().userId);
+            assertEquals("second-refresh", store.getTokenPair().refreshToken);
+        } finally { store.clearSession(); }
+    }
+
+    @Test public void revokedBiometricRefreshClearsVaultAndPendingSession() throws Exception {
+        TestContext context = new TestContext();
+        AuthSessionStore store = new AuthSessionStore(context, false);
+        AuthSessionStore.SessionInfo user = new AuthSessionStore.SessionInfo(
+                "user-1", "first@example.com", "First", "EMAIL");
+        AuthRepository repository = repository(context, store, connection ->
+                reply(401, "TOKEN_REVOKED", "null"));
+        try {
+            assertTrue(store.saveTokenPair(user, new AuthSessionStore.TokenPair(
+                    "first-access", "first-refresh", Instant.now().plusSeconds(900),
+                    Instant.now().plusSeconds(604800))));
+            assertTrue(store.enableBiometric(testWrapCipher()));
+            store.lockBiometricForTest();
+            assertNotNull(store.unlockBiometric(testUnwrapCipher(context)));
+            assertNull(store.getTokenPair());
+            assertFalse(await(repository::restoreBiometric).isSuccess());
+            assertFalse(store.hasBiometricCredential());
+            assertNull(store.getPendingBiometricPair());
+            assertNull(store.getTokenPair());
+        } finally { store.clearSession(); }
+    }
+
+    @Test public void duplicateBiometricRestoreSendsOnlyOneRefresh() throws Exception {
+        TestContext context = new TestContext();
+        AuthSessionStore store = new AuthSessionStore(context, false);
+        AuthSessionStore.SessionInfo user = new AuthSessionStore.SessionInfo(
+                "user-1", "first@example.com", "First", "EMAIL");
+        CountDownLatch refreshStarted = new CountDownLatch(1);
+        CountDownLatch releaseRefresh = new CountDownLatch(1);
+        CountDownLatch firstFinished = new CountDownLatch(1);
+        AtomicInteger refreshCount = new AtomicInteger();
+        AtomicReference<AuthRepository.Result<Void>> firstResult = new AtomicReference<>();
+        AuthRepository repository = repository(context, store, connection -> {
+            refreshCount.incrementAndGet();
+            refreshStarted.countDown();
+            try { releaseRefresh.await(5, TimeUnit.SECONDS); }
+            catch (InterruptedException error) { Thread.currentThread().interrupt(); }
+            return reply(200, "TOKEN_REFRESHED", ROTATED);
+        });
+        try {
+            assertTrue(store.saveTokenPair(user, new AuthSessionStore.TokenPair(
+                    "first-access", "first-refresh", Instant.now().plusSeconds(900),
+                    Instant.now().plusSeconds(604800))));
+            assertTrue(store.enableBiometric(testWrapCipher()));
+            store.lockBiometricForTest();
+            assertNotNull(store.unlockBiometric(testUnwrapCipher(context)));
+            AuthSessionStore.TokenPair firstPending = store.getPendingBiometricPair();
+            repository.restoreBiometric(result -> { firstResult.set(result); firstFinished.countDown(); });
+            assertTrue(refreshStarted.await(5, TimeUnit.SECONDS));
+            assertNull(store.unlockBiometric(testUnwrapCipher(context)));
+            assertSame(firstPending, store.getPendingBiometricPair());
+            assertEquals("RESTORE_IN_PROGRESS", await(repository::restoreBiometric).code);
+            releaseRefresh.countDown();
+            assertTrue(firstFinished.await(5, TimeUnit.SECONDS));
+            assertTrue(firstResult.get().isSuccess());
+            assertEquals(1, refreshCount.get());
+            assertEquals("new-refresh", store.getTokenPair().refreshToken);
+        } finally {
+            releaseRefresh.countDown();
+            store.clearSession();
+        }
+    }
+
     private static final String CREATED = "\"created_at\":\"2023-11-14T22:13:20.000Z\",";
     private static final String USER = "{" + CREATED + "\"id\":\"user-1\",\"full_name\":\"Student\","
             + "\"email\":\"student@example.com\",\"auth_provider\":\"EMAIL\"}";

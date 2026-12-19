@@ -95,6 +95,7 @@ public final class AuthRepository {
     private final Object sessionLock = new Object();
     private long generation;
     @Nullable private CompletableFuture<Boolean> refreshFlight;
+    @Nullable private Object biometricRestoreFlight;
     private long refreshRetryAt;
 
     private AuthRepository(Context context) {
@@ -262,6 +263,8 @@ public final class AuthRepository {
                     now.plusSeconds(accessTtl), now.plusSeconds(refreshTtl));
             synchronized (sessionLock) {
                 if (started != generation) return Result.fail("SESSION_CHANGED", 0, 0);
+                session.clearSession();
+                biometricRestoreFlight = null;
                 if (!session.saveTokenPair(info, pair)) return Result.fail("STORAGE_ERROR", 0, 0);
                 generation++;
                 refreshRetryAt = 0;
@@ -371,6 +374,60 @@ public final class AuthRepository {
         }, callback);
     }
 
+    public void restoreBiometric(Callback<Void> callback) {
+        execute(() -> {
+            AuthSessionStore.TokenPair pending;
+            AuthSessionStore.SessionInfo user;
+            long started;
+            Object flight = new Object();
+            synchronized (sessionLock) {
+                pending = session.getPendingBiometricPair();
+                user = session.getPendingBiometricUser();
+                started = generation;
+                if (pending == null || user == null) return Result.fail("UNAUTHORIZED", 401, 0);
+                if (biometricRestoreFlight != null) return Result.fail("RESTORE_IN_PROGRESS", 0, 0);
+                biometricRestoreFlight = flight;
+            }
+            try {
+                ApiResponse<Object> response = client.call("POST", "/auth/refresh", null,
+                        pending.refreshToken);
+                synchronized (sessionLock) {
+                    if (started != generation || pending != session.getPendingBiometricPair())
+                        return Result.fail("SESSION_CHANGED", 0, 0);
+                    if (!response.is(200, "TOKEN_REFRESHED")) {
+                        if (response.status == 401) signOutLocalLocked();
+                        return unexpected(response);
+                    }
+                    JSONObject data = response.objectData();
+                    if (data == null || data.optString("access_token", "").isEmpty()
+                            || data.optString("refresh_token", "").isEmpty()
+                            || data.optInt("expires_in", 0) <= 0
+                            || data.optInt("refresh_expires_in", 0) <= 0) {
+                        signOutLocalLocked();
+                        return Result.fail("UNEXPECTED_RESPONSE", response.status, 0);
+                    }
+                    Instant now = Instant.now();
+                    boolean saved = session.saveTokenPair(user, new AuthSessionStore.TokenPair(
+                            data.getString("access_token"), data.getString("refresh_token"),
+                            now.plusSeconds(data.getInt("expires_in")),
+                            now.plusSeconds(data.getInt("refresh_expires_in"))));
+                    if (!saved) {
+                        signOutLocalLocked();
+                        return Result.fail("STORAGE_ERROR", 0, 0);
+                    }
+                    generation++;
+                    return Result.ok(null);
+                }
+            } finally {
+                synchronized (sessionLock) {
+                    if (biometricRestoreFlight == flight) biometricRestoreFlight = null;
+                    if (pending == session.getPendingBiometricPair())
+                        session.discardPendingBiometricPair();
+                }
+            }
+        }, callback);
+    }
+
     public <T> void executeAuthorized(@NonNull String method, @NonNull String path,
                                       @Nullable JSONObject body, @NonNull AuthorizedMapper<T> mapper,
                                       @NonNull Callback<T> callback) {
@@ -464,6 +521,7 @@ public final class AuthRepository {
     private void signOutLocalLocked() {
         generation++;
         refreshRetryAt = 0;
+        biometricRestoreFlight = null;
         session.clearSession();
         preferences.clearSession();
         preferences.clearAuthenticatedProfile();

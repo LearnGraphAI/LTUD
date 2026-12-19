@@ -4,7 +4,7 @@ This is the complete local functional baseline for the nine project modules. The
 
 ## M0 — Auth and profile (P0)
 - RegisterActivity: full name, email, password and confirmation, minimum 8 characters, inline errors; optional university/major/year. OTP/email activation follows API_CONTRACT.md.
-- LoginActivity: email/password, show/hide, Remember Me (secure session), Guest Mode; Google Sign-In extension P3. Enter Main only with a valid session or explicit guest choice.
+- LoginActivity: email/password, show/hide, Remember Me (secure session), Guest Mode, and strong biometric restoration when enabled. Biometric login decrypts the locally protected refresh token and rotates it through `/auth/refresh` before entering Main. Enter Main only with a valid session or explicit guest choice.
 - ForgotPasswordActivity: email, resend OTP after 60 seconds, verification and new password. Never fake OTP.
 - ProfileActivity: avatar, full name, university/major, password change (old/new/confirmation), logout confirmation, explicit confirmation for account deletion.
 - Acceptance: validation, loading/error, no cross-user access, no back navigation into protected screens after logout. See API_CONTRACT for missing endpoints.

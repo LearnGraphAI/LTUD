@@ -181,6 +181,7 @@
             android:text="@string/auth_login_button" />
 
         <LinearLayout
+            android:id="@+id/rowBiometricAuth"
             android:layout_width="match_parent"
             android:layout_height="64dp"
             android:layout_marginTop="16dp"
@@ -188,7 +189,8 @@
             android:elevation="1dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="12dp">
+            android:padding="12dp"
+            android:visibility="gone">
 
             <ImageView
                 android:layout_width="40dp"

@@ -5,7 +5,6 @@ import android.widget.Toast;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.CancellationSignal;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.View;
@@ -43,7 +42,6 @@ public class LoginActivity extends AppCompatActivity {
     private AuthRepository authRepository;
     private AuthActionViewModel authViewModel;
     private GoogleEduAuthManager googleEduAuthManager;
-    private CancellationSignal biometricCancelSignal;
     private boolean isSubmitting;
     private Runnable pendingLocalNetworkAction;
     private ActivityResultLauncher<String> localNetworkPermissionLauncher;
@@ -58,7 +56,10 @@ public class LoginActivity extends AppCompatActivity {
                     if (granted && action != null) action.run();
                     else if (!granted && new AppPreferences(getApplicationContext()).isGuestSelected()) {
                         navigateToMainCleared();
-                    } else if (!granted) showLocalNetworkPermissionMessage();
+                    } else if (!granted) {
+                        if (authSessionStore != null) authSessionStore.discardPendingBiometricPair();
+                        showLocalNetworkPermissionMessage();
+                    }
                 });
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
@@ -68,6 +69,7 @@ public class LoginActivity extends AppCompatActivity {
         googleEduAuthManager = new GoogleEduAuthManager();
         initViews();
         setupListeners();
+        renderBiometricAvailability();
         authViewModel.state().observe(this, state -> {
             if (state.phase == AuthActionViewModel.Phase.LOADING
                     && state.action == AuthActionViewModel.Action.LOGIN) setSubmitting(true);
@@ -90,15 +92,6 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
-    @Override
-    protected void onStop() {
-        if (biometricCancelSignal != null) {
-            biometricCancelSignal.cancel();
-            biometricCancelSignal = null;
-        }
-        super.onStop();
-    }
-
     private void initViews() {
         rootLogin = findViewById(R.id.rootLogin);
         SystemBarInsets.applyToPadding(rootLogin);
@@ -108,6 +101,17 @@ public class LoginActivity extends AppCompatActivity {
         edtPassword = findViewById(R.id.edtLoginPassword);
         btnSubmitLogin = findViewById(R.id.btnSubmitLogin);
         cardLoginGoogle = findViewById(R.id.cardLoginGoogle);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (authSessionStore != null) renderBiometricAvailability();
+    }
+
+    private void renderBiometricAvailability() {
+        findViewById(R.id.rowBiometricAuth).setVisibility(authSessionStore.hasBiometricCredential()
+                && BiometricAuthHelper.checkCapability(this) == BiometricAuthHelper.Capability.AVAILABLE
+                ? View.VISIBLE : View.GONE);
     }
 
     private void setupListeners() {
@@ -128,25 +132,29 @@ public class LoginActivity extends AppCompatActivity {
         if (isSubmitting) {
             return;
         }
-        BiometricAuthHelper.PromptSpec promptSpec = new BiometricAuthHelper.PromptSpec(
+        BiometricAuthHelper.authenticate(this, authSessionStore, false,
                 getString(R.string.auth_biometric_prompt_title),
                 getString(R.string.auth_biometric_prompt_subtitle),
-                getString(R.string.auth_biometric_fallback)
-        );
-        biometricCancelSignal = BiometricAuthHelper.authenticate(
-                this,
-                authSessionStore,
-                promptSpec,
+                getString(R.string.auth_biometric_fallback),
                 new BiometricAuthHelper.Callback() {
                     @Override
-                    public void onSuccess(AuthSessionStore.SessionInfo session) {
+                    public void onSuccess() {
                         runWithLocalNetworkAccess(() -> {
                             setSubmitting(true);
-                            authRepository.me(result -> {
+                            authRepository.restoreBiometric(result -> {
                                 if (isDestroyed()) return;
-                                setSubmitting(false);
-                                if (result.isSuccess()) navigateToMainCleared();
-                                else showMessage(AuthErrorText.forResult(result));
+                                if (!result.isSuccess()) {
+                                    setSubmitting(false);
+                                    renderBiometricAvailability();
+                                    showMessage(AuthErrorText.forResult(result));
+                                    return;
+                                }
+                                authRepository.me(meResult -> {
+                                    if (isDestroyed()) return;
+                                    setSubmitting(false);
+                                    if (meResult.isSuccess()) navigateToMainCleared();
+                                    else showMessage(AuthErrorText.forResult(meResult));
+                                });
                             });
                         });
                     }
@@ -163,7 +171,17 @@ public class LoginActivity extends AppCompatActivity {
 
                     @Override
                     public void onNoBoundCredential() {
+                        renderBiometricAvailability();
                         showMessage(R.string.auth_biometric_no_credential);
+                    }
+
+                    @Override public void onSetupFailure() {
+                        showMessage(R.string.profile_biometric_setup_failed);
+                    }
+
+                    @Override public void onCredentialInvalidated() {
+                        renderBiometricAvailability();
+                        showMessage(R.string.auth_biometric_invalidated);
                     }
 
                     @Override
@@ -178,7 +196,8 @@ public class LoginActivity extends AppCompatActivity {
 
                     @Override
                     public void onError(CharSequence message) {
-                        Snackbar.make(rootLogin,
+                        if (message.length() == 0) showMessage(R.string.auth_biometric_unavailable);
+                        else Snackbar.make(rootLogin,
                                 getString(R.string.auth_biometric_error_format, message),
                                 Snackbar.LENGTH_LONG).show();
                     }
@@ -201,6 +220,7 @@ public class LoginActivity extends AppCompatActivity {
     private void setSubmitting(boolean submitting) {
         isSubmitting = submitting;
         btnSubmitLogin.setEnabled(!submitting);
+        findViewById(R.id.btnBiometricAuth).setEnabled(!submitting);
         cardLoginGoogle.setEnabled(!submitting);
         findViewById(R.id.btnContinueGuest).setEnabled(!submitting);
     }

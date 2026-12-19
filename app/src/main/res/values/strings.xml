@@ -149,6 +149,7 @@
     <string name="auth_biometric_prompt_subtitle">Xác thực bằng vân tay hoặc khuôn mặt để mở khóa phiên học</string>
     <string name="auth_biometric_fallback">Dùng mật khẩu</string>
     <string name="auth_biometric_no_credential">Chưa có phiên tài khoản được liên kết. Vui lòng đăng nhập và bật sinh trắc học trong Cài đặt.</string>
+    <string name="auth_biometric_invalidated">Thiết lập sinh trắc học đã thay đổi. Vui lòng đăng nhập bằng mật khẩu và bật lại sinh trắc học.</string>
     <string name="auth_biometric_not_enrolled">Thiết bị chưa cài đặt vân tay hoặc khuôn mặt.</string>
     <string name="auth_biometric_lockout">Xác thực sinh trắc học tạm bị khóa. Vui lòng đăng nhập bằng mật khẩu.</string>
     <string name="auth_biometric_cancelled">Đã hủy xác thực sinh trắc học. Bạn có thể đăng nhập bằng mật khẩu.</string>
@@ -637,6 +638,7 @@
     <string name="profile_language_en">English</string>
     <string name="profile_biometric_title">Đăng nhập sinh trắc học</string>
     <string name="profile_biometric_requires_account">Vui lòng đăng nhập bằng tài khoản (không phải chế độ Khách) trước khi bật sinh trắc học.</string>
+    <string name="profile_biometric_setup_failed">Không thể thiết lập sinh trắc học hoặc lưu phiên an toàn. Vui lòng thử lại.</string>
     <string name="profile_biometric_not_enrolled">Thiết bị chưa thiết lập vân tay hoặc nhận diện khuôn mặt.</string>
     <string name="profile_biometric_unsupported">Thiết bị không hỗ trợ xác thực sinh trắc học.</string>
     <string name="profile_guest_affiliation">Chế độ Khách</string>

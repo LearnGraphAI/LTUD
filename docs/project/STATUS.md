@@ -1,5 +1,13 @@
 # Project status
 
+## Biometric login implementation
+
+- AndroidX Biometric 1.4.0, strong biometric CryptoObject prompts, and an authentication-bound Keystore vault protect the refresh token. Settings enables the vault after a successful prompt. Login unlocks it, rotates the refresh token through the existing Backend endpoint, then checks `/auth/me`.
+- Vault activation removes the ordinary persisted token pair in the same preference commit. Disabling atomically restores the ordinary encrypted pair while deleting vault ciphertext. Rotated tokens replace vault ciphertext. Process restart locks protected session access until biometric restoration. Password login and explicit logout clear the vault.
+- `:app:testDebugUnitTest`, `:app:assembleDebug`, and `:app:assembleDebugAndroidTest` passed. Controlled-cipher instrumentation cases for account switching and revoked refresh were built but have not been run on the emulator. Live biometric behavior is tracked separately from these tests.
+- Abandoned biometric setup keys are replaced before a new enrollment attempt. Concurrent biometric restoration claims one refresh request so a duplicate prompt or tap cannot replay the rotating refresh token. A controlled-cipher duplicate-restore instrumentation case was built but has not been run on the emulator.
+- Settings reports biometric setup or secure-storage failure separately from a missing account session. Login reports invalidated biometric credentials with password re-enrollment guidance and hides an unusable fingerprint action.
+
 ## Subject card inline editing
 
 - Authenticated subject cards expand in place on long press. The editor supports name, code, description and `color_hex`, with Cancel and Save controls. The existing delete confirmation remains reachable from the card's delete icon.

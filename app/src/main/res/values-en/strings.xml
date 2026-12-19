@@ -149,6 +149,7 @@
     <string name="auth_biometric_prompt_subtitle">Verify using fingerprint or face recognition to unlock your session</string>
     <string name="auth_biometric_fallback">Use password</string>
     <string name="auth_biometric_no_credential">No bound account session found. Sign in and enable biometrics in Settings first.</string>
+    <string name="auth_biometric_invalidated">Your biometric setup has changed. Sign in with your password and enable biometrics again.</string>
     <string name="auth_biometric_not_enrolled">No fingerprint or face biometrics are enrolled on this device.</string>
     <string name="auth_biometric_lockout">Biometric authentication is temporarily locked. Please sign in with your password.</string>
     <string name="auth_biometric_cancelled">Biometric authentication cancelled. You can sign in with your password.</string>
@@ -637,6 +638,7 @@
     <string name="profile_language_en">English</string>
     <string name="profile_biometric_title">Biometric login</string>
     <string name="profile_biometric_requires_account">Please sign in with an account (not Guest mode) before enabling biometric login.</string>
+    <string name="profile_biometric_setup_failed">Could not set up biometrics or securely save your session. Please try again.</string>
     <string name="profile_biometric_not_enrolled">No fingerprint or face biometrics are enrolled on this device.</string>
     <string name="profile_biometric_unsupported">This device does not support biometric authentication.</string>
     <string name="profile_guest_affiliation">Guest Mode</string>
