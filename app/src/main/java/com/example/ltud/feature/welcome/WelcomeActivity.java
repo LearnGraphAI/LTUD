@@ -6,6 +6,10 @@ import android.os.Bundle;
 import android.text.SpannableString;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -16,6 +20,8 @@ import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 
 import com.example.ltud.R;
+import com.example.ltud.core.components.DotIndicatorView;
+import com.example.ltud.core.components.KnowledgeGraph2DView;
 import com.example.ltud.core.components.KnowledgeGraphData;
 import com.example.ltud.core.components.KnowledgeGraphHelper;
 import com.example.ltud.core.components.SampleKnowledgeGraphData;
@@ -24,12 +30,9 @@ import com.example.ltud.core.security.LocalNetworkPermissionHelper;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.core.ui.TextSpanHelper;
 import com.example.ltud.data.repository.AuthRepository;
-import com.example.ltud.databinding.ActivityWelcomeBinding;
-import com.example.ltud.databinding.ComponentWelcomeFooterBinding;
-import com.example.ltud.databinding.ComponentWelcomeVisualsBinding;
-import com.example.ltud.databinding.ItemWelcomeFeatureBinding;
 import com.example.ltud.feature.auth.LoginActivity;
 import com.example.ltud.feature.home.MainActivity;
+import com.google.android.material.button.MaterialButton;
 
 /**
  * Three-step onboarding screen. Extends {@link AppCompatActivity} directly rather than
@@ -60,11 +63,18 @@ public class WelcomeActivity extends AppCompatActivity {
         LOGIN
     }
 
-    private ActivityWelcomeBinding binding;
-    private ComponentWelcomeVisualsBinding visualsBinding;
+    private ScrollView welcomeContent;
+    private TextView tvTitle;
+    private TextView tvDescription;
+    private LinearLayout layoutFeatures;
+    private MaterialButton btnSkip;
+    private DotIndicatorView dotIndicator;
+    private MaterialButton btnNext;
+    private MaterialButton btnBack;
+    private MaterialButton btnLogin;
     private KnowledgeGraphHelper graphHelper;
     private View[] stepVisuals;
-    private ItemWelcomeFeatureBinding[] featureRows;
+    private FeatureRowViews[] featureRows;
 
     private String[] stepTitles;
     private String[] stepDescriptions;
@@ -102,13 +112,20 @@ public class WelcomeActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        if (binding != null) {
-            binding.welcomeFooter.dotIndicator.setOnDotSelectedListener(null);
-            binding = null;
-            visualsBinding = null;
-            stepVisuals = null;
-            featureRows = null;
+        if (dotIndicator != null) {
+            dotIndicator.setOnDotSelectedListener(null);
+            dotIndicator = null;
         }
+        welcomeContent = null;
+        tvTitle = null;
+        tvDescription = null;
+        layoutFeatures = null;
+        btnSkip = null;
+        btnNext = null;
+        btnBack = null;
+        btnLogin = null;
+        stepVisuals = null;
+        featureRows = null;
         if (graphHelper != null) {
             graphHelper.release();
             graphHelper = null;
@@ -178,10 +195,20 @@ public class WelcomeActivity extends AppCompatActivity {
     }
 
     private void initViews() {
-        binding = ActivityWelcomeBinding.inflate(getLayoutInflater());
-        visualsBinding = ComponentWelcomeVisualsBinding.bind(binding.welcomeVisualContainer);
-        setContentView(binding.getRoot());
-        SystemBarInsets.applyToPadding(binding.rootWelcome);
+        setContentView(R.layout.activity_welcome);
+        View rootWelcome = findViewById(R.id.rootWelcome);
+        SystemBarInsets.applyToPadding(rootWelcome);
+
+        welcomeContent = findViewById(R.id.welcomeContent);
+        tvTitle = findViewById(R.id.tvTitle);
+        tvDescription = findViewById(R.id.tvDescription);
+        layoutFeatures = findViewById(R.id.layoutFeatures);
+        btnSkip = findViewById(R.id.btnSkip);
+        dotIndicator = findViewById(R.id.dotIndicator);
+        btnNext = findViewById(R.id.btnNext);
+        btnBack = findViewById(R.id.btnBack);
+        btnLogin = findViewById(R.id.btnLogin);
+
         initVisualPreviews();
         initFeatureRows();
         styleLoginLink();
@@ -189,29 +216,33 @@ public class WelcomeActivity extends AppCompatActivity {
 
     private void initVisualPreviews() {
         stepVisuals = new View[] {
-                visualsBinding.welcomeGraphPreviewContainer,
-                visualsBinding.socraticPreview,
-                visualsBinding.roadmapPreview
+                findViewById(R.id.welcomeGraphPreviewContainer),
+                findViewById(R.id.socraticPreview),
+                findViewById(R.id.roadmapPreview)
         };
         for (View visual : stepVisuals) {
             visual.setClipToOutline(true);
         }
-        graphHelper = new KnowledgeGraphHelper(visualsBinding.welcomeGraphPreview);
+        KnowledgeGraph2DView graphPreview = findViewById(R.id.welcomeGraphPreview);
+        graphHelper = new KnowledgeGraphHelper(graphPreview);
         graphHelper.setInteractive(true);
         graphHelper.setGraphData(SampleKnowledgeGraphData.getWelcomePreviewGraph(this));
     }
 
     private void initFeatureRows() {
         LayoutInflater inflater = LayoutInflater.from(this);
-        featureRows = new ItemWelcomeFeatureBinding[FEATURES_PER_STEP];
+        featureRows = new FeatureRowViews[FEATURES_PER_STEP];
         for (int index = 0; index < FEATURES_PER_STEP; index++) {
-            ItemWelcomeFeatureBinding row = ItemWelcomeFeatureBinding.inflate(
-                    inflater, binding.layoutFeatures, false);
+            View rowView = inflater.inflate(R.layout.item_welcome_feature, layoutFeatures, false);
+            ImageView ivFeatureIcon = rowView.findViewById(R.id.ivFeatureIcon);
+            TextView tvFeatureTitle = rowView.findViewById(R.id.tvFeatureTitle);
+            TextView tvFeatureDescription = rowView.findViewById(R.id.tvFeatureDescription);
+
             int bgTintColor = ContextCompat.getColor(this, FEATURE_ICON_BG_COLORS[index]);
-            row.ivFeatureIcon.setImageResource(FEATURE_ICON_DRAWABLES[index]);
-            ViewCompat.setBackgroundTintList(row.ivFeatureIcon, ColorStateList.valueOf(bgTintColor));
-            binding.layoutFeatures.addView(row.getRoot());
-            featureRows[index] = row;
+            ivFeatureIcon.setImageResource(FEATURE_ICON_DRAWABLES[index]);
+            ViewCompat.setBackgroundTintList(ivFeatureIcon, ColorStateList.valueOf(bgTintColor));
+            layoutFeatures.addView(rowView);
+            featureRows[index] = new FeatureRowViews(tvFeatureTitle, tvFeatureDescription);
         }
     }
 
@@ -225,7 +256,7 @@ public class WelcomeActivity extends AppCompatActivity {
                 action,
                 ContextCompat.getColor(this, R.color.color_primary_deep)
         );
-        binding.welcomeFooter.btnLogin.setText(spannable);
+        btnLogin.setText(spannable);
     }
 
     private void loadTextResources() {
@@ -236,12 +267,11 @@ public class WelcomeActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        ComponentWelcomeFooterBinding footer = binding.welcomeFooter;
-        footer.btnNext.setOnClickListener(view -> handleNextStep());
-        footer.btnBack.setOnClickListener(view -> goToPreviousStep());
-        binding.welcomeHeader.btnSkip.setOnClickListener(view -> goToStep(LAST_STEP_INDEX));
-        footer.btnLogin.setOnClickListener(view -> handleLoginClick());
-        footer.dotIndicator.setOnDotSelectedListener(this::goToStep);
+        btnNext.setOnClickListener(view -> handleNextStep());
+        btnBack.setOnClickListener(view -> goToPreviousStep());
+        btnSkip.setOnClickListener(view -> goToStep(LAST_STEP_INDEX));
+        btnLogin.setOnClickListener(view -> handleLoginClick());
+        dotIndicator.setOnDotSelectedListener(this::goToStep);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -304,22 +334,21 @@ public class WelcomeActivity extends AppCompatActivity {
         renderStepControls();
         renderStepVisual();
         renderStepFeatures();
-        binding.welcomeContent.smoothScrollTo(0, 0);
+        welcomeContent.smoothScrollTo(0, 0);
     }
 
     private void renderStepCopy() {
-        binding.tvTitle.setText(KnowledgeGraphData.labelAt(stepTitles, currentStep));
-        binding.tvDescription.setText(KnowledgeGraphData.labelAt(stepDescriptions, currentStep));
+        tvTitle.setText(KnowledgeGraphData.labelAt(stepTitles, currentStep));
+        tvDescription.setText(KnowledgeGraphData.labelAt(stepDescriptions, currentStep));
     }
 
     private void renderStepControls() {
-        ComponentWelcomeFooterBinding footer = binding.welcomeFooter;
-        footer.btnNext.setText(isLastStep()
+        btnNext.setText(isLastStep()
                 ? getString(R.string.welcome_continue_guest)
                 : getString(R.string.welcome_continue_step, currentStep + 1, STEP_COUNT));
-        footer.btnBack.setVisibility(isFirstStep() ? View.INVISIBLE : View.VISIBLE);
-        binding.welcomeHeader.btnSkip.setVisibility(isLastStep() ? View.INVISIBLE : View.VISIBLE);
-        footer.dotIndicator.setSelectedIndex(currentStep);
+        btnBack.setVisibility(isFirstStep() ? View.INVISIBLE : View.VISIBLE);
+        btnSkip.setVisibility(isLastStep() ? View.INVISIBLE : View.VISIBLE);
+        dotIndicator.setSelectedIndex(currentStep);
     }
 
     private void renderStepVisual() {
@@ -332,10 +361,20 @@ public class WelcomeActivity extends AppCompatActivity {
         int firstFeatureIndex = currentStep * FEATURES_PER_STEP;
         for (int offset = 0; offset < FEATURES_PER_STEP; offset++) {
             int dataIndex = firstFeatureIndex + offset;
-            ItemWelcomeFeatureBinding row = featureRows[offset];
-            row.tvFeatureTitle.setText(KnowledgeGraphData.labelAt(featureTitles, dataIndex));
-            row.tvFeatureDescription.setText(
+            FeatureRowViews row = featureRows[offset];
+            row.title.setText(KnowledgeGraphData.labelAt(featureTitles, dataIndex));
+            row.description.setText(
                     KnowledgeGraphData.labelAt(featureDescriptions, dataIndex));
+        }
+    }
+
+    private static final class FeatureRowViews {
+        private final TextView title;
+        private final TextView description;
+
+        private FeatureRowViews(@NonNull TextView title, @NonNull TextView description) {
+            this.title = title;
+            this.description = description;
         }
     }
 
