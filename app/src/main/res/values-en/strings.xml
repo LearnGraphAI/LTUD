@@ -722,6 +722,16 @@
     <string name="subject_field_name">Subject name *</string>
     <string name="subject_field_code">Subject code (optional)</string>
     <string name="subject_field_description">Description (optional)</string>
+    <string name="subject_field_color">Subject color</string>
+    <string name="subject_change_color">Change color</string>
+    <string name="subject_palette_title">Choose subject color</string>
+    <string name="subject_color_preview">Color preview</string>
+    <string name="subject_color_hue">Hue</string>
+    <string name="subject_color_saturation">Saturation</string>
+    <string name="subject_color_brightness">Brightness</string>
+    <string name="subject_choose_color">Apply color</string>
+    <string name="subject_field_too_long">Maximum %1$d characters</string>
+    <string name="subject_cancel_action">Cancel</string>
     <string name="subject_name_required">Please enter a subject name.</string>
     <string name="subject_save_action">Save</string>
     <string name="subject_delete_action">Delete</string>

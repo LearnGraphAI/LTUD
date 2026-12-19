@@ -1,5 +1,12 @@
 # Project status
 
+## Subject card inline editing
+
+- Authenticated subject cards expand in place on long press. The editor supports name, code, description and `color_hex`, with Cancel and Save controls. The existing delete confirmation remains reachable from the card's delete icon.
+- Editing preserves the active card during subject list and detail refreshes. Blank code and description fields send explicit JSON null values through the existing update repository path.
+- The normal subject card displays a slim accent beside its title from the saved `color_hex`. The expanded editor shows a draft swatch and opens an HSV color wheel with accessible hue, saturation and brightness sliders. Applying the dialog updates the draft swatch; the card accent updates after Save succeeds.
+- `:app:assembleDebug :app:testDebugUnitTest --offline` passed. Device interaction was not verified for this change.
+
 ## Knowledge Graph subject selector — 19 December 2026
 
 - The graph header subject selector opens an anchored dropdown sorted by locale-aware subject name, with at most five visible rows and internal scrolling. Selection remains keyed by subject ID.

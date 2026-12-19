@@ -52,6 +52,7 @@
     <color name="lg_fragile_text">#553300</color>
     <color name="lg_fragile_dot">#744800</color>
     <color name="lg_gap">#BA1A1A</color>
+    <color name="subject_delete_background">#BA1A1A</color>
     <color name="lg_gap_container">#FFDAD6</color>
     <color name="lg_gap_text">#93000A</color>
     <color name="lg_unexplored">#777586</color>
