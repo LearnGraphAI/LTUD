@@ -8,6 +8,7 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -182,6 +183,7 @@ public final class SubjectsFragment extends Fragment {
     private AuthRepository authRepository;
     private SubjectRepository subjectRepository;
     private GraphRepository graphRepository;
+    private ScanPreviewLoader previewLoader;
     private SubjectGraphDto subjectGraph;
     private final List<StudySessionDto> studySessions = new ArrayList<>();
     private boolean historyLoading;
@@ -205,6 +207,7 @@ public final class SubjectsFragment extends Fragment {
         authRepository = AuthRepository.get(requireContext().getApplicationContext());
         subjectRepository = new SubjectRepository(requireContext().getApplicationContext());
         graphRepository = new GraphRepository(requireContext().getApplicationContext());
+        previewLoader = new ScanPreviewLoader(requireContext().getCacheDir());
 
         bindViews(view);
         setupListeners(view);
@@ -597,14 +600,32 @@ public final class SubjectsFragment extends Fragment {
 
     private void renderSlides() {
         layoutSlidesContainer.removeAllViews();
-        if (subjectGraph == null || subjectGraph.scans.isEmpty()) {
-            addScanText(layoutSlidesContainer, getString(R.string.subject_scans_empty));
-            return;
+        boolean hasCompletedScans = false;
+        if (subjectGraph != null) {
+            for (ScanDto scan : subjectGraph.scans) {
+                if (!"COMPLETED".equals(scan.status)) continue;
+                hasCompletedScans = true;
+                View row = LayoutInflater.from(requireContext()).inflate(
+                        R.layout.item_subject_document, layoutSlidesContainer, false);
+                ImageView thumbnail = row.findViewById(R.id.documentThumbnail);
+                thumbnail.setImageResource("application/pdf".equals(scan.mimeType)
+                        ? R.drawable.ic_pdf_doc : R.drawable.ic_image_frame);
+                ((TextView) row.findViewById(R.id.documentTitle)).setText(scan.title);
+                layoutSlidesContainer.addView(row);
+                ScanPreviewLoader loader = previewLoader;
+                long subjectId = selectedRemoteSubjectId;
+                loader.load(scan.id, scan.fileUrl, "application/pdf".equals(scan.mimeType), 240,
+                        bitmap -> {
+                            if (bitmap != null && previewLoader == loader && isAdded()
+                                    && selectedRemoteSubjectId == subjectId && row.getParent() == layoutSlidesContainer) {
+                                thumbnail.setImageBitmap(bitmap);
+                            }
+                        });
+                row.setOnClickListener(v -> showScan(scan));
+            }
         }
-        for (ScanDto scan : subjectGraph.scans) {
-            TextView row = addScanText(layoutSlidesContainer, getString(R.string.subject_scan_row,
-                    scan.title, scan.status));
-            row.setOnClickListener(v -> showScan(scan));
+        if (!hasCompletedScans) {
+            addScanText(layoutSlidesContainer, getString(R.string.subject_scans_empty));
         }
     }
 
@@ -729,15 +750,37 @@ public final class SubjectsFragment extends Fragment {
             }
             String markdown = detail.extractedMarkdown == null ? "" : detail.extractedMarkdown;
             String fileUrl = detail.fileUrl == null ? "" : detail.fileUrl;
-            new MaterialAlertDialogBuilder(requireContext())
+            int padding = Math.round(16 * getResources().getDisplayMetrics().density);
+            LinearLayout content = new LinearLayout(requireContext());
+            content.setOrientation(LinearLayout.VERTICAL);
+            content.setPadding(padding, padding, padding, padding);
+            ImageView preview = new ImageView(requireContext());
+            preview.setContentDescription(getString(R.string.subject_document_preview));
+            preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            preview.setImageResource("application/pdf".equals(detail.mimeType)
+                    ? R.drawable.ic_pdf_doc : R.drawable.ic_image_frame);
+            content.addView(preview, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, Math.round(320 * getResources().getDisplayMetrics().density)));
+            TextView description = new TextView(requireContext());
+            description.setText(getString(R.string.subject_scan_detail, detail.status,
+                    detail.mimeType, detail.fileSizeBytes == null ? 0 : detail.fileSizeBytes, markdown));
+            content.addView(description);
+            ScrollView scroll = new ScrollView(requireContext());
+            scroll.addView(content);
+            androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                     .setTitle(detail.title)
-                    .setMessage(getString(R.string.subject_scan_detail, detail.status,
-                            detail.mimeType, detail.fileSizeBytes == null ? 0 : detail.fileSizeBytes,
-                            markdown))
+                    .setView(scroll)
                     .setPositiveButton(fileUrl.isEmpty() ? R.string.subject_scan_close : R.string.subject_scan_open,
                             (d, w) -> { if (!fileUrl.isEmpty()) startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(fileUrl))); })
                     .setNeutralButton(R.string.subject_scan_delete, (d, w) -> confirmDeleteScan(subjectId, scanId))
                     .setNegativeButton(R.string.subject_scan_close, null).show();
+            ScanPreviewLoader loader = previewLoader;
+            loader.loadDetail(scanId, fileUrl, "application/pdf".equals(detail.mimeType), 1000,
+                    bitmap -> {
+                        if (bitmap != null && previewLoader == loader && dialog.isShowing()) {
+                            preview.setImageBitmap(bitmap);
+                        }
+                    });
         });
     }
 
@@ -868,6 +911,8 @@ public final class SubjectsFragment extends Fragment {
     public void onDestroyView() {
         ++subjectListRequestVersion;
         ++subjectDetailRequestVersion;
+        if (previewLoader != null) previewLoader.close();
+        previewLoader = null;
         headerTopBar = null;
         layoutSubjectsList = null;
         layoutSlidesContainer = null;

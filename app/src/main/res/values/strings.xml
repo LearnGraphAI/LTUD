@@ -844,10 +844,10 @@
     <string name="graph_empty_live">Môn học này chưa có khái niệm.</string>
     <string name="graph_select_node_live">Chạm vào khái niệm để xem chi tiết.</string>
     <string name="graph_invalid_response">Dữ liệu sơ đồ không hợp lệ.</string>
-    <string name="subject_scans_empty">Chưa có tài liệu được tải lên.</string>
+    <string name="subject_scans_empty">Chưa có tài liệu hoàn tất.</string>
+    <string name="subject_document_preview">Ảnh xem trước tài liệu</string>
     <string name="subject_sign_in_empty">Đăng nhập để xem môn học và tài liệu của bạn.</string>
     <string name="subject_detail_select">Chọn môn học</string>
-    <string name="subject_scan_row">%1$s — %2$s</string>
     <string name="subject_scan_history_row">%1$s — %2$s\n%3$s</string>
     <string name="subject_graph_count">%1$d khái niệm, %2$d quan hệ</string>
     <string name="subject_graph_load_failed">Không thể tải tài liệu: %1$s</string>

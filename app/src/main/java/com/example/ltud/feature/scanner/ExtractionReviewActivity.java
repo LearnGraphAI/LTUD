@@ -64,10 +64,8 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
     private long scanId;
     private KnowledgeGraph2DView graphView;
     private LinearLayout nodesList;
-    private LinearLayout edgesList;
     private TextView status;
     private TextView nodesCount;
-    private TextView edgesCount;
     private View commitButton;
 
     static File previewFile(File cacheDir, long subjectId, long scanId) {
@@ -87,10 +85,8 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
         graphView.setPreserveInputPositions(true);
         findViewById(R.id.reviewMarkdownOpen).setOnClickListener(v -> openMarkdown());
         nodesList = findViewById(R.id.reviewNodes);
-        edgesList = findViewById(R.id.reviewEdges);
         status = findViewById(R.id.reviewStatus);
         nodesCount = findViewById(R.id.reviewNodesCount);
-        edgesCount = findViewById(R.id.reviewEdgesCount);
         commitButton = findViewById(R.id.reviewCommit);
         SystemBarInsets.applyBottomBarPadding(findViewById(R.id.reviewFooter));
         AppHeaderView header = findViewById(R.id.reviewHeader);
@@ -141,7 +137,6 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
             commitButton.setEnabled(false);
         }
         findViewById(R.id.reviewAddNode).setOnClickListener(v -> editNode(-1));
-        findViewById(R.id.reviewAddEdge).setOnClickListener(v -> editEdge(-1));
         commitButton.setOnClickListener(v -> confirmCommit());
         findViewById(R.id.reviewCancel).setOnClickListener(v -> finish());
         if (reviewState.committing) {
@@ -235,45 +230,9 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
         render();
     }
 
-    private void editEdge(int index) {
-        JSONObject edge = index < 0 ? new JSONObject() : edges.get(index);
-        EditText source = field(edge.optString("source_canonical_key"), getString(R.string.review_source));
-        EditText target = field(edge.optString("target_canonical_key"), getString(R.string.review_target));
-        EditText type = field(edge.optString("relation_type", "RELATED"), getString(R.string.review_relation));
-        EditText weight = field(String.valueOf(edge.optDouble("weight", 1)), getString(R.string.review_weight));
-        new MaterialAlertDialogBuilder(this).setTitle(R.string.review_edit_edge)
-                .setView(form(source, target, type, weight))
-                .setNegativeButton(android.R.string.cancel, null)
-                .setNeutralButton(index < 0 ? R.string.review_cancel : R.string.review_remove,
-                        (d, w) -> { if (index >= 0) { edges.remove(index); render(); } })
-                .setPositiveButton(R.string.review_save, (d, w) -> {
-                    String from = source.getText().toString().trim();
-                    String to = target.getText().toString().trim();
-                    String relation = type.getText().toString().trim();
-                    double strength;
-                    try { strength = Double.parseDouble(weight.getText().toString()); }
-                    catch (NumberFormatException error) { status.setText(R.string.review_invalid_edge); return; }
-                    if (!hasNode(from) || !hasNode(to) || from.equals(to)
-                            || !(relation.equals("PREREQUISITE") || relation.equals("PART_OF") || relation.equals("RELATED"))
-                            || strength < 0 || strength > 1) {
-                        status.setText(R.string.review_invalid_edge); return;
-                    }
-                    try {
-                        edge.put("source_canonical_key", from).put("target_canonical_key", to)
-                                .put("relation_type", relation).put("weight", strength);
-                        if (index < 0) edges.add(edge);
-                        render();
-                    } catch (JSONException error) { status.setText(R.string.review_invalid_edge); }
-                }).show();
-    }
-
     private boolean hasExtractedNode(String key) {
         for (JSONObject node : nodes) if (key.equals(node.optString("canonical_key"))) return true;
         return false;
-    }
-
-    private boolean hasNode(String key) {
-        return hasExtractedNode(key) || reviewState.externalKeys.contains(key);
     }
 
     private void render() {
@@ -327,30 +286,6 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
                     node.optString("title"), node.optString("summary")));
             nodesList.addView(card);
         }
-        edgesList.removeAllViews();
-        edgesCount.setText(getResources().getQuantityString(R.plurals.review_relation_count,
-                edges.size(), edges.size()));
-        if (edges.isEmpty()) edgesList.addView(emptyMessage(R.string.review_edges_empty));
-        for (int i = 0; i < edges.size(); i++) {
-            final int index = i;
-            JSONObject edge = edges.get(i);
-            LinearLayout content = cardContent();
-            TextView relation = cardText(relationLabel(edge.optString("relation_type")),
-                    R.color.home_text_muted, 12, true);
-            TextView path = cardText(getString(R.string.review_edge_path,
-                    nodeTitle(edge.optString("source_canonical_key")),
-                    nodeTitle(edge.optString("target_canonical_key"))),
-                    R.color.home_text_primary, 14, true);
-            path.setPadding(0, dp(6), 0, 0);
-            content.addView(relation);
-            content.addView(path);
-            MaterialCardView card = reviewCard(content, () -> editEdge(index));
-            card.setContentDescription(getString(R.string.review_edge_row,
-                    nodeTitle(edge.optString("source_canonical_key")),
-                    nodeTitle(edge.optString("target_canonical_key")),
-                    relationLabel(edge.optString("relation_type"))));
-            edgesList.addView(card);
-        }
     }
 
     private int dp(int value) {
@@ -395,21 +330,6 @@ public final class ExtractionReviewActivity extends AppCompatActivity {
         TextView view = cardText(getString(message), R.color.home_text_muted, 14, false);
         view.setPadding(0, dp(8), 0, dp(8));
         return view;
-    }
-
-    private String nodeTitle(String key) {
-        for (JSONObject node : nodes) {
-            if (key.equals(node.optString("canonical_key"))) return node.optString("title", key);
-        }
-        return key;
-    }
-
-    private String relationLabel(String relation) {
-        switch (relation) {
-            case "PREREQUISITE": return getString(R.string.review_relation_prerequisite);
-            case "PART_OF": return getString(R.string.review_relation_part_of);
-            default: return getString(R.string.review_relation_related);
-        }
     }
 
     private void confirmCommit() {

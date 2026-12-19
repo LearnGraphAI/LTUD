@@ -12,10 +12,12 @@
 
 ## Document and graph integration — 14 December 2026
 
-- Extraction review now groups editable concepts, readable relationship cards, and source text in separate sections. Save/cancel remain visible in a bottom bar and the shared header handles status-bar insets. Android debug assembly passed; live review rendering could not be opened directly on the emulator because the activity is intentionally non-exported and extraction remains blocked by the backend database.
+- Extraction review shows the graph, editable concepts, and source text. Extracted relationships remain in the graph and commit payload. Save/cancel remain visible in a bottom bar and the shared header handles status-bar insets. Live review rendering could not be opened directly on the emulator because the activity is intentionally non-exported and extraction remains blocked by the backend database.
 - Live PDF analysis on `emulator-5554` reached `POST /subjects/1/scans/presign-upload`, which returned HTTP 503 `DATABASE_UNAVAILABLE` before R2 upload or AI extraction. The scanner now shows a database-specific error; backend database connectivity needs repair before this path can be verified end to end.
 - `:app:assembleDebug :app:testDebugUnitTest` passed after implementation. Existing emulator `emulator-5554` accepted `install -r` without clearing app data; the app opened and Subjects displayed no subjects. This did not establish an authenticated subject for live extraction, commit, graph, scan detail/delete, or layout verification.
 - The scanner supports image/PDF content URI selection, size/MIME validation, presign, streamed R2 PUT, extraction and explicit review. Subject slides/history and the graph fragment use server responses. `Sync AI` is relabeled as refresh because no distinct sync operation exists.
+- The subject document tab lists only `COMPLETED` scans. Each analysis starts with a new presign/upload, including retries after failure or canceled review. Android debug assembly and unit tests passed offline.
+- Completed documents now show bounded image/PDF first-page thumbnails from signed URLs, with a larger in-app preview in document detail. A missing or expired preview URL leaves the document title and actions available. Offline debug assembly/unit tests and two emulator preview tests with synthetic JPEG/PDF fixtures passed.
 - PDF selection opens Android's document picker at device Download on Android 8+; the existing emulator's `/sdcard/Download/Tich_phan_20_trang.pdf` was visible and selectable without clearing app data. The image picker remains unchanged.
 - Scanner now opens with a document empty state; selecting an image or PDF shows a suitable preview, name and size. Processing/error text appears only when relevant. Extraction results remain in the review activity after AI responds.
 - Guest subject library now shows a sign-in empty state and hides the subject detail panel instead of rendering sample subjects. Extraction preview cache is keyed by subject and scan ID; the review activity verifies both IDs and the extraction scan ID before showing content.
@@ -33,6 +35,7 @@
 - API_CONTRACT.md had user changes before this task and was not edited by the agent. ADR-012 records the user-approved architecture. Backend ORM/schema/migrations are unavailable in this Android repository; table reference notes are not deployed DDL evidence.
 
 ## Verification
+- On 19 December, a cold boot restored Package Manager on Pixel_7. The parent `start.bat` now checks that Package Manager responds before building. The launcher built and installed with `adb install -r`, opened LearnGraph to MainActivity, and both Backend and AI health endpoints returned HTTP 200.
 - assembleDebug, testDebugUnitTest (54 tests, zero failures), lintDebug and assembleDebugAndroidTest passed with Android Studio full JDK 25. Initial build attempts failed because Gradle selected the VS Code JRE lacking jlink; setting JAVA_HOME to Android Studio jbr resolved this without project JVM changes.
 - Lint: zero errors; 70 warnings across existing layout/style, locale, resource and dependency advisories. No checks were disabled.
 - connectedDebugAndroidTest executed on Pixel_7 Android 17: 33 tests, 30 passed, 3 failed in existing UI tests. DTO/JSON, auth/OTP, session storage and nested review tests passed.

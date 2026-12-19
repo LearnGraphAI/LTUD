@@ -64,9 +64,6 @@ public class SlideScannerActivity extends AppCompatActivity {
     private TextView fileName;
     private TextView fileMeta;
     private ScanUpload.FileInfo selectedFile;
-    private long uploadedScanId = -1L;
-    private Uri uploadedUri;
-    private long uploadedSubjectId = -1L;
 
     private final ActivityResultLauncher<String> picker = registerForActivityResult(
             new ActivityResultContracts.GetContent(), uri -> {
@@ -146,7 +143,6 @@ public class SlideScannerActivity extends AppCompatActivity {
             new MaterialAlertDialogBuilder(this).setTitle(R.string.scanner_choose_subject)
                     .setItems(names, (dialog, which) -> {
                         subjectId = subjects.get(which).id;
-                        uploadedScanId = -1L;
                         subjectName = subjects.get(which).name;
                         subjectLabel.setText(subjectName);
                         updateAnalyzeButton();
@@ -180,8 +176,6 @@ public class SlideScannerActivity extends AppCompatActivity {
 
     private void selectFile(Uri uri) {
         selectedUri = uri;
-        uploadedScanId = -1L;
-        uploadedUri = null;
         selectedFile = null;
         updateAnalyzeButton();
         showStatus(R.string.scanner_validating);
@@ -246,9 +240,7 @@ public class SlideScannerActivity extends AppCompatActivity {
                         .put("file_size_bytes", file.size);
                 runOnUiThread(() -> {
                     if (!alive() || !uri.equals(selectedUri)) return;
-                    if (uploadedScanId > 0 && uri.equals(uploadedUri)
-                            && subjectId == uploadedSubjectId) extract(uploadedScanId, file.pdf);
-                    else presignAndUpload(uri, file, request);
+                    presignAndUpload(uri, file, request);
                 });
             } catch (IOException | JSONException | SecurityException error) {
                 runOnUiThread(() -> fail(error.getMessage()));
@@ -272,9 +264,6 @@ public class SlideScannerActivity extends AppCompatActivity {
                     ScanUpload.put(getContentResolver(), uri, presign, file.size);
                     runOnUiThread(() -> {
                         if (!alive() || !uri.equals(selectedUri)) return;
-                        uploadedScanId = scanId;
-                        uploadedUri = uri;
-                        uploadedSubjectId = subjectId;
                         extract(scanId, file.pdf);
                     });
                 } catch (IOException | SecurityException error) {

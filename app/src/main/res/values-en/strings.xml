@@ -838,10 +838,10 @@
     <string name="graph_empty_live">This subject has no concepts yet.</string>
     <string name="graph_select_node_live">Tap a concept to view details.</string>
     <string name="graph_invalid_response">Invalid graph data.</string>
-    <string name="subject_scans_empty">No documents uploaded yet.</string>
+    <string name="subject_scans_empty">No completed documents yet.</string>
+    <string name="subject_document_preview">Document preview</string>
     <string name="subject_sign_in_empty">Sign in to view your subjects and documents.</string>
     <string name="subject_detail_select">Choose a subject</string>
-    <string name="subject_scan_row">%1$s — %2$s</string>
     <string name="subject_scan_history_row">%1$s — %2$s\n%3$s</string>
     <string name="subject_graph_count">%1$d concepts, %2$d relationships</string>
     <string name="subject_graph_load_failed">Unable to load documents: %1$s</string>
