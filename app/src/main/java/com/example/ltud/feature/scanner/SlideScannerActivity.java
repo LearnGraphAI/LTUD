@@ -33,10 +33,7 @@ import com.google.android.material.snackbar.Snackbar;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -287,28 +284,13 @@ public class SlideScannerActivity extends AppCompatActivity {
                 fail("INVALID_EXTRACTION_RESPONSE");
                 return;
             }
-            io.execute(() -> {
-                try {
-                    File file = ExtractionReviewActivity.previewFile(getCacheDir(), subjectId, scanId);
-                    JSONObject handoff = new JSONObject().put("subject_id", subjectId)
-                            .put("scan_id", scanId).put("extraction", extracted);
-                    try (FileOutputStream output = new FileOutputStream(file)) {
-                        output.write(handoff.toString().getBytes(StandardCharsets.UTF_8));
-                    }
-                    runOnUiThread(() -> {
-                        if (!alive()) return;
-                        busy = false;
-                        updateAnalyzeButton();
-                        Intent intent = new Intent(this, ExtractionReviewActivity.class);
-                        intent.putExtra(EXTRA_SUBJECT_ID, subjectId);
-                        intent.putExtra(EXTRA_SUBJECT_NAME, subjectName);
-                        intent.putExtra(ExtractionReviewActivity.EXTRA_SCAN_ID, scanId);
-                        review.launch(intent);
-                    });
-                } catch (IOException | JSONException error) {
-                    runOnUiThread(() -> fail("REVIEW_STORAGE_FAILED"));
-                }
-            });
+            busy = false;
+            updateAnalyzeButton();
+            Intent intent = new Intent(this, ExtractionReviewActivity.class);
+            intent.putExtra(EXTRA_SUBJECT_ID, subjectId);
+            intent.putExtra(EXTRA_SUBJECT_NAME, subjectName);
+            intent.putExtra(ExtractionReviewActivity.EXTRA_SCAN_ID, scanId);
+            review.launch(intent);
         });
     }
 
@@ -326,6 +308,18 @@ public class SlideScannerActivity extends AppCompatActivity {
             message = R.string.scanner_ai_unavailable;
         } else if ("FILE_NOT_UPLOADED".equals(result.code)) {
             message = R.string.scanner_file_not_uploaded;
+        } else if ("PREVIEW_LIMIT_REACHED".equals(result.code)) {
+            message = R.string.scanner_preview_limit;
+        } else if ("SCAN_FAILED".equals(result.code)) {
+            message = R.string.scanner_scan_failed;
+        } else if ("SCAN_EXPIRED".equals(result.code)) {
+            message = R.string.scanner_scan_expired;
+        } else if ("SCAN_STATE_CHANGED".equals(result.code)) {
+            message = R.string.scanner_scan_state_changed;
+        } else if ("NO_CONCEPTS".equals(result.code)) {
+            message = R.string.scanner_no_concepts;
+        } else if ("UNREADABLE_DOCUMENT".equals(result.code)) {
+            message = R.string.scanner_unreadable_document;
         } else {
             message = AuthErrorText.forResult(result);
         }
