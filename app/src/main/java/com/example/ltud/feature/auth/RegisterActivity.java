@@ -1,159 +1,90 @@
 package com.example.ltud.feature.auth;
 
-import android.content.res.ColorStateList;
-import android.os.Bundle;
 import android.text.SpannableString;
-import android.text.TextUtils;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ArrayAdapter;
-import android.widget.ImageView;
-import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
-import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-import androidx.core.view.ViewCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
+import com.example.ltud.core.base.BaseActivity;
 import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.core.ui.PasswordVisibilityHelper;
 import com.example.ltud.core.ui.SimpleTextWatcher;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.core.ui.TextSpanHelper;
 import com.example.ltud.data.repository.AuthRepository;
-import com.google.android.material.checkbox.MaterialCheckBox;
-import com.google.android.material.snackbar.Snackbar;
-import com.google.android.material.textfield.MaterialAutoCompleteTextView;
-import com.google.android.material.textfield.TextInputEditText;
+import com.example.ltud.databinding.ActivityRegisterBinding;
 import com.google.android.material.textfield.TextInputLayout;
 
-public class RegisterActivity extends AppCompatActivity {
-    private static final int GOOD_STRENGTH_SCORE_THRESHOLD = 3;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Map;
 
-    private static final int CHECKLIST_ITEM_COUNT = 5;
-    private static final int[] CHECKLIST_ICON_IDS = {
-            R.id.ivReqMinLength, R.id.ivReqUppercase, R.id.ivReqLowercase,
-            R.id.ivReqDigit, R.id.ivReqSpecial
-    };
-    private static final int[] CHECKLIST_LABEL_IDS = {
-            R.id.tvReqMinLength, R.id.tvReqUppercase, R.id.tvReqLowercase,
-            R.id.tvReqDigit, R.id.tvReqSpecial
-    };
+public final class RegisterActivity extends BaseActivity<ActivityRegisterBinding> {
+    private static final class InputField {
+        final TextInputLayout layout;
+        final View focusTarget;
 
-    private static final class ChecklistRow {
-        final ImageView icon;
-        final TextView label;
-
-        ChecklistRow(@NonNull ImageView icon, @NonNull TextView label) {
-            this.icon = icon;
-            this.label = label;
+        InputField(@NonNull TextInputLayout layout, @NonNull View focusTarget) {
+            this.layout = layout;
+            this.focusTarget = focusTarget;
         }
     }
 
-    private View rootRegister;
-    private TextInputLayout layoutName;
-    private TextInputLayout layoutEmail;
-    private TextInputLayout layoutUniversity;
-    private TextInputLayout layoutMajor;
-    private TextInputLayout layoutPassword;
-    private TextInputLayout layoutConfirm;
-    private TextInputEditText edtName;
-    private TextInputEditText edtEmail;
-    private MaterialAutoCompleteTextView actvUniversity;
-    private TextInputEditText edtMajor;
-    private TextInputEditText edtPassword;
-    private TextInputEditText edtConfirm;
-    private MaterialCheckBox checkTerms;
-    private TextView tvTermsError;
-    private ImageView ivPasswordStrengthIcon;
-    private TextView tvPasswordStrength;
-    private ImageView ivConfirmMatchCheck;
-    private ChecklistRow[] checklistRows;
-    private View[] strengthSegments;
+    private Map<RegistrationForm.Field, InputField> formInputs;
+    private Map<String, TextInputLayout> serverErrorLayouts;
+    private PasswordStrengthViewHelper passwordStrengthViewHelper;
     private GoogleEduAuthManager googleEduAuthManager;
-    private boolean isSubmitting;
+    private AuthFlowState authFlowState;
     private AuthActionViewModel authViewModel;
+    private AuthActionObserver actionObserver;
+
+    @NonNull
+    @Override
+    protected ActivityRegisterBinding createBinding(@NonNull LayoutInflater inflater) {
+        return ActivityRegisterBinding.inflate(inflater);
+    }
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_register);
+    protected void initViews() {
+        ActivityRegisterBinding binding = getBinding();
+        SystemBarInsets.applyToPadding(binding.rootRegister);
         googleEduAuthManager = new GoogleEduAuthManager();
+        authFlowState = AuthFlowState.get();
         authViewModel = new ViewModelProvider(this).get(AuthActionViewModel.class);
-        initViews();
+        passwordStrengthViewHelper = new PasswordStrengthViewHelper(binding.rootRegister);
+        initFieldMaps();
+        styleTermsText();
         setupUniversityDropdown();
-        setupListeners();
-        updatePasswordStrength();
-        updateConfirmMatchIndicator();
-        authViewModel.state().observe(this, state -> {
-            if (state.phase == AuthActionViewModel.Phase.LOADING
-                    && state.action == AuthActionViewModel.Action.REGISTER) setSubmitting(true);
-            if (state.phase == AuthActionViewModel.Phase.COOLDOWN
-                    && state.action == AuthActionViewModel.Action.REGISTER) setSubmitting(true);
-            if (state.phase == AuthActionViewModel.Phase.IDLE) setSubmitting(false);
-            if (state.phase != AuthActionViewModel.Phase.FINISHED
-                    || state.action != AuthActionViewModel.Action.REGISTER || state.result == null) return;
-            AuthRepository.Result<?> result = state.result;
-            setSubmitting(false);
-            authViewModel.acknowledge();
-            if (result.isSuccess() && result.value instanceof AuthRepository.Challenge) {
-                AuthFlowState.get().begin(AuthFlowState.Purpose.REGISTER,
-                        (AuthRepository.Challenge) result.value);
-                startActivity(OtpActivity.intent(this, AuthFlowState.Purpose.REGISTER));
-            } else {
-                if (result.hasFieldError("full_name"))
-                    layoutName.setError(getString(R.string.auth_error_validation));
-                if (result.hasFieldError("email"))
-                    layoutEmail.setError(getString(R.string.auth_error_validation));
-                if (result.hasFieldError("password"))
-                    layoutPassword.setError(getString(R.string.auth_error_validation));
-                if (result.hasFieldError("university"))
-                    layoutUniversity.setError(getString(R.string.auth_error_validation));
-                if (result.hasFieldError("major"))
-                    layoutMajor.setError(getString(R.string.auth_error_validation));
-                Snackbar.make(rootRegister, AuthErrorText.forResult(result),
-                        Snackbar.LENGTH_LONG).show();
-            }
-        });
     }
 
-    private void initViews() {
-        rootRegister = findViewById(R.id.rootRegister);
-        SystemBarInsets.applyToPadding(rootRegister);
-        layoutName = findViewById(R.id.layoutRegisterName);
-        layoutEmail = findViewById(R.id.layoutRegisterEmail);
-        layoutUniversity = findViewById(R.id.layoutRegisterUniversity);
-        layoutMajor = findViewById(R.id.layoutRegisterMajor);
-        layoutPassword = findViewById(R.id.layoutRegisterPassword);
-        layoutConfirm = findViewById(R.id.layoutRegisterConfirm);
-        edtName = findViewById(R.id.edtRegisterName);
-        edtEmail = findViewById(R.id.edtRegisterEmail);
-        actvUniversity = findViewById(R.id.actvRegisterUniversity);
-        edtMajor = findViewById(R.id.edtRegisterMajor);
-        edtPassword = findViewById(R.id.edtRegisterPassword);
-        edtConfirm = findViewById(R.id.edtRegisterConfirm);
-        checkTerms = findViewById(R.id.checkRegisterTerms);
-        tvTermsError = findViewById(R.id.tvRegisterTermsError);
-        ivPasswordStrengthIcon = findViewById(R.id.ivPasswordStrengthIcon);
-        tvPasswordStrength = findViewById(R.id.tvPasswordStrength);
-        ivConfirmMatchCheck = findViewById(R.id.ivConfirmMatchCheck);
-        checklistRows = new ChecklistRow[CHECKLIST_ITEM_COUNT];
-        for (int i = 0; i < CHECKLIST_ITEM_COUNT; i++) {
-            checklistRows[i] = new ChecklistRow(
-                    findViewById(CHECKLIST_ICON_IDS[i]),
-                    findViewById(CHECKLIST_LABEL_IDS[i])
-            );
-        }
-        strengthSegments = new View[]{
-                findViewById(R.id.strengthOne), findViewById(R.id.strengthTwo),
-                findViewById(R.id.strengthThree), findViewById(R.id.strengthFour)
-        };
+    private void initFieldMaps() {
+        ActivityRegisterBinding binding = getBinding();
+        formInputs = new EnumMap<>(RegistrationForm.Field.class);
+        formInputs.put(RegistrationForm.Field.FULL_NAME,
+                new InputField(binding.layoutRegisterName, binding.edtRegisterName));
+        formInputs.put(RegistrationForm.Field.EMAIL,
+                new InputField(binding.layoutRegisterEmail, binding.edtRegisterEmail));
+        formInputs.put(RegistrationForm.Field.PASSWORD,
+                new InputField(binding.layoutRegisterPassword, binding.edtRegisterPassword));
+        formInputs.put(RegistrationForm.Field.CONFIRM_PASSWORD,
+                new InputField(binding.layoutRegisterConfirm, binding.edtRegisterConfirm));
+        formInputs.put(RegistrationForm.Field.UNIVERSITY,
+                new InputField(binding.layoutRegisterUniversity, binding.actvRegisterUniversity));
+        formInputs.put(RegistrationForm.Field.MAJOR,
+                new InputField(binding.layoutRegisterMajor, binding.edtRegisterMajor));
 
-        styleTermsText();
+        serverErrorLayouts = new HashMap<>();
+        serverErrorLayouts.put(AuthRepository.FIELD_FULL_NAME, binding.layoutRegisterName);
+        serverErrorLayouts.put(AuthRepository.FIELD_EMAIL, binding.layoutRegisterEmail);
+        serverErrorLayouts.put(AuthRepository.FIELD_PASSWORD, binding.layoutRegisterPassword);
+        serverErrorLayouts.put(AuthRepository.FIELD_UNIVERSITY, binding.layoutRegisterUniversity);
+        serverErrorLayouts.put(AuthRepository.FIELD_MAJOR, binding.layoutRegisterMajor);
     }
 
     private void styleTermsText() {
@@ -164,18 +95,22 @@ public class RegisterActivity extends AppCompatActivity {
                 spannable, fullText, getString(R.string.auth_terms_highlight_tos), linkColor);
         TextSpanHelper.applyBoldColor(
                 spannable, fullText, getString(R.string.auth_terms_highlight_privacy), linkColor);
-        checkTerms.setText(spannable);
+        getBinding().checkRegisterTerms.setText(spannable);
     }
 
     private void setupUniversityDropdown() {
+        ActivityRegisterBinding binding = getBinding();
         String[] options = getResources().getStringArray(R.array.auth_university_options);
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_dropdown_item_1line, options);
-        actvUniversity.setAdapter(adapter);
-        actvUniversity.setOnItemClickListener((parent, view, position, id) -> {
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_dropdown_item_1line,
+                options
+        );
+        binding.actvRegisterUniversity.setAdapter(adapter);
+        binding.actvRegisterUniversity.setOnItemClickListener((parent, view, position, id) -> {
             if (isCustomInputOption(position, options.length)) {
-                actvUniversity.setText("", false);
-                actvUniversity.requestFocus();
+                binding.actvRegisterUniversity.setText("", false);
+                binding.actvRegisterUniversity.requestFocus();
             }
         });
     }
@@ -184,34 +119,35 @@ public class RegisterActivity extends AppCompatActivity {
         return position == totalOptions - 1;
     }
 
-    private void setupListeners() {
-        findViewById(R.id.btnAuthBack).setOnClickListener(view -> finish());
-        findViewById(R.id.btnRegisterToLogin).setOnClickListener(view -> finish());
-        findViewById(R.id.btnSubmitRegister).setOnClickListener(view -> submitRegistration());
-        findViewById(R.id.btnRegisterGoogle).setOnClickListener(view ->
-                googleEduAuthManager.startSignInWithFeedback(
-                        rootRegister,
-                        claims -> finish(),
-                        null
-                ));
-        checkTerms.setOnCheckedChangeListener((button, checked) -> {
+    @Override
+    protected void initListeners() {
+        ActivityRegisterBinding binding = getBinding();
+        AuthFormUi.bindBackButton(this, binding.getRoot());
+        binding.btnRegisterToLogin.setOnClickListener(view -> finish());
+        binding.btnSubmitRegister.setOnClickListener(view -> submitRegistration());
+        binding.btnRegisterGoogle.setOnClickListener(view -> startGoogleEduSignIn());
+        binding.checkRegisterTerms.setOnCheckedChangeListener((button, checked) -> {
             if (checked) {
-                tvTermsError.setVisibility(View.GONE);
+                binding.tvRegisterTermsError.setVisibility(View.GONE);
             }
         });
+        AuthFormValidator.bindEmailValidation(binding.layoutRegisterEmail, binding.edtRegisterEmail);
+        PasswordVisibilityHelper.attach(binding.layoutRegisterPassword, binding.edtRegisterPassword);
+        PasswordVisibilityHelper.attach(binding.layoutRegisterConfirm, binding.edtRegisterConfirm);
+        setupPasswordWatchers();
+    }
 
-        AuthFormValidator.bindEmailValidation(layoutEmail, edtEmail);
-        PasswordVisibilityHelper.attach(layoutPassword, edtPassword);
-        PasswordVisibilityHelper.attach(layoutConfirm, edtConfirm);
-
-        edtPassword.addTextChangedListener(new SimpleTextWatcher() {
+    private void setupPasswordWatchers() {
+        ActivityRegisterBinding binding = getBinding();
+        binding.edtRegisterPassword.addTextChangedListener(new SimpleTextWatcher() {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                updatePasswordStrength();
+                passwordStrengthViewHelper.render(
+                        FormValidator.getRawText(binding.edtRegisterPassword));
                 updateConfirmMatchIndicator();
             }
         });
-        edtConfirm.addTextChangedListener(new SimpleTextWatcher() {
+        binding.edtRegisterConfirm.addTextChangedListener(new SimpleTextWatcher() {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 updateConfirmMatchIndicator();
@@ -219,149 +155,119 @@ public class RegisterActivity extends AppCompatActivity {
         });
     }
 
-    private void updatePasswordStrength() {
-        String password = FormValidator.getRawText(edtPassword);
-        AuthFormValidator.PasswordChecklist checklist =
-                AuthFormValidator.evaluatePasswordChecklist(password);
-        renderPasswordChecklist(checklist);
-
-        AuthFormValidator.PasswordEvaluation evaluation =
-                AuthFormValidator.evaluatePasswordStrength(password);
-        renderStrengthSegments(evaluation.getScore());
-        renderStrengthLabel(evaluation.getStrength());
-    }
-
-    private void renderPasswordChecklist(@NonNull AuthFormValidator.PasswordChecklist checklist) {
-        boolean[] states = {
-                checklist.hasMinLength,
-                checklist.hasUppercase,
-                checklist.hasLowercase,
-                checklist.hasDigit,
-                checklist.hasSpecialChar
-        };
-        for (int i = 0; i < checklistRows.length; i++) {
-            bindChecklistRow(checklistRows[i], states[i]);
-        }
-    }
-
-    private void bindChecklistRow(@NonNull ChecklistRow row, boolean satisfied) {
-        row.icon.setImageResource(satisfied
-                ? R.drawable.ic_auth_check_circle
-                : R.drawable.ic_auth_check_unchecked);
-        row.label.setTextColor(ContextCompat.getColor(this,
-                satisfied ? R.color.auth_success : R.color.auth_muted));
-    }
-
-    private void renderStrengthSegments(int score) {
-        int activeColor = ContextCompat.getColor(this,
-                score >= GOOD_STRENGTH_SCORE_THRESHOLD
-                        ? R.color.auth_success
-                        : R.color.auth_strength_weak);
-        int strongAccentColor = ContextCompat.getColor(this, R.color.auth_strength_strong);
-        int inactiveColor = ContextCompat.getColor(this, R.color.auth_blue_tint);
-        int maxScore = AuthFormValidator.STRENGTH_SEGMENT_COUNT;
-
-        for (int index = 0; index < strengthSegments.length; index++) {
-            int segmentColor = inactiveColor;
-            if (index < score) {
-                boolean isFinalStrongSegment = (score == maxScore && index == maxScore - 1);
-                segmentColor = isFinalStrongSegment ? strongAccentColor : activeColor;
-            }
-            ViewCompat.setBackgroundTintList(strengthSegments[index],
-                    ColorStateList.valueOf(segmentColor));
-        }
-    }
-
-    private void renderStrengthLabel(AuthFormValidator.PasswordStrength strength) {
-        ivPasswordStrengthIcon.setVisibility(strength.isAcceptable() ? View.VISIBLE : View.GONE);
-        tvPasswordStrength.setText(strength.getLabelResId());
-        @ColorRes int colorRes;
-        if (strength == AuthFormValidator.PasswordStrength.EMPTY) {
-            colorRes = R.color.auth_muted;
-        } else if (strength.isAcceptable()) {
-            colorRes = R.color.auth_success;
-        } else {
-            colorRes = R.color.auth_strength_weak;
-        }
-        tvPasswordStrength.setTextColor(ContextCompat.getColor(this, colorRes));
-    }
-
-    private void updateConfirmMatchIndicator() {
-        boolean matched = AuthFormValidator.passwordsMatch(
-                FormValidator.getRawText(edtPassword),
-                FormValidator.getRawText(edtConfirm)
+    private void startGoogleEduSignIn() {
+        googleEduAuthManager.startSignInWithFeedback(
+                getBinding().rootRegister,
+                claims -> finish()
         );
-        ivConfirmMatchCheck.setVisibility(matched ? View.VISIBLE : View.GONE);
     }
 
     private void submitRegistration() {
-        if (isSubmitting) return;
+        if (actionObserver.isActionBlocked(AuthActionViewModel.Action.REGISTER)) {
+            return;
+        }
         clearValidationErrors();
-        String name = FormValidator.getTrimmedText(edtName);
-        String email = FormValidator.getTrimmedText(edtEmail);
-        String password = FormValidator.getRawText(edtPassword);
-        String confirmation = FormValidator.getRawText(edtConfirm);
-        String university = AuthFormValidator.normalizeOptionalProfileField(
-                FormValidator.getRawText(actvUniversity));
-        String major = AuthFormValidator.normalizeOptionalProfileField(
-                FormValidator.getRawText(edtMajor));
-
-        if (TextUtils.isEmpty(name)) {
-            layoutName.setError(getString(R.string.auth_error_name_required));
-            edtName.requestFocus();
+        RegistrationForm form = readRegistrationForm();
+        RegistrationForm.ValidationError error = form.validate();
+        if (error != null) {
+            showValidationError(error);
             return;
         }
-        Integer emailError = AuthFormValidator.validateEmail(email);
-        if (emailError != null) {
-            layoutEmail.setError(getString(emailError));
-            edtEmail.requestFocus();
-            return;
-        }
-        if (TextUtils.isEmpty(password)) {
-            layoutPassword.setError(getString(R.string.auth_error_password_required));
-            edtPassword.requestFocus();
-            return;
-        }
-        if (!AuthFormValidator.isValidNewPassword(password)) {
-            layoutPassword.setError(getString(R.string.auth_error_password_requirements));
-            edtPassword.requestFocus();
-            return;
-        }
-        if (!password.equals(confirmation)) {
-            layoutConfirm.setError(getString(R.string.auth_error_password_mismatch));
-            edtConfirm.requestFocus();
-            return;
-        }
-        if (!AuthFormValidator.isValidOptionalProfileField(university)) {
-            layoutUniversity.setError(getString(R.string.auth_error_profile_field_too_long));
-            actvUniversity.requestFocus();
-            return;
-        }
-        if (!AuthFormValidator.isValidOptionalProfileField(major)) {
-            layoutMajor.setError(getString(R.string.auth_error_profile_field_too_long));
-            edtMajor.requestFocus();
-            return;
-        }
-        if (!checkTerms.isChecked()) {
-            tvTermsError.setVisibility(View.VISIBLE);
-            checkTerms.requestFocus();
-            return;
-        }
-        authViewModel.register(name, email, password, university, major);
+        authViewModel.register(form.name, form.email, form.password, form.university, form.major);
     }
 
-    private void setSubmitting(boolean submitting) {
-        isSubmitting = submitting;
-        findViewById(R.id.btnSubmitRegister).setEnabled(!submitting);
+    private RegistrationForm readRegistrationForm() {
+        ActivityRegisterBinding binding = getBinding();
+        return new RegistrationForm(
+                FormValidator.getTrimmedText(binding.edtRegisterName),
+                FormValidator.getTrimmedText(binding.edtRegisterEmail),
+                FormValidator.getRawText(binding.edtRegisterPassword),
+                FormValidator.getRawText(binding.edtRegisterConfirm),
+                AuthFormValidator.normalizeOptionalProfileField(
+                        FormValidator.getRawText(binding.actvRegisterUniversity)),
+                AuthFormValidator.normalizeOptionalProfileField(
+                        FormValidator.getRawText(binding.edtRegisterMajor)),
+                binding.checkRegisterTerms.isChecked()
+        );
+    }
+
+    private void showValidationError(@NonNull RegistrationForm.ValidationError error) {
+        if (error.field == RegistrationForm.Field.TERMS) {
+            getBinding().tvRegisterTermsError.setVisibility(View.VISIBLE);
+            getBinding().checkRegisterTerms.requestFocus();
+            return;
+        }
+        InputField target = formInputs.get(error.field);
+        if (target == null) {
+            return;
+        }
+        AuthFormUi.showFieldError(target.layout, target.focusTarget, error.messageResId);
     }
 
     private void clearValidationErrors() {
-        layoutName.setError(null);
-        layoutEmail.setError(null);
-        layoutUniversity.setError(null);
-        layoutMajor.setError(null);
-        layoutPassword.setError(null);
-        layoutConfirm.setError(null);
-        tvTermsError.setVisibility(View.GONE);
+        for (InputField input : formInputs.values()) {
+            input.layout.setError(null);
+        }
+        getBinding().tvRegisterTermsError.setVisibility(View.GONE);
+    }
+
+    @Override
+    protected void observeData() {
+        actionObserver = AuthActionObserver.observe(
+                this,
+                authViewModel,
+                EnumSet.of(AuthActionViewModel.Action.REGISTER),
+                new AuthActionObserver.Listener() {
+                    @Override
+                    public void onStatusChanged(@NonNull AuthActionObserver.ActionStatus status) {
+                        getBinding().btnSubmitRegister.setEnabled(
+                                !status.isActionBlocked(AuthActionViewModel.Action.REGISTER));
+                    }
+
+                    @Override
+                    public void onResult(
+                            @NonNull AuthActionViewModel.Action action,
+                            @NonNull AuthRepository.Result<?> result
+                    ) {
+                        handleRegistrationResult(result);
+                    }
+                }
+        );
+    }
+
+    private void handleRegistrationResult(@NonNull AuthRepository.Result<?> result) {
+        if (result.isSuccess() && result.value instanceof AuthRepository.Challenge) {
+            AuthNavigator.openOtpChallenge(
+                    this,
+                    authFlowState,
+                    AuthFlowState.Purpose.REGISTER,
+                    (AuthRepository.Challenge) result.value
+            );
+            return;
+        }
+        applyServerFieldErrors(result);
+        AuthFormUi.showMessage(getBinding().rootRegister, AuthErrorText.forResult(result));
+    }
+
+    private void applyServerFieldErrors(@NonNull AuthRepository.Result<?> result) {
+        for (Map.Entry<String, TextInputLayout> entry : serverErrorLayouts.entrySet()) {
+            AuthFormUi.applyServerFieldError(result, entry.getKey(), entry.getValue());
+        }
+    }
+
+    @Override
+    protected void loadData() {
+        passwordStrengthViewHelper.render(
+                FormValidator.getRawText(getBinding().edtRegisterPassword));
+        updateConfirmMatchIndicator();
+    }
+
+    private void updateConfirmMatchIndicator() {
+        ActivityRegisterBinding binding = getBinding();
+        boolean matched = AuthFormValidator.passwordsMatch(
+                FormValidator.getRawText(binding.edtRegisterPassword),
+                FormValidator.getRawText(binding.edtRegisterConfirm)
+        );
+        binding.ivConfirmMatchCheck.setVisibility(matched ? View.VISIBLE : View.GONE);
     }
 }

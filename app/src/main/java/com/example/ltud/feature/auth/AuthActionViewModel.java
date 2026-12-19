@@ -7,6 +7,7 @@ import android.os.SystemClock;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -22,8 +23,9 @@ public final class AuthActionViewModel extends AndroidViewModel {
         public final Phase phase;
         @Nullable public final Action action;
         @Nullable public final AuthRepository.Result<?> result;
-        private State(Phase phase, @Nullable Action action,
-                      @Nullable AuthRepository.Result<?> result) {
+        @VisibleForTesting
+        State(Phase phase, @Nullable Action action,
+              @Nullable AuthRepository.Result<?> result) {
             this.phase = phase;
             this.action = action;
             this.result = result;

@@ -37,6 +37,19 @@ public class AuthFormValidatorTest {
     }
 
     @Test
+    public void isValidOtp_requiresExactlySixAsciiDigits() {
+        assertFalse(AuthFormValidator.isValidOtp(null));
+        assertFalse(AuthFormValidator.isValidOtp(""));
+        assertFalse(AuthFormValidator.isValidOtp("12345"));
+        assertFalse(AuthFormValidator.isValidOtp("1234567"));
+        assertFalse(AuthFormValidator.isValidOtp("12345a"));
+        assertFalse(AuthFormValidator.isValidOtp("123 456"));
+        assertFalse(AuthFormValidator.isValidOtp(" 123456"));
+        assertTrue(AuthFormValidator.isValidOtp("012345"));
+        assertTrue(AuthFormValidator.isValidOtp("987654"));
+    }
+
+    @Test
     public void evaluatePasswordChecklist_tracksAllFiveRequirementsDynamically() {
         PasswordChecklist empty = AuthFormValidator.evaluatePasswordChecklist("");
         assertFalse(empty.hasMinLength);
