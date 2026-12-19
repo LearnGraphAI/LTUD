@@ -1,10 +1,16 @@
 package com.example.ltud.feature.subjects;
 
 import android.content.Intent;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.transition.TransitionManager;
+import android.transition.AutoTransition;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -18,6 +24,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
@@ -42,6 +51,9 @@ import com.example.ltud.feature.profile.ProfileAvatarStorage;
 import com.example.ltud.feature.scanner.SlideScannerActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
+import com.google.android.material.slider.Slider;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -49,6 +61,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.HashMap;
+import java.util.Map;
 import java.time.ZoneId;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -175,6 +189,14 @@ public final class SubjectsFragment extends Fragment {
 
     private final List<SubjectDto> remoteSubjects = new ArrayList<>();
     private long selectedRemoteSubjectId = -1L;
+    private long editingSubjectId = -1L;
+    private View editingSubjectCard;
+    private String editingColorHex;
+    private boolean editingColorChosen;
+    private androidx.appcompat.app.AlertDialog paletteDialog;
+    private boolean savingSubject;
+    private boolean deletingSubject;
+    private int subjectViewVersion;
     private int subjectListRequestVersion;
     private int subjectDetailRequestVersion;
     private int graphRequestVersion;
@@ -451,30 +473,58 @@ public final class SubjectsFragment extends Fragment {
                 sortByCoverage
         );
         tvSubjectCountBadge.setText(String.valueOf(filtered.size()));
-        layoutSubjectsList.removeAllViews();
+        Map<Long, View> existingCards = new HashMap<>();
+        for (int i = 0; i < layoutSubjectsList.getChildCount(); i++) {
+            View existing = layoutSubjectsList.getChildAt(i);
+            if (existing.getTag() instanceof Long) existingCards.put((Long) existing.getTag(), existing);
+        }
         tvSubjectsEmpty.setText(R.string.subject_empty_state);
         tvSubjectsEmpty.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
         layoutSubjectDetail.setVisibility(selectedRemoteSubjectId > 0 ? View.VISIBLE : View.GONE);
 
         LayoutInflater inflater = LayoutInflater.from(requireContext());
-        for (SubjectDto item : filtered) {
-            View card = inflater.inflate(R.layout.item_subject_card, layoutSubjectsList, false);
+        for (int index = 0; index < filtered.size(); index++) {
+            SubjectDto item = filtered.get(index);
+            View existingCard = existingCards.get(item.id);
+            if (existingCard == null && item.id == editingSubjectId) existingCard = editingSubjectCard;
+            View card = existingCard != null ? existingCard
+                    : inflater.inflate(R.layout.item_subject_card, layoutSubjectsList, false);
+            card.setTag(item.id);
             boolean isSelected = item.id == selectedRemoteSubjectId;
             card.setBackgroundResource(isSelected ? R.drawable.bg_card_selected : R.drawable.bg_card_outlined);
             bindRemoteSubjectCard(card, item);
             card.setOnClickListener(v -> {
                 if (selectedRemoteSubjectId == item.id) return;
+                closeInlineSubjectEditor();
                 selectedRemoteSubjectId = item.id;
                 tvSelectedSubjectName.setText(item.name);
                 renderSubjects();
                 loadSelectedSubjectDetail();
                 loadSubjectGraph();
             });
-            card.setOnLongClickListener(v -> {
-                showRemoteSubjectActions(item);
-                return true;
+            card.setOnLongClickListener(v -> { openInlineSubjectEditor(item, card); return true; });
+            ViewCompat.replaceAccessibilityAction(card,
+                    AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+                    getString(R.string.subject_action_edit),
+                    (view, arguments) -> {
+                        openInlineSubjectEditor(item, card);
+                        return true;
+                    });
+            boolean editingThisCard = editingSubjectId == item.id;
+            card.findViewById(R.id.badgeSubjectGaps).setVisibility(editingThisCard ? View.GONE : View.VISIBLE);
+            card.findViewById(R.id.btnDeleteSubject).setVisibility(editingThisCard ? View.VISIBLE : View.GONE);
+            card.findViewById(R.id.btnDeleteSubject).setOnClickListener(v -> {
+                if (!savingSubject && !deletingSubject) confirmDeleteSubject(item);
             });
-            layoutSubjectsList.addView(card);
+            if (card.getParent() != layoutSubjectsList) {
+                layoutSubjectsList.addView(card, index);
+            } else if (layoutSubjectsList.indexOfChild(card) != index) {
+                layoutSubjectsList.removeView(card);
+                layoutSubjectsList.addView(card, index);
+            }
+        }
+        while (layoutSubjectsList.getChildCount() > filtered.size()) {
+            layoutSubjectsList.removeViewAt(layoutSubjectsList.getChildCount() - 1);
         }
     }
 
@@ -502,6 +552,17 @@ public final class SubjectsFragment extends Fragment {
                 mastered ? R.color.lg_mastered : R.color.lg_primary_accent));
         tvCredits.setText(getString(R.string.subject_meta_summary, item.documentCount, item.gapCount));
         tvTitle.setText(item.name);
+        View accent = card.findViewById(R.id.subjectColorAccent);
+        GradientDrawable accentBackground = new GradientDrawable();
+        int subjectColor = Color.parseColor(validSubjectColor(item.colorHex));
+        accentBackground.setColor(subjectColor);
+        if (ColorUtils.calculateLuminance(subjectColor) > 0.85) {
+            accentBackground.setStroke(Math.max(1, Math.round(getResources().getDisplayMetrics().density)),
+                    ContextCompat.getColor(requireContext(), R.color.lg_text_secondary));
+        }
+        accentBackground.setCornerRadius(3 * getResources().getDisplayMetrics().density);
+        accent.setBackground(accentBackground);
+        accent.setVisibility(View.VISIBLE);
         tvGaps.setText(getString(R.string.subjects_gaps_format, item.gapCount));
         tvLectures.setText(getString(R.string.subjects_lectures_format, item.documentCount));
         tvCoverage.setText(getString(R.string.subjects_coverage_format, item.coveragePercent));
@@ -538,67 +599,277 @@ public final class SubjectsFragment extends Fragment {
                 }));
     }
 
-    private void showRemoteSubjectActions(@NonNull SubjectDto item) {
-        CharSequence[] options = new CharSequence[]{
-                getString(R.string.subject_action_edit),
-                getString(R.string.subject_action_delete)
-        };
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(item.name)
-                .setItems(options, (d, which) -> {
-                    if (which == 0) {
-                        openEditSubjectDialog(item);
-                    } else {
-                        confirmDeleteSubject(item);
-                    }
-                })
-                .show();
+    private void openInlineSubjectEditor(@NonNull SubjectDto item, @NonNull View card) {
+        if (savingSubject || deletingSubject) return;
+        if (editingSubjectId == item.id) {
+            closeInlineSubjectEditor();
+            return;
+        }
+        closeInlineSubjectEditor();
+        editingSubjectId = item.id;
+        editingSubjectCard = card;
+        setInlineEditorEnabled(card, true);
+        ((TextInputLayout) card.findViewById(R.id.layoutEditSubjectName)).setError(null);
+        ((TextInputLayout) card.findViewById(R.id.layoutEditSubjectCode)).setError(null);
+        ((TextInputLayout) card.findViewById(R.id.layoutEditSubjectDescription)).setError(null);
+        ((TextInputEditText) card.findViewById(R.id.editSubjectName)).setText(item.name);
+        ((TextInputEditText) card.findViewById(R.id.editSubjectCode)).setText(item.code);
+        ((TextInputEditText) card.findViewById(R.id.editSubjectDescription)).setText(item.description);
+        editingColorHex = validSubjectColor(item.colorHex);
+        editingColorChosen = false;
+        updateColorSwatch(card);
+        card.findViewById(R.id.btnSubjectColor).setOnClickListener(v -> showColorPalette(card));
+        card.findViewById(R.id.btnCancelSubjectEdit).setOnClickListener(v -> closeInlineSubjectEditor());
+        card.findViewById(R.id.btnSaveSubjectEdit).setOnClickListener(v -> saveInlineSubjectEditor(item, card));
+        AutoTransition transition = new AutoTransition();
+        transition.setDuration(120);
+        TransitionManager.beginDelayedTransition(layoutSubjectsList, transition);
+        card.findViewById(R.id.layoutSubjectEditor).setVisibility(View.VISIBLE);
+        card.findViewById(R.id.badgeSubjectGaps).setVisibility(View.GONE);
+        card.findViewById(R.id.btnDeleteSubject).setVisibility(View.VISIBLE);
     }
 
-    private void openEditSubjectDialog(@NonNull SubjectDto item) {
-        SubjectFormDialog.show(requireContext(), item, (name, code, description, dialog) ->
-                subjectRepository.updateSubject(
-                        item.id, name, code, description, null, null, result -> {
-                            if (!isAdded()) {
-                                return;
+    private void closeInlineSubjectEditor() {
+        if (editingSubjectCard == null || savingSubject || deletingSubject) return;
+        if (paletteDialog != null) paletteDialog.dismiss();
+        View card = editingSubjectCard;
+        card.clearFocus();
+        InputMethodManager keyboard = (InputMethodManager) requireContext()
+                .getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (keyboard != null) keyboard.hideSoftInputFromWindow(card.getWindowToken(), 0);
+        if (card.getParent() == layoutSubjectsList) {
+            AutoTransition transition = new AutoTransition();
+            transition.setDuration(120);
+            TransitionManager.beginDelayedTransition(layoutSubjectsList, transition);
+        }
+        card.findViewById(R.id.layoutSubjectEditor).setVisibility(View.GONE);
+        card.findViewById(R.id.badgeSubjectGaps).setVisibility(View.VISIBLE);
+        card.findViewById(R.id.btnDeleteSubject).setVisibility(View.GONE);
+        editingSubjectId = -1L;
+        editingSubjectCard = null;
+        editingColorHex = null;
+        editingColorChosen = false;
+    }
+
+    private void updateColorSwatch(@NonNull View card) {
+        setColorSwatch(card.findViewById(R.id.draftSubjectColorSwatch),
+                Color.parseColor(editingColorHex));
+    }
+
+    private void setColorSwatch(@NonNull View swatch, int color) {
+        if (swatch.getBackground() == null) swatch.setBackgroundResource(R.drawable.bg_subject_color_swatch);
+        GradientDrawable background = (GradientDrawable) swatch.getBackground().mutate();
+        background.setColor(color);
+        swatch.invalidate();
+    }
+
+    @NonNull
+    private String validSubjectColor(@Nullable String colorHex) {
+        return colorHex != null && colorHex.matches("#[0-9a-fA-F]{6}")
+                ? colorHex : "#4F46E5";
+    }
+
+    private void showColorPalette(@NonNull View card) {
+        if (savingSubject || deletingSubject || editingSubjectCard != card) return;
+        float[] hsv = new float[3];
+        Color.colorToHSV(Color.parseColor(editingColorHex), hsv);
+        boolean[] adjusted = {false};
+        float density = getResources().getDisplayMetrics().density;
+        int spacing = Math.round(12 * density);
+        LinearLayout content = new LinearLayout(requireContext());
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(spacing, spacing, spacing, spacing);
+        content.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        SubjectColorWheelView wheel = new SubjectColorWheelView(requireContext());
+        content.addView(wheel, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        wheel.setColor(hsv[0], hsv[1], hsv[2]);
+        View preview = new View(requireContext());
+        LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(
+                Math.round(48 * density), Math.round(48 * density));
+        previewParams.topMargin = spacing;
+        content.addView(preview, previewParams);
+        setColorSwatch(preview, Color.HSVToColor(hsv));
+        TextView previewLabel = new TextView(requireContext());
+        previewLabel.setText(R.string.subject_color_preview);
+        content.addView(previewLabel);
+        Slider hueSlider = addColorSlider(content, R.string.subject_color_hue, 360, hsv[0]);
+        Slider saturationSlider = addColorSlider(content, R.string.subject_color_saturation,
+                100, hsv[1] * 100);
+        Slider brightnessSlider = addColorSlider(content, R.string.subject_color_brightness,
+                100, hsv[2] * 100);
+        wheel.setOnColorChangeListener((hue, saturation) -> {
+            adjusted[0] = true;
+            hsv[0] = hue;
+            hsv[1] = saturation;
+            hueSlider.setValue(hue);
+            saturationSlider.setValue(saturation * 100);
+            setColorSwatch(preview, Color.HSVToColor(hsv));
+        });
+        hueSlider.addOnChangeListener((slider, value, fromUser) -> {
+            if (!fromUser) return;
+            adjusted[0] = true;
+            hsv[0] = value;
+            wheel.setColor(hsv[0], hsv[1], hsv[2]);
+            setColorSwatch(preview, Color.HSVToColor(hsv));
+        });
+        saturationSlider.addOnChangeListener((slider, value, fromUser) -> {
+            if (!fromUser) return;
+            adjusted[0] = true;
+            hsv[1] = value / 100f;
+            wheel.setColor(hsv[0], hsv[1], hsv[2]);
+            setColorSwatch(preview, Color.HSVToColor(hsv));
+        });
+        brightnessSlider.addOnChangeListener((slider, value, fromUser) -> {
+            if (!fromUser) return;
+            adjusted[0] = true;
+            hsv[2] = value / 100f;
+            wheel.setColor(hsv[0], hsv[1], hsv[2]);
+            setColorSwatch(preview, Color.HSVToColor(hsv));
+        });
+        ScrollView scroller = new ScrollView(requireContext());
+        scroller.addView(content, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
+        com.google.android.material.dialog.MaterialAlertDialogBuilder builder =
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.subject_palette_title)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.subject_choose_color, (dialogInterface, which) -> {
+                            if (editingSubjectCard != card || !isRemoteSessionActive()
+                                    || savingSubject || deletingSubject) return;
+                            if (adjusted[0]) {
+                                editingColorHex = String.format(Locale.ROOT, "#%06X",
+                                        Color.HSVToColor(hsv) & 0xFFFFFF);
                             }
-                            if (!result.isSuccess()) {
-                                dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
-                                        .setEnabled(true);
-                                Toast.makeText(requireContext(), AuthErrorText.forResult(result),
-                                        Toast.LENGTH_SHORT).show();
-                                return;
-                            }
-                            dialog.dismiss();
-                            Toast.makeText(requireContext(), R.string.subject_updated_toast,
-                                    Toast.LENGTH_SHORT).show();
-                            loadRemoteSubjects();
-                        }));
+                            if (adjusted[0]) editingColorChosen = true;
+                            updateColorSwatch(card);
+                        });
+        androidx.appcompat.app.AlertDialog dialog = builder.setView(scroller).create();
+        paletteDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (paletteDialog == dialog) paletteDialog = null;
+        });
+        dialog.show();
+    }
+
+    @NonNull
+    private Slider addColorSlider(@NonNull LinearLayout content, int labelRes, float maximum, float value) {
+        TextView label = new TextView(requireContext());
+        label.setText(labelRes);
+        content.addView(label);
+        Slider slider = new Slider(requireContext());
+        slider.setValueFrom(0);
+        slider.setValueTo(maximum);
+        slider.setStepSize(0);
+        slider.setValue(value);
+        slider.setContentDescription(getString(labelRes));
+        content.addView(slider, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        return slider;
+    }
+
+    private void saveInlineSubjectEditor(@NonNull SubjectDto item, @NonNull View card) {
+        if (savingSubject || deletingSubject || editingSubjectCard != card) return;
+        TextInputEditText nameField = card.findViewById(R.id.editSubjectName);
+        TextInputEditText codeField = card.findViewById(R.id.editSubjectCode);
+        TextInputEditText descriptionField = card.findViewById(R.id.editSubjectDescription);
+        TextInputLayout nameLayout = card.findViewById(R.id.layoutEditSubjectName);
+        TextInputLayout codeLayout = card.findViewById(R.id.layoutEditSubjectCode);
+        TextInputLayout descriptionLayout = card.findViewById(R.id.layoutEditSubjectDescription);
+        String name = nameField.getText() == null ? "" : nameField.getText().toString().trim();
+        String code = codeField.getText() == null ? "" : codeField.getText().toString().trim();
+        String description = descriptionField.getText() == null ? "" : descriptionField.getText().toString().trim();
+        String color = editingColorChosen ? editingColorHex : null;
+        nameLayout.setError(name.isEmpty() ? getString(R.string.subject_name_required)
+                : name.codePointCount(0, name.length()) > 255
+                ? getString(R.string.subject_field_too_long, 255) : null);
+        codeLayout.setError(code.codePointCount(0, code.length()) > 64
+                ? getString(R.string.subject_field_too_long, 64) : null);
+        descriptionLayout.setError(description.codePointCount(0, description.length()) > 2000
+                ? getString(R.string.subject_field_too_long, 2000) : null);
+        if (nameLayout.getError() != null || codeLayout.getError() != null
+                || descriptionLayout.getError() != null) return;
+        savingSubject = true;
+        setInlineEditorEnabled(card, false);
+        int viewVersion = subjectViewVersion;
+        subjectRepository.updateSubject(item.id, name, code, description, color, null, result -> {
+            if (viewVersion != subjectViewVersion || !isAdded() || !isRemoteSessionActive()
+                    || editingSubjectCard != card) return;
+            savingSubject = false;
+            if (!result.isSuccess()) {
+                setInlineEditorEnabled(card, true);
+                Toast.makeText(requireContext(), AuthErrorText.forResult(result), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            closeInlineSubjectEditor();
+            ++subjectListRequestVersion;
+            ++subjectDetailRequestVersion;
+            if (result.value != null) {
+                for (int i = 0; i < remoteSubjects.size(); i++) {
+                    if (remoteSubjects.get(i).id == item.id) {
+                        remoteSubjects.set(i, result.value);
+                        break;
+                    }
+                }
+                if (selectedRemoteSubjectId == item.id) tvSelectedSubjectName.setText(result.value.name);
+                renderSubjects();
+            }
+            Toast.makeText(requireContext(), R.string.subject_updated_toast, Toast.LENGTH_SHORT).show();
+            loadRemoteSubjects();
+        });
     }
 
     private void confirmDeleteSubject(@NonNull SubjectDto item) {
+        if (savingSubject || deletingSubject) return;
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.subject_delete_confirm_title)
                 .setMessage(getString(R.string.subject_delete_confirm_message, item.name))
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.subject_delete_action, (d, w) ->
-                        subjectRepository.deleteSubject(item.id, result -> {
-                            if (!isAdded()) {
-                                return;
-                            }
+                .setPositiveButton(R.string.subject_delete_action, (d, w) -> {
+                    if (savingSubject || deletingSubject) return;
+                    deletingSubject = true;
+                    View card = editingSubjectCard;
+                    if (card != null) setInlineEditorEnabled(card, false);
+                    int viewVersion = subjectViewVersion;
+                    subjectRepository.deleteSubject(item.id, result -> {
+                            if (viewVersion != subjectViewVersion || !isAdded()
+                                    || !isRemoteSessionActive()) return;
+                            deletingSubject = false;
                             if (!result.isSuccess()) {
+                                if (card != null && editingSubjectCard == card) setInlineEditorEnabled(card, true);
                                 Toast.makeText(requireContext(), AuthErrorText.forResult(result),
                                         Toast.LENGTH_SHORT).show();
                                 return;
                             }
+                            if (editingSubjectId == item.id) closeInlineSubjectEditor();
+                            ++subjectListRequestVersion;
+                            ++subjectDetailRequestVersion;
                             if (selectedRemoteSubjectId == item.id) {
                                 selectedRemoteSubjectId = -1L;
                             }
+                            remoteSubjects.removeIf(subject -> subject.id == item.id);
+                            if (selectedRemoteSubjectId < 0 && !remoteSubjects.isEmpty()) {
+                                selectedRemoteSubjectId = remoteSubjects.get(0).id;
+                            }
+                            renderSubjects();
+                            loadSelectedSubjectDetail();
+                            loadSubjectGraph();
                             Toast.makeText(requireContext(), R.string.subject_deleted_toast,
                                     Toast.LENGTH_SHORT).show();
                             loadRemoteSubjects();
-                        }))
+                        });
+                })
                 .show();
+    }
+
+    private void setInlineEditorEnabled(@NonNull View card, boolean enabled) {
+        card.findViewById(R.id.editSubjectName).setEnabled(enabled);
+        card.findViewById(R.id.editSubjectCode).setEnabled(enabled);
+        card.findViewById(R.id.editSubjectDescription).setEnabled(enabled);
+        card.findViewById(R.id.btnSubjectColor).setEnabled(enabled);
+        card.findViewById(R.id.btnSaveSubjectEdit).setEnabled(enabled);
+        card.findViewById(R.id.btnCancelSubjectEdit).setEnabled(enabled);
+        card.findViewById(R.id.btnDeleteSubject).setEnabled(enabled);
     }
 
     private void renderSlides() {
@@ -965,6 +1236,14 @@ public final class SubjectsFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        if (paletteDialog != null) paletteDialog.dismiss();
+        ++subjectViewVersion;
+        editingSubjectId = -1L;
+        editingSubjectCard = null;
+        editingColorHex = null;
+        editingColorChosen = false;
+        savingSubject = false;
+        deletingSubject = false;
         ++subjectListRequestVersion;
         ++subjectDetailRequestVersion;
         ++graphRequestVersion;

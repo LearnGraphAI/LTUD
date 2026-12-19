@@ -722,6 +722,16 @@
     <string name="subject_field_name">Tên môn học *</string>
     <string name="subject_field_code">Mã môn học (tùy chọn)</string>
     <string name="subject_field_description">Mô tả (tùy chọn)</string>
+    <string name="subject_field_color">Màu môn học</string>
+    <string name="subject_change_color">Đổi màu</string>
+    <string name="subject_palette_title">Chọn màu môn học</string>
+    <string name="subject_color_preview">Màu xem trước</string>
+    <string name="subject_color_hue">Sắc độ</string>
+    <string name="subject_color_saturation">Độ bão hòa</string>
+    <string name="subject_color_brightness">Độ sáng</string>
+    <string name="subject_choose_color">Áp dụng màu</string>
+    <string name="subject_field_too_long">Tối đa %1$d ký tự</string>
+    <string name="subject_cancel_action">Hủy</string>
     <string name="subject_name_required">Vui lòng nhập tên môn học.</string>
     <string name="subject_save_action">Lưu</string>
     <string name="subject_delete_action">Xóa</string>
