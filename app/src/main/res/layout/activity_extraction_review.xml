@@ -9,7 +9,7 @@
         android:id="@+id/reviewHeader"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:headerBackContentDescription="@string/review_cancel"
+        app:headerBackContentDescription="@string/review_close"
         app:headerDividerColor="@color/home_border_subtle"
         app:headerShowBack="true"
         app:headerSubtitle="@string/review_header_subtitle"

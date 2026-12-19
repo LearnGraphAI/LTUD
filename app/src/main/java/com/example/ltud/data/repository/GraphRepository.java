@@ -42,6 +42,17 @@ public final class GraphRepository {
                 195000, 200, "SUCCESS", callback);
     }
 
+    public void previews(long subjectId, @NonNull AuthRepository.Callback<JSONObject> callback) {
+        request("GET", "/subjects/" + subjectId + "/scans/previews", null,
+                12000, 200, "SUCCESS", callback);
+    }
+
+    public void preview(long subjectId, long scanId,
+                        @NonNull AuthRepository.Callback<JSONObject> callback) {
+        request("GET", "/subjects/" + subjectId + "/scans/" + scanId + "/preview", null,
+                12000, 200, "SUCCESS", callback);
+    }
+
     public void graph(long subjectId, @NonNull AuthRepository.Callback<JSONObject> callback) {
         request("GET", "/subjects/" + subjectId + "/graph", null,
                 12000, 200, "SUCCESS", callback);

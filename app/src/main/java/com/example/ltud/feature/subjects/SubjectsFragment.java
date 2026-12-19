@@ -903,6 +903,37 @@ public final class SubjectsFragment extends Fragment {
         }
     }
 
+    private void loadScanPreviews(long subjectId, int requestVersion) {
+        if (subjectId <= 0 || !isAdded() || !isRemoteSessionActive()) return;
+        graphRepository.previews(subjectId, result -> {
+            if (!isAdded() || layoutSlidesContainer == null || selectedRemoteSubjectId != subjectId
+                    || requestVersion != graphRequestVersion
+                    || !isRemoteSessionActive() || !result.isSuccess() || result.value == null) return;
+            org.json.JSONArray previews = result.value.optJSONArray("previews");
+            if (previews == null) return;
+            for (int i = 0; i < previews.length(); i++) {
+                JSONObject preview = previews.optJSONObject(i);
+                if (preview == null) continue;
+                long scanId = preview.optLong("id", -1);
+                if (scanId <= 0) continue;
+                View row = LayoutInflater.from(requireContext()).inflate(
+                        R.layout.item_subject_document, layoutSlidesContainer, false);
+                ((ImageView) row.findViewById(R.id.documentThumbnail)).setImageResource(
+                        "application/pdf".equals(preview.optString("mime_type"))
+                                ? R.drawable.ic_pdf_doc : R.drawable.ic_image_frame);
+                ((TextView) row.findViewById(R.id.documentTitle)).setText(getString(
+                        R.string.subject_scan_preview_title, preview.optString("title")));
+                row.setOnClickListener(v -> {
+                    Intent intent = new Intent(requireContext(), com.example.ltud.feature.scanner.ExtractionReviewActivity.class);
+                    intent.putExtra(SlideScannerActivity.EXTRA_SUBJECT_ID, subjectId);
+                    intent.putExtra(com.example.ltud.feature.scanner.ExtractionReviewActivity.EXTRA_SCAN_ID, scanId);
+                    startActivity(intent);
+                });
+                layoutSlidesContainer.addView(row, 0);
+            }
+        });
+    }
+
     private TextView addScanText(LinearLayout container, String text) {
         TextView row = new TextView(requireContext());
         row.setText(text);
@@ -937,6 +968,7 @@ public final class SubjectsFragment extends Fragment {
             try {
                 subjectGraph = SubjectGraphDto.fromJson(result.value);
                 renderSlides();
+                loadScanPreviews(requestedId, requestVersion);
                 renderSubjectConcepts();
             } catch (JSONException error) {
                 layoutSlidesContainer.removeAllViews();
