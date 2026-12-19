@@ -2,11 +2,13 @@ package com.example.ltud.feature.graph;
 
 import android.app.Dialog;
 import android.graphics.Typeface;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.text.SpannableStringBuilder;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.TextView;
 
 import androidx.annotation.ColorRes;
@@ -14,7 +16,7 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.ListPopupWindow;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
@@ -40,6 +42,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.text.Collator;
 
 public final class KnowledgeGraphFragment extends Fragment {
 
@@ -53,6 +56,7 @@ public final class KnowledgeGraphFragment extends Fragment {
     private KnowledgeGraph2DView canvasView;
     private KnowledgeGraphData.GraphData currentGraphData;
     private Dialog fullscreenGraphDialog;
+    private ListPopupWindow subjectPopup;
     private TextView tvSelectedNodeTitle;
     private TextView tvSelectedNodeMeta;
     private TextView tvNodeSeverity;
@@ -256,7 +260,7 @@ public final class KnowledgeGraphFragment extends Fragment {
         ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerKnowledgeGraph);
         headerKnowledgeGraph.setOnBackClickListener(v -> requireActivity()
                 .getOnBackPressedDispatcher().onBackPressed());
-        headerKnowledgeGraph.setOnPillClickListener(v -> showSubjectPicker());
+        headerKnowledgeGraph.setOnPillClickListener(this::showSubjectPicker);
         btnAskAiTutor.setOnClickListener(v ->
                 MainActivity.withHost(this, MainActivity::openAiTutor));
         btnStudyNow.setOnClickListener(v ->
@@ -266,12 +270,17 @@ public final class KnowledgeGraphFragment extends Fragment {
         canvasView.setOnNodeSelectedListener(this::bindSelectedNode);
     }
 
-    private void showSubjectPicker() {
+    private void showSubjectPicker(@NonNull View anchor) {
+        if (subjectPopup != null && subjectPopup.isShowing()) {
+            subjectPopup.dismiss();
+            return;
+        }
         int requestVersion = ++subjectListRequestVersion;
-        loadSubjectPage(1, new ArrayList<>(), requestVersion);
+        loadSubjectPage(1, new ArrayList<>(), requestVersion, anchor);
     }
 
-    private void loadSubjectPage(int page, @NonNull List<SubjectDto> collected, int requestVersion) {
+    private void loadSubjectPage(int page, @NonNull List<SubjectDto> collected,
+                                 int requestVersion, @NonNull View anchor) {
         subjects.listSubjects(page, 50, null, "updated_at_desc", result -> {
             if (!isAdded() || headerKnowledgeGraph == null
                     || requestVersion != subjectListRequestVersion) return;
@@ -281,36 +290,63 @@ public final class KnowledgeGraphFragment extends Fragment {
             }
             collected.addAll(result.value.subjects);
             if (result.value.subjects.size() == 50) {
-                loadSubjectPage(page + 1, collected, requestVersion);
+                loadSubjectPage(page + 1, collected, requestVersion, anchor);
                 return;
             }
             if (collected.isEmpty()) {
                 tvDiagnosticSummary.setText(R.string.graph_select_subject);
                 return;
             }
-            String[] names = new String[collected.size()];
+            Collator collator = Collator.getInstance(getResources().getConfiguration().getLocales().get(0));
+            collected.sort((first, second) -> {
+                int byName = collator.compare(first.name, second.name);
+                return byName != 0 ? byName : Long.compare(first.id, second.id);
+            });
+            List<String> names = new ArrayList<>(collected.size());
             int selected = -1;
             for (int i = 0; i < collected.size(); i++) {
-                names[i] = collected.get(i).name;
+                names.add(collected.get(i).name);
                 if (collected.get(i).id == subjectId) selected = i;
             }
-            new AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.graph_choose_subject)
-                    .setSingleChoiceItems(names, selected, (dialog, which) -> {
-                        SubjectDto subject = collected.get(which);
-                        dialog.dismiss();
-                        if (subject.id == subjectId) return;
-                        subjectId = subject.id;
-                        headerKnowledgeGraph.setPillText(subject.name);
-                        currentGraphData = new KnowledgeGraphData.GraphData(
-                                Collections.emptyList(), Collections.emptyList());
-                        canvasView.setGraphData(currentGraphData);
-                        canvasView.setStatusFilter(KnowledgeGraphData.STATUS_ALL);
-                        updateFilterCounts();
-                        loadGraph();
-                    })
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show();
+            ListPopupWindow popup = new ListPopupWindow(requireContext());
+            subjectPopup = popup;
+            popup.setAnchorView(anchor);
+            popup.setModal(true);
+            popup.setOnDismissListener(() -> {
+                if (subjectPopup == popup) subjectPopup = null;
+            });
+            int popupWidth = Math.max(anchor.getWidth(),
+                    (int) (220 * getResources().getDisplayMetrics().density));
+            popup.setWidth(popupWidth);
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(),
+                    R.layout.item_graph_subject_dropdown, names);
+            popup.setAdapter(adapter);
+            View sampleRow = adapter.getView(0, null, new android.widget.ListView(requireContext()));
+            int rowHeight = sampleRow.getLayoutParams().height;
+            Rect backgroundPadding = new Rect();
+            if (popup.getBackground() != null) popup.getBackground().getPadding(backgroundPadding);
+            popup.setHeight(Math.min(names.size(), 5) * rowHeight
+                    + backgroundPadding.top + backgroundPadding.bottom);
+            popup.setOnItemClickListener((parent, row, position, id) -> {
+                SubjectDto subject = collected.get(position);
+                popup.dismiss();
+                if (subject.id == subjectId) return;
+                subjectId = subject.id;
+                headerKnowledgeGraph.setPillText(subject.name);
+                currentGraphData = new KnowledgeGraphData.GraphData(
+                        Collections.emptyList(), Collections.emptyList());
+                canvasView.setGraphData(currentGraphData);
+                canvasView.setStatusFilter(KnowledgeGraphData.STATUS_ALL);
+                updateFilterCounts();
+                loadGraph();
+            });
+            popup.show();
+            popup.getListView().setDivider(null);
+            popup.getListView().setDividerHeight(0);
+            popup.getListView().setChoiceMode(android.widget.ListView.CHOICE_MODE_SINGLE);
+            if (selected >= 0) {
+                popup.getListView().setItemChecked(selected, true);
+            }
         });
     }
 
@@ -429,6 +465,8 @@ public final class KnowledgeGraphFragment extends Fragment {
     public void onDestroyView() {
         graphRequestVersion++;
         subjectListRequestVersion++;
+        if (subjectPopup != null) subjectPopup.dismiss();
+        subjectPopup = null;
         if (fullscreenGraphDialog != null && fullscreenGraphDialog.isShowing()) {
             fullscreenGraphDialog.dismiss();
         }

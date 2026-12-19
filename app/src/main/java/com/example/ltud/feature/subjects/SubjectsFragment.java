@@ -153,6 +153,8 @@ public final class SubjectsFragment extends Fragment {
     private LinearLayout layoutSubjectsList;
     private LinearLayout layoutSlidesContainer;
     private LinearLayout layoutScanHistory;
+    private LinearLayout layoutSubjectConcepts;
+    private TextView tvSubjectGraphState;
     private View layoutSubjectDetail;
     private TextView tvSubjectCountBadge;
     private TextView tvSubjectsEmpty;
@@ -235,6 +237,8 @@ public final class SubjectsFragment extends Fragment {
         layoutSubjectsList = view.findViewById(R.id.layoutSubjectsList);
         layoutSlidesContainer = view.findViewById(R.id.layoutSlidesContainer);
         layoutScanHistory = view.findViewById(R.id.layoutScanHistory);
+        layoutSubjectConcepts = view.findViewById(R.id.layoutSubjectConcepts);
+        tvSubjectGraphState = view.findViewById(R.id.tvSubjectGraphState);
         layoutSubjectDetail = view.findViewById(R.id.layoutSubjectDetail);
         tvSubjectCountBadge = view.findViewById(R.id.tvSubjectCountBadge);
         tvSubjectsEmpty = view.findViewById(R.id.tvSubjectsEmpty);
@@ -274,7 +278,6 @@ public final class SubjectsFragment extends Fragment {
         });
 
         view.findViewById(R.id.btnOpenFullGraph).setOnClickListener(v -> openGraph());
-        view.findViewById(R.id.btnOpenGraphFromTab).setOnClickListener(v -> openGraph());
 
         btnSortSubjects.setOnClickListener(v -> {
             sortByCoverage = !sortByCoverage;
@@ -644,10 +647,8 @@ public final class SubjectsFragment extends Fragment {
         subjectGraph = null;
         renderSlides();
         loadStudyHistory();
-        if (layoutTabGraph instanceof LinearLayout) {
-            View summary = ((LinearLayout) layoutTabGraph).getChildAt(0);
-            if (summary instanceof TextView) ((TextView) summary).setText("");
-        }
+        layoutSubjectConcepts.removeAllViews();
+        tvSubjectGraphState.setText(R.string.subject_detail_loading);
         if (!isAdded() || !isRemoteSessionActive() || selectedRemoteSubjectId <= 0) {
             return;
         }
@@ -659,21 +660,76 @@ public final class SubjectsFragment extends Fragment {
             if (!result.isSuccess() || result.value == null) {
                 layoutSlidesContainer.removeAllViews();
                 addScanText(layoutSlidesContainer, getString(R.string.subject_graph_load_failed, result.code));
+                tvSubjectGraphState.setText(getString(R.string.subject_concepts_load_failed, result.code));
                 return;
             }
             try {
                 subjectGraph = SubjectGraphDto.fromJson(result.value);
                 renderSlides();
-                if (layoutTabGraph instanceof LinearLayout) {
-                    View summary = ((LinearLayout) layoutTabGraph).getChildAt(0);
-                    if (summary instanceof TextView) ((TextView) summary).setText(getString(
-                            R.string.subject_graph_count, subjectGraph.nodes.size(), subjectGraph.edges.size()));
-                }
+                renderSubjectConcepts();
             } catch (JSONException error) {
                 layoutSlidesContainer.removeAllViews();
                 addScanText(layoutSlidesContainer, getString(R.string.graph_invalid_response));
+                tvSubjectGraphState.setText(R.string.graph_invalid_response);
             }
         });
+    }
+
+    private void renderSubjectConcepts() {
+        layoutSubjectConcepts.removeAllViews();
+        tvSubjectGraphState.setText(R.string.subject_graph_concepts_heading);
+        if (subjectGraph.nodes.isEmpty()) {
+            tvSubjectGraphState.setText(R.string.subject_graph_concepts_empty);
+            return;
+        }
+        int spacing = (int) (8 * getResources().getDisplayMetrics().density);
+        for (SubjectGraphDto.Node node : subjectGraph.nodes) {
+            LinearLayout row = new LinearLayout(requireContext());
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            row.setPadding(spacing, spacing, spacing, spacing);
+            LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            rowParams.topMargin = spacing;
+            row.setBackgroundResource(R.drawable.bg_card_subtle_12);
+
+            TextView title = new TextView(requireContext());
+            title.setText(node.title);
+            title.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
+            title.setTextSize(14);
+            row.addView(title, new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+
+            TextView status = new TextView(requireContext());
+            int labelRes;
+            int colorRes;
+            switch (node.masteryStatus) {
+                case "GAP":
+                    labelRes = R.string.graph_legend_gap;
+                    colorRes = R.color.lg_gap_text;
+                    break;
+                case "FRAGILE":
+                    labelRes = R.string.subject_concept_needs_review;
+                    colorRes = R.color.lg_fragile_text;
+                    break;
+                case "MASTERED":
+                    labelRes = R.string.subject_concept_mastered;
+                    colorRes = R.color.lg_mastered_text;
+                    break;
+                default:
+                    labelRes = R.string.graph_legend_unexplored;
+                    colorRes = R.color.lg_text_secondary;
+            }
+            status.setText(labelRes);
+            status.setTextColor(ContextCompat.getColor(requireContext(), colorRes));
+            status.setTextSize(12);
+            status.setTypeface(null, android.graphics.Typeface.BOLD);
+            LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            statusParams.leftMargin = spacing;
+            row.addView(status, statusParams);
+            layoutSubjectConcepts.addView(row, rowParams);
+        }
     }
 
     private void renderHistory() {
@@ -911,12 +967,16 @@ public final class SubjectsFragment extends Fragment {
     public void onDestroyView() {
         ++subjectListRequestVersion;
         ++subjectDetailRequestVersion;
+        ++graphRequestVersion;
+        ++historyRequestVersion;
         if (previewLoader != null) previewLoader.close();
         previewLoader = null;
         headerTopBar = null;
         layoutSubjectsList = null;
         layoutSlidesContainer = null;
         layoutScanHistory = null;
+        layoutSubjectConcepts = null;
+        tvSubjectGraphState = null;
         layoutSubjectDetail = null;
         tvSubjectCountBadge = null;
         tvSubjectsEmpty = null;

@@ -1,5 +1,16 @@
 # Project status
 
+## Knowledge Graph subject selector — 19 December 2026
+
+- The graph header subject selector opens an anchored dropdown sorted by locale-aware subject name, with at most five visible rows and internal scrolling. Selection remains keyed by subject ID.
+- `:app:assembleDebug --offline` passed. On emulator-5554, the existing two-subject account showed a dropdown below the header pill, ordered A–Z, with both rows fully visible; selecting the second subject changed the header and reopening the dropdown marked it selected. A temporary debug build with five extra local labels showed exactly five complete rows; scrolling exposed the sixth and seventh rows. The fixture was removed, then the real APK was rebuilt and reinstalled.
+
+## Subject graph detail and English status labels — 19 December 2026
+
+- The Subjects Map tab renders each graph concept title with its backend mastery status and has loading, empty and error text. The redundant graph launch button in that tab was removed; the subject's other graph entry remains.
+- Knowledge Graph dynamic filter counts have English translations for gaps, concepts needing review and mastered concepts.
+- `:app:assembleDebug --offline` passed. The APK was installed on emulator-5554; the Subjects Map tab showed two backend concepts with Unexplored status, and Knowledge Graph showed Gaps (0), Needs review (0) and Mastered (0) in English. Vietnamese was verified in resource definitions, not on device.
+
 ## Subject detail integration — 18 December 2026
 
 - Authenticated Subjects now calls `GET /subjects/{id}` for the selected subject after list load and selection changes. The detail header and matching list card use the returned name, description, document count, gap count and coverage. Selection survives recreation; stale callbacks are ignored, and a removed subject falls back to the first remaining item.

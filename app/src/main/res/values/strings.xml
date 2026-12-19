@@ -350,8 +350,11 @@
     <string name="subjects_slide_2_title">Chương 05: Đồ thị &amp; Giải thuật Dijkstra</string>
     <string name="subjects_slide_3_title">Chương 06: Bảng Băm &amp; Quy Hoạch Động</string>
     <string name="subjects_upload_slide">Tải ảnh hoặc PDF mới</string>
-    <string name="subjects_graph_tab_summary">Bản đồ tri thức gồm 24 khái niệm và 44 liên kết tiên quyết.</string>
-    <string name="subjects_graph_tab_cta">Mở Bản đồ Tri thức 2D →</string>
+    <string name="subject_graph_concepts_heading">Trạng thái các khái niệm</string>
+    <string name="subject_graph_concepts_empty">Chưa có khái niệm trong môn học này.</string>
+    <string name="subject_concept_needs_review">Cần ôn</string>
+    <string name="subject_concept_mastered">Đã vững</string>
+    <string name="subject_concepts_load_failed">Không thể tải khái niệm: %1$s</string>
     <string name="subjects_history_tab_empty">Chưa có phiên học nào cho môn này.</string>
     <string name="subject_study_history_row">Phiên học hoàn thành · %1$s\n%2$d phút</string>
     <string name="subject_history_load_failed">Không thể tải lịch sử học (%1$s).</string>
@@ -375,7 +378,6 @@
     <string name="graph_filter_gap_count">Lỗ hổng (%1$d)</string>
     <string name="graph_filter_fragile_count">Cần ôn (%1$d)</string>
     <string name="graph_filter_mastered_count">Đã vững (%1$d)</string>
-    <string name="graph_choose_subject">Chọn môn học</string>
     <string name="graph_legend_mastered">Vững</string>
     <string name="graph_legend_fragile">Mơ hồ</string>
     <string name="graph_legend_gap">Lỗ hổng</string>
@@ -849,7 +851,6 @@
     <string name="subject_sign_in_empty">Đăng nhập để xem môn học và tài liệu của bạn.</string>
     <string name="subject_detail_select">Chọn môn học</string>
     <string name="subject_scan_history_row">%1$s — %2$s\n%3$s</string>
-    <string name="subject_graph_count">%1$d khái niệm, %2$d quan hệ</string>
     <string name="subject_graph_load_failed">Không thể tải tài liệu: %1$s</string>
     <string name="subject_scan_load_failed">Không thể tải lần quét: %1$s</string>
     <string name="subject_scan_detail">Trạng thái: %1$s\nLoại: %2$s\nKích thước: %3$d byte\n\n%4$s</string>

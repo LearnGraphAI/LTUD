@@ -351,8 +351,11 @@
     <string name="subjects_slide_2_title">Chapter 05: Graphs &amp; Dijkstra\'s Algorithm</string>
     <string name="subjects_slide_3_title">Chapter 06: Hash Tables &amp; Dynamic Programming</string>
     <string name="subjects_upload_slide">Upload an image or PDF</string>
-    <string name="subjects_graph_tab_summary">Knowledge graph with 24 concepts and 44 prerequisite links.</string>
-    <string name="subjects_graph_tab_cta">Open 2D Knowledge Graph →</string>
+    <string name="subject_graph_concepts_heading">Concept progress</string>
+    <string name="subject_graph_concepts_empty">No concepts in this subject yet.</string>
+    <string name="subject_concept_needs_review">Needs review</string>
+    <string name="subject_concept_mastered">Mastered</string>
+    <string name="subject_concepts_load_failed">Unable to load concepts: %1$s</string>
     <string name="subjects_history_tab_empty">No diagnostic quiz sessions recorded for this subject yet.</string>
     <string name="subjects_fab_add">Add subject</string>
 
@@ -369,8 +372,11 @@
     <string name="graph_filter_all">All</string>
     <string name="graph_filter_all_count">18</string>
     <string name="graph_filter_gap">Gaps (2)</string>
-    <string name="graph_filter_fragile">Fragile (3)</string>
+    <string name="graph_filter_fragile">Needs review (0)</string>
     <string name="graph_filter_mastered">Mastered (13)</string>
+    <string name="graph_filter_gap_count">Gaps (%1$d)</string>
+    <string name="graph_filter_fragile_count">Needs review (%1$d)</string>
+    <string name="graph_filter_mastered_count">Mastered (%1$d)</string>
     <string name="graph_legend_mastered">Mastered</string>
     <string name="graph_legend_fragile">Fragile</string>
     <string name="graph_legend_gap">Gap</string>
@@ -843,7 +849,6 @@
     <string name="subject_sign_in_empty">Sign in to view your subjects and documents.</string>
     <string name="subject_detail_select">Choose a subject</string>
     <string name="subject_scan_history_row">%1$s — %2$s\n%3$s</string>
-    <string name="subject_graph_count">%1$d concepts, %2$d relationships</string>
     <string name="subject_graph_load_failed">Unable to load documents: %1$s</string>
     <string name="subject_scan_load_failed">Unable to load scan: %1$s</string>
     <string name="subject_scan_detail">Status: %1$s\nType: %2$s\nSize: %3$d bytes\n\n%4$s</string>

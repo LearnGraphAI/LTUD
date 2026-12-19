@@ -411,18 +411,18 @@
                         android:visibility="gone">
 
                         <TextView
+                            android:id="@+id/tvSubjectGraphState"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/subjects_graph_tab_summary"
+                            android:text="@string/subject_detail_loading"
                             android:textColor="@color/lg_text_secondary"
                             android:textSize="13sp" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnOpenGraphFromTab"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:id="@+id/layoutSubjectConcepts"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:text="@string/subjects_graph_tab_cta" />
+                            android:orientation="vertical" />
                     </LinearLayout>
 
                     <!-- Tab Content 3: History -->
