@@ -88,6 +88,17 @@ public final class GraphRepository {
                         ? AuthRepository.Result.ok(null) : AuthRepository.unexpected(response), callback);
     }
 
+    public void renameScan(long subjectId, long scanId, @NonNull String title,
+                           @NonNull AuthRepository.Callback<JSONObject> callback) {
+        try {
+            JSONObject body = new JSONObject().put("document_title", title);
+            request("PATCH", "/subjects/" + subjectId + "/scans/" + scanId, body,
+                    12000, 200, "SUCCESS", callback);
+        } catch (JSONException error) {
+            callback.onResult(AuthRepository.Result.fail("INVALID_INPUT", 0, 0));
+        }
+    }
+
     public void layout(@NonNull JSONObject body,
                        @NonNull AuthRepository.Callback<JSONObject> callback) {
         request("POST", "/ai/graph/layout", body, 105000, 200, "SUCCESS", callback);

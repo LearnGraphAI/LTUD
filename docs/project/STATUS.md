@@ -1,5 +1,11 @@
 # Project status
 
+## Subject document detail
+
+- Open completed documents in a Material bottom sheet with a scrollable preview and document content. The rename icon sits beside the document title. The fixed footer contains the delete and open icons. The sheet reuses the existing scan APIs.
+- Markwon renders the extracted Markdown as native text spans. The LaTeX extension renders inline and display formulas on device. The document renderer does not execute extracted markup or open its links.
+- Debug assembly and the focused Markdown delimiter tests passed. On the API 37 emulator, a saved scan displayed its thumbnail, formatted headings and LaTeX in Light and Dark modes. Scrolling kept the action bar in place. The rename and delete dialogs opened and were canceled.
+
 ## Onboarding replay from Login
 
 - Introduction reopens both onboarding steps from Login without resetting app storage. On the API 37 emulator, the final action, Skip, Sign in and system Back from the first step returned to the existing Login screen. Starting the app again still opened Login.
@@ -89,6 +95,7 @@
 - SubjectsFragment loads active previews separately from completed scans. A preview row reopens the same server draft. Back leaves the draft available until expiry. Explicit discard deletes the scan after confirmation.
 - Confirm sends only `{"scan_id":7}` to `POST /subjects/{subject_id}/graph/commit`. The backend merges its saved preview. The screen handles unavailable or expired drafts. Local node edits are outside this contract.
 - Completed scans use bounded image or PDF thumbnails and a signed URL for document detail. The graph uses server positions with a layout fallback. The Home mini graph loads the prioritized subject from the authenticated home endpoint.
+- Completed document rows in Subjects expand on long press to show the name editor and a trash icon. Save uses the authenticated scan PATCH endpoint and refreshes the document list. Confirmed deletion refreshes the subject metadata and graph. Debug APK assembly and installation on emulator-5554 passed.
 - Earlier device testing stopped at HTTP 503 during presign. The current preview, confirmation and automatic generation flow still needs end-to-end Android verification.
 
 ## Remote-only / TIMESTAMPTZ migration — 13 December 2026

@@ -1,11 +1,13 @@
 package com.example.ltud.feature.subjects;
 
 import android.content.Intent;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.format.Formatter;
 import android.transition.TransitionManager;
 import android.transition.AutoTransition;
 import android.view.LayoutInflater;
@@ -23,6 +25,8 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.view.ViewCompat;
@@ -30,6 +34,8 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
+import com.example.ltud.databinding.DialogDocumentRenameBinding;
+import com.example.ltud.databinding.SheetDocumentDetailBinding;
 import com.example.ltud.core.ui.LightPulse;
 import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.components.GlobalSearchDialog;
@@ -50,6 +56,8 @@ import com.example.ltud.core.ui.UiPreviewNotice;
 import com.example.ltud.feature.home.MainNavigator;
 import com.example.ltud.feature.profile.ProfileAvatarStorage;
 import com.example.ltud.feature.scanner.SlideScannerActivity;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.slider.Slider;
@@ -65,6 +73,7 @@ import java.util.Locale;
 import java.util.HashMap;
 import java.util.Map;
 import java.time.ZoneId;
+import java.util.function.Consumer;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -77,6 +86,14 @@ public final class SubjectsFragment extends Fragment {
     private static final int TAB_SLIDES = 0;
     private static final int TAB_GRAPH = 1;
     private static final int TAB_HISTORY = 2;
+    private static final int MAX_DOCUMENT_NAME_LENGTH = 255;
+
+    private View editingDocumentRow;
+    private boolean changingDocument;
+    private AlertDialog deleteDocumentDialog;
+    private AlertDialog renameDocumentDialog;
+    private BottomSheetDialog documentDetailSheet;
+    private int documentDetailRequest;
 
     interface TitleResolver {
         @NonNull
@@ -864,6 +881,7 @@ public final class SubjectsFragment extends Fragment {
     }
 
     private void renderSlides() {
+        closeDocumentEditor();
         layoutSlidesContainer.removeAllViews();
         boolean hasCompletedScans = false;
         if (subjectGraph != null) {
@@ -887,6 +905,16 @@ public final class SubjectsFragment extends Fragment {
                             }
                         });
                 row.setOnClickListener(v -> showScan(scan));
+                row.setOnLongClickListener(v -> {
+                    toggleDocumentEditor(row, scan, subjectId);
+                    return true;
+                });
+                ViewCompat.replaceAccessibilityAction(row,
+                        AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+                        getString(R.string.subject_scan_rename), (view, arguments) -> {
+                            toggleDocumentEditor(row, scan, subjectId);
+                            return true;
+                        });
             }
         }
         if (!hasCompletedScans) {
@@ -1074,8 +1102,10 @@ public final class SubjectsFragment extends Fragment {
         long scanId = scan.id;
         if (scanId <= 0) return;
         long subjectId = selectedRemoteSubjectId;
+        int request = ++documentDetailRequest;
         graphRepository.scan(subjectId, scanId, result -> {
-            if (!isAdded() || selectedRemoteSubjectId != subjectId || !isRemoteSessionActive()) return;
+            if (request != documentDetailRequest || getView() == null || !isAdded()
+                    || selectedRemoteSubjectId != subjectId || !isRemoteSessionActive()) return;
             if (!result.isSuccess() || result.value == null) {
                 Toast.makeText(requireContext(), getString(R.string.subject_scan_load_failed, result.code),
                         Toast.LENGTH_SHORT).show();
@@ -1087,53 +1117,253 @@ public final class SubjectsFragment extends Fragment {
                 Toast.makeText(requireContext(), R.string.graph_invalid_response, Toast.LENGTH_SHORT).show();
                 return;
             }
-            String markdown = detail.extractedMarkdown == null ? "" : detail.extractedMarkdown;
-            String fileUrl = detail.fileUrl == null ? "" : detail.fileUrl;
-            int padding = Math.round(16 * getResources().getDisplayMetrics().density);
-            LinearLayout content = new LinearLayout(requireContext());
-            content.setOrientation(LinearLayout.VERTICAL);
-            content.setPadding(padding, padding, padding, padding);
-            ImageView preview = new ImageView(requireContext());
-            preview.setContentDescription(getString(R.string.subject_document_preview));
-            preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            preview.setImageResource("application/pdf".equals(detail.mimeType)
-                    ? R.drawable.ic_pdf_doc : R.drawable.ic_image_frame);
-            content.addView(preview, new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, Math.round(320 * getResources().getDisplayMetrics().density)));
-            TextView description = new TextView(requireContext());
-            description.setText(getString(R.string.subject_scan_detail, detail.status,
-                    detail.mimeType, detail.fileSizeBytes == null ? 0 : detail.fileSizeBytes, markdown));
-            content.addView(description);
-            ScrollView scroll = new ScrollView(requireContext());
-            scroll.addView(content);
-            androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
-                    .setTitle(detail.title)
-                    .setView(scroll)
-                    .setPositiveButton(fileUrl.isEmpty() ? R.string.subject_scan_close : R.string.subject_scan_open,
-                            (d, w) -> { if (!fileUrl.isEmpty()) startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(fileUrl))); })
-                    .setNeutralButton(R.string.subject_scan_delete, (d, w) -> confirmDeleteScan(subjectId, scanId))
-                    .setNegativeButton(R.string.subject_scan_close, null).show();
-            ScanPreviewLoader loader = previewLoader;
-            loader.loadDetail(scanId, fileUrl, "application/pdf".equals(detail.mimeType), 1000,
-                    bitmap -> {
-                        if (bitmap != null && previewLoader == loader && dialog.isShowing()) {
-                            preview.setImageBitmap(bitmap);
-                        }
-                    });
+            showDocumentDetail(detail);
+        });
+    }
+
+    private void showDocumentDetail(ScanDto detail) {
+        if (documentDetailSheet != null) documentDetailSheet.dismiss();
+        BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
+        SheetDocumentDetailBinding binding = SheetDocumentDetailBinding.inflate(sheet.getLayoutInflater());
+        sheet.setContentView(binding.getRoot());
+        int availableHeight = requireActivity().findViewById(android.R.id.content).getHeight();
+        if (availableHeight > 0) {
+            sheet.getBehavior().setMaxHeight(Math.round(availableHeight * 0.92f));
+        }
+        sheet.getBehavior().setSkipCollapsed(true);
+        sheet.setOnShowListener(dialog -> sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED));
+        sheet.setOnDismissListener(dialog -> {
+            if (documentDetailSheet == sheet) documentDetailSheet = null;
+        });
+        documentDetailSheet = sheet;
+
+        updateDocumentDetailTitle(binding, detail, detail.title);
+        binding.detailDocumentType.setText(documentType(detail.mimeType));
+        binding.detailDocumentSize.setText(detail.fileSizeBytes == null
+                ? getString(R.string.subject_document_size_unknown)
+                : Formatter.formatShortFileSize(requireContext(), detail.fileSizeBytes));
+        binding.detailDocumentStatus.setText(documentStatus(detail.status));
+        boolean pdf = "application/pdf".equals(detail.mimeType);
+        binding.detailDocumentThumbnail.setImageResource(pdf ? R.drawable.ic_pdf_doc : R.drawable.ic_image_frame);
+        if (detail.extractedMarkdown == null || detail.extractedMarkdown.trim().isEmpty()) {
+            binding.detailDocumentMarkdown.setText(R.string.subject_document_content_empty);
+        } else {
+            DocumentMarkdownRenderer.render(binding.detailDocumentMarkdown, detail.extractedMarkdown);
+        }
+
+        bindDocumentAction(binding.closeDocumentDetail, sheet::dismiss);
+        binding.renameDocumentDetail.setEnabled("COMPLETED".equals(detail.status));
+        bindDocumentAction(binding.renameDocumentDetail, () -> showDocumentRename(detail,
+                binding.detailDocumentName.getText().toString(),
+                name -> updateDocumentDetailTitle(binding, detail, name)));
+        bindDocumentAction(binding.deleteDocumentDetail,
+                () -> confirmDeleteScan(detail.subjectId, detail.id, sheet::dismiss));
+        String url = detail.fileUrl;
+        binding.openDocumentDetail.setEnabled(url != null && !url.isEmpty());
+        binding.openDocumentDetail.setAlpha(binding.openDocumentDetail.isEnabled() ? 1f : 0.45f);
+        bindDocumentAction(binding.openDocumentDetail, () -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (ActivityNotFoundException error) {
+                Toast.makeText(requireContext(), R.string.subject_document_open_failed, Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        sheet.show();
+        ScanPreviewLoader loader = previewLoader;
+        if (loader != null && url != null && !url.isEmpty()) {
+            loader.loadDetail(detail.id, url, pdf, 1000, bitmap -> {
+                if (bitmap != null && previewLoader == loader && sheet.isShowing()) {
+                    binding.detailDocumentThumbnail.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                    binding.detailDocumentThumbnail.setImageBitmap(bitmap);
+                }
+            });
+        }
+    }
+
+    private void updateDocumentDetailTitle(SheetDocumentDetailBinding binding, ScanDto detail, String title) {
+        binding.detailDocumentName.setText(title);
+        boolean hasOriginal = detail.originalFilename != null && !detail.originalFilename.trim().isEmpty()
+                && !title.equals(detail.originalFilename);
+        binding.detailOriginalFilename.setVisibility(hasOriginal ? View.VISIBLE : View.GONE);
+        if (hasOriginal) binding.detailOriginalFilename.setText(detail.originalFilename);
+    }
+
+    private static void bindDocumentAction(View action, Runnable handler) {
+        TooltipCompat.setTooltipText(action, action.getContentDescription());
+        action.setOnClickListener(view -> handler.run());
+    }
+
+    private String documentType(String mime) {
+        if ("application/pdf".equals(mime)) return getString(R.string.subject_document_type_pdf);
+        if (mime.startsWith("image/")) return mime.substring("image/".length()).toUpperCase(Locale.ROOT);
+        return mime;
+    }
+
+    private int documentStatus(String status) {
+        switch (status) {
+            case "COMPLETED": return R.string.subject_document_status_completed;
+            case "PENDING": return R.string.subject_document_status_pending;
+            case "PROCESSING": return R.string.subject_document_status_processing;
+            case "PREVIEW": return R.string.subject_document_status_preview;
+            case "FAILED": return R.string.subject_document_status_failed;
+            default: return R.string.subject_document_status_unknown;
+        }
+    }
+
+    private void showDocumentRename(ScanDto detail, String currentName, Consumer<String> onRenamed) {
+        if (changingDocument || renameDocumentDialog != null) return;
+        DialogDocumentRenameBinding binding = DialogDocumentRenameBinding.inflate(getLayoutInflater());
+        binding.documentRenameInput.setText(currentName);
+        binding.documentRenameInput.setSelection(currentName.length());
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.subject_scan_rename)
+                .setView(binding.getRoot())
+                .setNegativeButton(R.string.subject_cancel_action, null)
+                .setPositiveButton(R.string.subject_save_action, null)
+                .create();
+        renameDocumentDialog = dialog;
+        dialog.setOnDismissListener(dismissed -> {
+            if (renameDocumentDialog == dialog) renameDocumentDialog = null;
+        });
+        dialog.show();
+        View save = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        save.setOnClickListener(view -> {
+            String title = validDocumentName(binding.documentRenameField, binding.documentRenameInput);
+            if (title == null) return;
+            if (title.equals(currentName)) {
+                dialog.dismiss();
+                return;
+            }
+            save.setEnabled(false);
+            renameDocument(detail.subjectId, detail.id, title, success -> {
+                if (success) {
+                    onRenamed.accept(title);
+                    dialog.dismiss();
+                } else {
+                    save.setEnabled(true);
+                }
+            });
+        });
+    }
+
+    @Nullable
+    private String validDocumentName(TextInputLayout field, TextInputEditText input) {
+        String title = input.getText() == null ? "" : input.getText().toString().trim();
+        if (title.isEmpty() || title.codePointCount(0, title.length()) > MAX_DOCUMENT_NAME_LENGTH) {
+            field.setError(getString(R.string.subject_scan_name_invalid));
+            return null;
+        }
+        field.setError(null);
+        return title;
+    }
+
+    private void toggleDocumentEditor(View row, ScanDto scan, long subjectId) {
+        if (changingDocument) return;
+        boolean wasOpen = editingDocumentRow == row;
+        closeDocumentEditor();
+        if (wasOpen) return;
+
+        editingDocumentRow = row;
+        TextInputLayout field = row.findViewById(R.id.layoutEditDocumentName);
+        TextInputEditText input = row.findViewById(R.id.editDocumentName);
+        field.setError(null);
+        input.setText(scan.title);
+        row.findViewById(R.id.layoutDocumentEditor).setVisibility(View.VISIBLE);
+        row.findViewById(R.id.btnDeleteDocument).setVisibility(View.VISIBLE);
+        row.findViewById(R.id.btnDeleteDocument).setOnClickListener(
+                v -> confirmDeleteScan(subjectId, scan.id));
+        row.findViewById(R.id.btnCancelDocumentEdit).setOnClickListener(v -> closeDocumentEditor());
+        row.findViewById(R.id.btnSaveDocumentEdit).setOnClickListener(v -> {
+            String title = validDocumentName(field, input);
+            if (title == null) return;
+            if (title.equals(scan.title)) {
+                closeDocumentEditor();
+            } else {
+                renameDocument(subjectId, scan.id, title, success -> { });
+            }
+        });
+    }
+
+    private void closeDocumentEditor() {
+        View row = editingDocumentRow;
+        if (row == null) return;
+        TextInputEditText input = row.findViewById(R.id.editDocumentName);
+        if (input.hasFocus()) {
+            InputMethodManager keyboard = (InputMethodManager) row.getContext()
+                    .getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (keyboard != null) keyboard.hideSoftInputFromWindow(row.getWindowToken(), 0);
+            input.clearFocus();
+        }
+        row.findViewById(R.id.layoutDocumentEditor).setVisibility(View.GONE);
+        row.findViewById(R.id.btnDeleteDocument).setVisibility(View.GONE);
+        editingDocumentRow = null;
+    }
+
+    private void setChangingDocument(boolean changing) {
+        changingDocument = changing;
+        View row = editingDocumentRow;
+        if (row == null) return;
+        row.findViewById(R.id.editDocumentName).setEnabled(!changing);
+        row.findViewById(R.id.btnSaveDocumentEdit).setEnabled(!changing);
+        row.findViewById(R.id.btnCancelDocumentEdit).setEnabled(!changing);
+        row.findViewById(R.id.btnDeleteDocument).setEnabled(!changing);
+    }
+
+    private void renameDocument(long subjectId, long scanId, String title, Consumer<Boolean> onResult) {
+        if (changingDocument) return;
+        setChangingDocument(true);
+        int viewVersion = subjectViewVersion;
+        graphRepository.renameScan(subjectId, scanId, title, result -> {
+            if (!isAdded() || subjectViewVersion != viewVersion) return;
+            setChangingDocument(false);
+            if (!isRemoteSessionActive() || selectedRemoteSubjectId != subjectId) return;
+            onResult.accept(result.isSuccess());
+            if (result.isSuccess()) {
+                loadSubjectGraph();
+            } else {
+                Toast.makeText(requireContext(), getString(R.string.subject_scan_rename_failed, result.code),
+                        Toast.LENGTH_SHORT).show();
+            }
         });
     }
 
     private void confirmDeleteScan(long subjectId, long scanId) {
-        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.subject_scan_delete_confirm)
+        confirmDeleteScan(subjectId, scanId, () -> { });
+    }
+
+    private void confirmDeleteScan(long subjectId, long scanId, Runnable onDeleted) {
+        if (changingDocument || deleteDocumentDialog != null) return;
+        deleteDocumentDialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.subject_scan_delete_confirm)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.subject_scan_delete, (d, w) ->
-                        graphRepository.deleteScan(subjectId, scanId, result -> {
-                            if (!isAdded()) return;
-                            if (result.isSuccess()) {
-                                if (selectedRemoteSubjectId == subjectId) loadSubjectGraph();
-                            } else if (selectedRemoteSubjectId == subjectId) Toast.makeText(requireContext(), getString(
-                                    R.string.subject_scan_load_failed, result.code), Toast.LENGTH_SHORT).show();
-                        })).show();
+                .setPositiveButton(R.string.subject_scan_delete, (d, w) -> deleteDocument(subjectId, scanId, onDeleted))
+                .create();
+        deleteDocumentDialog.setOnDismissListener(dialog -> deleteDocumentDialog = null);
+        deleteDocumentDialog.show();
+    }
+
+    private void deleteDocument(long subjectId, long scanId, Runnable onDeleted) {
+        if (changingDocument) return;
+        setChangingDocument(true);
+        int viewVersion = subjectViewVersion;
+        graphRepository.deleteScan(subjectId, scanId, result -> {
+            if (!isAdded() || subjectViewVersion != viewVersion) return;
+            setChangingDocument(false);
+            if (!isRemoteSessionActive()) return;
+            if (result.isSuccess()) {
+                onDeleted.run();
+                if (selectedRemoteSubjectId == subjectId) {
+                    loadSelectedSubjectDetail();
+                    loadSubjectGraph();
+                } else {
+                    loadRemoteSubjects();
+                }
+            } else if (selectedRemoteSubjectId == subjectId) {
+                Toast.makeText(requireContext(), getString(R.string.subject_scan_delete_failed, result.code),
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void openScanner() {
@@ -1253,6 +1483,12 @@ public final class SubjectsFragment extends Fragment {
     @Override
     public void onDestroyView() {
         if (paletteDialog != null) paletteDialog.dismiss();
+        if (deleteDocumentDialog != null) deleteDocumentDialog.dismiss();
+        if (renameDocumentDialog != null) renameDocumentDialog.dismiss();
+        if (documentDetailSheet != null) documentDetailSheet.dismiss();
+        ++documentDetailRequest;
+        closeDocumentEditor();
+        changingDocument = false;
         ++subjectViewVersion;
         editingSubjectId = -1L;
         editingSubjectCard = null;
