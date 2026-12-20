@@ -667,9 +667,10 @@
     <string name="auth_otp_verify">Xác nhận mã</string>
     <string name="auth_otp_resend">Gửi lại mã</string>
     <plurals name="auth_otp_resend_after"><item quantity="other">Gửi lại sau %1$d giây</item></plurals>
-    <string name="auth_reset_title">Đặt lại mật khẩu</string>
+    <string name="auth_reset_new_password_label">Mật khẩu mới</string>
+    <string name="auth_reset_title">Đặt lại mật khẩu mới</string>
     <string name="auth_reset_description">Nhập mật khẩu mới cho tài khoản của bạn.</string>
-    <string name="auth_reset_button">Lưu mật khẩu mới</string>
+    <string name="auth_reset_button">Cập nhật mật khẩu →</string>
     <string name="auth_error_otp_format">Vui lòng nhập đúng 6 chữ số</string>
     <string name="auth_error_otp_invalid">Mã xác nhận không đúng</string>
     <string name="auth_error_otp_expired">Mã không còn hiệu lực. Vui lòng gửi lại.</string>
