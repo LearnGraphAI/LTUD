@@ -1,15 +1,18 @@
-package com.example.ltud.feature.subjects;
+package com.example.ltud.core.ui;
 
+import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Spanned;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.example.ltud.R;
 
+import java.lang.ref.WeakReference;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
@@ -18,12 +21,14 @@ import java.util.regex.Pattern;
 import io.noties.markwon.AbstractMarkwonPlugin;
 import io.noties.markwon.Markwon;
 import io.noties.markwon.MarkwonConfiguration;
+import io.noties.markwon.SoftBreakAddsNewLinePlugin;
+import io.noties.markwon.core.CorePlugin;
 import io.noties.markwon.core.MarkwonTheme;
 import io.noties.markwon.ext.latex.JLatexMathPlugin;
 import io.noties.markwon.inlineparser.MarkwonInlineParserPlugin;
 
-/** Renders extracted study notes with local Markdown spans and math drawables. */
-final class DocumentMarkdownRenderer {
+/** Renders study content with local Markdown spans and math drawables. */
+public final class StudyMarkdownRenderer {
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor();
     private static final Pattern FENCE = Pattern.compile("^ {0,3}(`{3,}|~{3,})(.*)$");
     private static final Pattern DISPLAY = Pattern.compile("^ {0,3}\\$\\$\\s*(.+?)\\s*\\$\\$[ \\t]*$");
@@ -32,14 +37,55 @@ final class DocumentMarkdownRenderer {
                     + "|(?<![\\\\$])\\$(?![\\s$])((?:\\\\.|[^$\\\\])+?)(?<![\\s\\\\$])"
                     + "\\$(?![\\p{L}\\p{N}$])");
 
-    private DocumentMarkdownRenderer() {}
+    private StudyMarkdownRenderer() {}
 
-    static void render(@NonNull TextView view, @NonNull String markdown) {
+    public static void render(@NonNull TextView view, @Nullable String markdown) {
+        if (markdown == null || markdown.isEmpty()) {
+            setPlainText(view, markdown);
+            return;
+        }
+        Object request = new Object();
+        view.setTag(R.id.study_markdown_request, request);
+        view.setText(null);
+        WeakReference<TextView> target = new WeakReference<>(view);
+        Context context = view.getContext().getApplicationContext();
         int ink = view.getCurrentTextColor();
         int accent = ContextCompat.getColor(view.getContext(), R.color.lg_primary_accent);
         int codeSurface = ContextCompat.getColor(view.getContext(), R.color.lg_surface_pill);
         float textSize = view.getTextSize();
-        Markwon renderer = Markwon.builder(view.getContext().getApplicationContext())
+        Handler mainThread = new Handler(Looper.getMainLooper());
+        WORKER.execute(() -> {
+            try {
+                Markwon renderer = createRenderer(context, ink, accent, codeSurface, textSize);
+                Spanned styled = renderer.toMarkdown(normalizeMath(markdown));
+                mainThread.post(() -> {
+                    TextView current = target.get();
+                    if (current != null && current.getTag(R.id.study_markdown_request) == request) {
+                        renderer.setParsedMarkdown(current, styled);
+                    }
+                });
+            } catch (RuntimeException invalidMarkup) {
+                mainThread.post(() -> {
+                    TextView current = target.get();
+                    if (current != null && current.getTag(R.id.study_markdown_request) == request) {
+                        current.setText(markdown);
+                    }
+                });
+            }
+        });
+    }
+
+    /** Replaces the content and invalidates any render still queued for this view. */
+    public static void setPlainText(@NonNull TextView view, @Nullable CharSequence text) {
+        view.setTag(R.id.study_markdown_request, null);
+        view.setText(text);
+    }
+
+    private static Markwon createRenderer(Context context, int ink, int accent, int codeSurface,
+                                          float textSize) {
+        return Markwon.builderNoCore(context)
+                .usePlugin(CorePlugin.create().hasExplicitMovementMethod(true))
+                .usePlugin(SoftBreakAddsNewLinePlugin.create())
                 .usePlugin(MarkwonInlineParserPlugin.create())
                 .usePlugin(JLatexMathPlugin.create(textSize, builder -> {
                     builder.inlinesEnabled(true);
@@ -56,18 +102,11 @@ final class DocumentMarkdownRenderer {
                     }
 
                     @Override public void configureConfiguration(@NonNull MarkwonConfiguration.Builder builder) {
-                        // Extracted content is untrusted. Only the explicit file action opens an external URL.
+                        // Study content is untrusted. Link text is displayed without opening URLs.
                         builder.linkResolver((widget, link) -> {});
                     }
                 })
                 .build();
-        Handler mainThread = new Handler(Looper.getMainLooper());
-        WORKER.execute(() -> {
-            Spanned styled = renderer.toMarkdown(normalizeMath(markdown));
-            mainThread.post(() -> {
-                if (view.isAttachedToWindow()) renderer.setParsedMarkdown(view, styled);
-            });
-        });
     }
 
     /** OCR uses $...$ and single line $$...$$; Markwon uses double dollars and separate block fences. */

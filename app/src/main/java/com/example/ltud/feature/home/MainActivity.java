@@ -170,12 +170,7 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
 
     @Override
     public void openSubjectCards(long subjectId) {
-        openSubFragment(MainTab.REVIEW, FlashcardLibraryFragment.newInstance(subjectId, false));
-    }
-
-    @Override
-    public void openFlashcardLibrary(long subjectId) {
-        openSubFragment(MainTab.REVIEW, FlashcardLibraryFragment.newInstance(subjectId, true));
+        openSubFragment(MainTab.REVIEW, FlashcardLibraryFragment.newInstance(subjectId));
     }
 
     @Override
@@ -242,8 +237,6 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
                 current instanceof SpacedReviewSessionFragment
                         || current instanceof CreateFlashcardFragment
                         || current instanceof FlashcardDetailFragment
-                        || (current instanceof FlashcardLibraryFragment
-                            && ((FlashcardLibraryFragment) current).isManagement())
                         ? View.GONE : View.VISIBLE);
     }
 

@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.example.ltud.R;
+import com.example.ltud.core.ui.StudyMarkdownRenderer;
 import com.example.ltud.core.base.BaseFragment;
 import com.example.ltud.data.remote.dto.FlashcardDto;
 import com.example.ltud.data.repository.AuthRepository;
@@ -52,8 +53,7 @@ public final class FlashcardDetailFragment extends BaseFragment<FragmentFlashcar
         if (args.getString("node_title") != null) {
             getBinding().tvFlashcardSource.setText(getString(R.string.card_node, args.getString("node_title")));
         }
-        getBinding().tvFlashcardFront.setText(args.getString(FRONT));
-        getBinding().tvFlashcardBack.setText(args.getString(BACK));
+        renderContent(args);
     }
 
     @Override
@@ -62,8 +62,7 @@ public final class FlashcardDetailFragment extends BaseFragment<FragmentFlashcar
                 getViewLifecycleOwner(), (key, result) -> {
                     requireArguments().putString(FRONT, result.getString(FRONT));
                     requireArguments().putString(BACK, result.getString(BACK));
-                    getBinding().tvFlashcardFront.setText(result.getString(FRONT));
-                    getBinding().tvFlashcardBack.setText(result.getString(BACK));
+                    renderContent(result);
                 });
         getChildFragmentManager().setFragmentResultListener(FlashcardDeleteDialog.TAG,
                 getViewLifecycleOwner(), (key, result) -> {
@@ -86,6 +85,11 @@ public final class FlashcardDetailFragment extends BaseFragment<FragmentFlashcar
         if (!AuthRepository.get(requireContext()).hasSession()) {
             getParentFragmentManager().popBackStack();
         }
+    }
+
+    private void renderContent(@NonNull Bundle content) {
+        StudyMarkdownRenderer.render(getBinding().tvFlashcardFront, content.getString(FRONT));
+        StudyMarkdownRenderer.render(getBinding().tvFlashcardBack, content.getString(BACK));
     }
 
     private void openEdit() {

@@ -36,8 +36,6 @@ public interface MainNavigator {
 
     void openSubjectCards(long subjectId);
 
-    void openFlashcardLibrary(long subjectId);
-
     void openFlashcardDetail(@NonNull FlashcardDto card, @NonNull String subjectName);
 
     void openFlashcardForm(@NonNull CreateFlashcardFragment form);

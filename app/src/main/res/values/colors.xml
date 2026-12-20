@@ -11,6 +11,9 @@
     <color name="lg_on_primary_container">#100069</color>
     <color name="lg_primary_tint_10">#1A2A14B4</color>
 
+    <color name="flashcard_create_button_bg">@color/lg_primary_container</color>
+    <color name="flashcard_create_button_fg">@color/lg_on_primary_container</color>
+
     <!-- LearnGraph Logo Mark -->
     <color name="learngraph_logo_gradient_start">#4338CA</color>
     <color name="learngraph_logo_gradient_end">#2A14B4</color>

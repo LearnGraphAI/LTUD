@@ -1,5 +1,11 @@
 # Project status
 
+## Flashcards by subject
+
+- The subject flashcard library includes creation, detail, edit and confirmed deletion for the selected subject. The create action is an elevated pill centered above the bottom navigation, with a separate space below pagination. The header Back action returns to the entry screen.
+- Document details and flashcards share the Markdown and LaTeX renderer. Flashcard display uses it in subject lists, due previews, details and review sessions.
+- Debug and instrumentation APK builds, debug lint, and all 108 JVM tests passed.
+
 ## Subject document detail
 
 - Open completed documents in a Material bottom sheet with a scrollable preview and document content. The rename icon sits beside the document title. The fixed footer contains the delete and open icons. The sheet reuses the existing scan APIs.

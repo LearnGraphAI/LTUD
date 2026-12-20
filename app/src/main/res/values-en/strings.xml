@@ -747,13 +747,10 @@
         <item quantity="other">%1$d cards</item>
     </plurals>
     <string name="flashcard_library_entry">Cards by subject</string>
-    <string name="flashcard_library_title">Manage flashcards</string>
     <string name="flashcard_library_subject">Subject</string>
-    <string name="flashcard_library_description">Manage flashcards and their Knowledge Map links.</string>
     <string name="flashcard_library_no_subjects">Create a subject to start making flashcards.</string>
     <string name="flashcard_library_empty">This subject has no flashcards yet.</string>
     <string name="flashcard_library_load_more">Load more flashcards</string>
-    <string name="flashcard_library_view_detail">View details</string>
     <string name="flashcard_source_linked">Linked to the Knowledge Map</string>
     <string name="flashcard_source_unlinked">Subject flashcard</string>
     <string name="flashcard_context_format">%1$s · %2$s</string>

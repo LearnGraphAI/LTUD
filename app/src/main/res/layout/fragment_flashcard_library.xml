@@ -13,7 +13,7 @@
         app:headerShowBack="true"
         app:headerShowDivider="false"
         app:headerSurfaceColor="@color/lg_surface_card"
-        app:headerTitle="@string/flashcard_library_title" />
+        app:headerTitle="@string/cards_by_subject" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -21,15 +21,6 @@
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/spacing_screen"
         android:paddingTop="16dp">
-
-        <TextView
-            android:id="@+id/managementSubject"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="@color/text_primary"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/subjectPicker"
@@ -47,15 +38,6 @@
                 android:minHeight="@dimen/min_touch_target"
                 android:textAppearance="?attr/textAppearanceTitleLarge" />
         </com.google.android.material.textfield.TextInputLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:id="@+id/description"
-            android:text="@string/flashcard_library_description"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant" />
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/progressFlashcards"
@@ -107,33 +89,26 @@
         android:visibility="gone" />
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/schedule"
-        android:layout_width="match_parent"
+        android:id="@+id/btnCreateFlashcard"
+        style="@style/Widget.Material3.Button.ElevatedButton"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="18dp"
-        android:layout_marginBottom="12dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginHorizontal="@dimen/spacing_screen"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="20dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
         android:minHeight="@dimen/min_touch_target"
-        android:text="@string/session_schedule"
-        android:textColor="@color/color_primary"
-        app:backgroundTint="@color/surface_pill_blue"
-        app:cornerRadius="14dp" />
-
-    <LinearLayout
-        android:id="@+id/createBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/lg_surface_card"
-        android:gravity="center|center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/spacing_screen"
-        android:paddingVertical="12dp">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCreateFlashcard"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="@dimen/min_touch_target"
-            android:text="@string/flashcard_form_create"
-            android:enabled="false" />
-    </LinearLayout>
+        android:paddingHorizontal="20dp"
+        android:text="@string/flashcard_form_create"
+        android:textColor="@color/flashcard_create_button_fg"
+        android:visibility="gone"
+        app:backgroundTint="@color/flashcard_create_button_bg"
+        app:cornerRadius="100dp"
+        app:icon="@drawable/ic_add"
+        app:iconGravity="textStart"
+        app:iconPadding="8dp"
+        app:iconSize="16dp"
+        app:iconTint="@color/flashcard_create_button_fg" />
 </LinearLayout>

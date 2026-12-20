@@ -34,6 +34,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
+import com.example.ltud.core.ui.StudyMarkdownRenderer;
 import com.example.ltud.databinding.DialogDocumentRenameBinding;
 import com.example.ltud.databinding.SheetDocumentDetailBinding;
 import com.example.ltud.core.ui.LightPulse;
@@ -1148,7 +1149,7 @@ public final class SubjectsFragment extends Fragment {
         if (detail.extractedMarkdown == null || detail.extractedMarkdown.trim().isEmpty()) {
             binding.detailDocumentMarkdown.setText(R.string.subject_document_content_empty);
         } else {
-            DocumentMarkdownRenderer.render(binding.detailDocumentMarkdown, detail.extractedMarkdown);
+            StudyMarkdownRenderer.render(binding.detailDocumentMarkdown, detail.extractedMarkdown);
         }
 
         bindDocumentAction(binding.closeDocumentDetail, sheet::dismiss);

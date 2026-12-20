@@ -748,13 +748,10 @@
         <item quantity="other">%1$d thẻ</item>
     </plurals>
     <string name="flashcard_library_entry">Thẻ theo môn</string>
-    <string name="flashcard_library_title">Quản lý flashcard</string>
     <string name="flashcard_library_subject">Môn học</string>
-    <string name="flashcard_library_description">Quản lý thẻ tự tạo và thẻ liên kết với Bản đồ Tri thức.</string>
     <string name="flashcard_library_no_subjects">Tạo môn học trước khi tạo flashcard.</string>
     <string name="flashcard_library_empty">Môn học này chưa có flashcard.</string>
     <string name="flashcard_library_load_more">Xem thêm flashcard</string>
-    <string name="flashcard_library_view_detail">Xem chi tiết</string>
     <string name="flashcard_source_linked">Liên kết với Bản đồ Tri thức</string>
     <string name="flashcard_source_unlinked">Thẻ theo môn</string>
     <string name="flashcard_context_format">%1$s · %2$s</string>

@@ -1,7 +1,6 @@
 package com.example.ltud.feature.home;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -56,10 +55,10 @@ public class MainTabTransitionTest {
                 assertEquals(R.id.nav_home, bar.getSelectedItemId());
                 bar.setSelectedItemId(R.id.nav_review);
                 assertTrue(manager.getPrimaryNavigationFragment() instanceof FlashcardScheduleFragment);
-                activity.openFlashcardLibrary(0);
+                activity.openSubjectCards(0);
                 manager.executePendingTransactions();
                 assertTrue(manager.getPrimaryNavigationFragment() instanceof FlashcardLibraryFragment);
-                assertFalse(bar.isShown());
+                assertTrue(bar.isShown());
                 activity.getOnBackPressedDispatcher().onBackPressed();
                 manager.executePendingTransactions();
                 assertTrue(manager.getPrimaryNavigationFragment() instanceof FlashcardScheduleFragment);

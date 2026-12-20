@@ -12,6 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
+import com.example.ltud.core.ui.StudyMarkdownRenderer;
 import com.example.ltud.core.ui.LightPulse;
 import com.example.ltud.core.base.BaseFragment;
 import com.example.ltud.databinding.FragmentSpacedReviewSessionBinding;
@@ -116,7 +117,8 @@ public final class SpacedReviewSessionFragment extends BaseFragment<FragmentSpac
         b.contentText.setTextSize(done ? 44 : front ? 28 : 20);
         if (done) {
             b.title.setText(R.string.session_done);
-            b.contentText.setText(getResources().getQuantityString(R.plurals.session_count, total, total));
+            StudyMarkdownRenderer.setPlainText(b.contentText,
+                    getResources().getQuantityString(R.plurals.session_count, total, total));
             b.summary.setTextColor(green);
             b.summary.setText(summary());
             b.hint.setVisibility(View.GONE);
@@ -124,7 +126,7 @@ public final class SpacedReviewSessionFragment extends BaseFragment<FragmentSpac
         } else {
             b.subtitle.setText(getResources().getQuantityString(
                     R.plurals.session_progress, total, model.position(), total));
-            b.contentText.setText(model.text());
+            StudyMarkdownRenderer.render(b.contentText, model.text());
             if (front && model.currentCard().subjectName != null) {
                 b.summary.setVisibility(View.VISIBLE);
                 b.summary.setTextColor(requireContext().getColor(R.color.lg_text_secondary));

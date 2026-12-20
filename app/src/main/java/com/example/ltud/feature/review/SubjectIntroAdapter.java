@@ -16,9 +16,8 @@ import com.example.ltud.feature.review.FlashcardLibraryViewModel.State;
 
 final class SubjectIntroAdapter extends BaseAdapter<State, ItemSubjectIntroBinding> {
     private final OnItemClickListener<SubjectDto> graph;
-    private final OnItemClickListener<SubjectDto> manage;
 
-    SubjectIntroAdapter(OnItemClickListener<SubjectDto> graph, OnItemClickListener<SubjectDto> manage) {
+    SubjectIntroAdapter(OnItemClickListener<SubjectDto> graph) {
         super(new DiffUtil.ItemCallback<State>() {
             @Override
             public boolean areItemsTheSame(@NonNull State a, @NonNull State b) {
@@ -35,7 +34,6 @@ final class SubjectIntroAdapter extends BaseAdapter<State, ItemSubjectIntroBindi
             }
         });
         this.graph = graph;
-        this.manage = manage;
     }
 
     @NonNull
@@ -53,7 +51,6 @@ final class SubjectIntroAdapter extends BaseAdapter<State, ItemSubjectIntroBindi
         }
         b.graphSubject.setText(subject.name);
         b.graph.setOnClickListener(v -> graph.onItemClick(subject));
-        b.manage.setOnClickListener(v -> manage.onItemClick(subject));
         int count = state.cards.size();
         b.cardCount.setVisibility(state.phase == FlashcardLibraryViewModel.Phase.READY
                 ? View.VISIBLE : View.INVISIBLE);

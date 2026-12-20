@@ -9,6 +9,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
+import com.example.ltud.core.ui.StudyMarkdownRenderer;
 import com.example.ltud.core.ui.AmbientAtmosphere;
 import com.example.ltud.core.base.BaseFragment;
 import com.example.ltud.core.state.UiState;
@@ -146,7 +147,7 @@ public final class FlashcardScheduleFragment extends BaseFragment<FragmentFlashc
                     getLayoutInflater(), b.due, true);
             row.subject.setText(card.subjectName);
             row.subject.setVisibility(card.subjectName == null ? View.GONE : View.VISIBLE);
-            row.question.setText(card.front);
+            StudyMarkdownRenderer.render(row.question, card.front);
             row.getRoot().setOnClickListener(v -> start(v, card.id));
         }
     }

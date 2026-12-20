@@ -1,15 +1,15 @@
-package com.example.ltud.feature.subjects;
+package com.example.ltud.core.ui;
 
 import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
-public final class DocumentMarkdownRendererTest {
+public final class StudyMarkdownRendererTest {
     @Test public void normalizesExtractedInlineAndDisplayMath() {
         assertEquals("Let $$u=g(x)$$ and $$du=g'(x)\\,dx$$.",
-                DocumentMarkdownRenderer.normalizeMath("Let $u=g(x)$ and $du=g'(x)\\,dx$."));
+                StudyMarkdownRenderer.normalizeMath("Let $u=g(x)$ and $du=g'(x)\\,dx$."));
         assertEquals("\n$$\n\\int f(x)\\,dx\n$$\n",
-                DocumentMarkdownRenderer.normalizeMath("$$\\int f(x)\\,dx$$"));
+                StudyMarkdownRenderer.normalizeMath("$$\\int f(x)\\,dx$$"));
     }
 
     @Test public void leavesExistingMathAndCodeIntact() {
@@ -20,6 +20,6 @@ public final class DocumentMarkdownRendererTest {
                 + fence.repeat(3) + "\n"
                 + "$$\n\\text{Cost is $2$}\n$$\n"
                 + "Already normalized: $$z$$.";
-        assertEquals(code, DocumentMarkdownRenderer.normalizeMath(code));
+        assertEquals(code, StudyMarkdownRenderer.normalizeMath(code));
     }
 }
