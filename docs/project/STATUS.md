@@ -35,6 +35,10 @@
 - The graph header subject selector opens an anchored dropdown sorted by locale-aware subject name, with at most five visible rows and internal scrolling. Selection remains keyed by subject ID.
 - `:app:assembleDebug --offline` passed. On emulator-5554, the existing two-subject account showed a dropdown below the header pill, ordered A–Z, with both rows fully visible; selecting the second subject changed the header and reopening the dropdown marked it selected. A temporary debug build with five extra local labels showed exactly five complete rows; scrolling exposed the sixth and seventh rows. The fixture was removed, then the real APK was rebuilt and reinstalled.
 
+## Figma Screens 04
+
+- The Subjects Map tab shows backend concept mastery as themed badges. Debug assembly and JVM unit tests passed.
+
 ## Subject graph detail and English status labels — 19 December 2026
 
 - The Subjects Map tab renders each graph concept title with its backend mastery status and has loading, empty and error text. The redundant graph launch button in that tab was removed; the subject's other graph entry remains.
