@@ -1,8 +1,11 @@
 package com.example.ltud.feature.auth;
 
+import android.content.res.Configuration;
+import android.os.LocaleList;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.EditText;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
@@ -26,6 +29,7 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
     private AuthActionViewModel authViewModel;
     private AuthActionObserver actionObserver;
     private LocalNetworkPermissionHelper.Gate localNetworkGate;
+    private LocaleList formLocales;
 
     private boolean isLocalActionRunning;
 
@@ -37,7 +41,7 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
 
     @Override
     protected void initViews() {
-        SystemBarInsets.applyToPadding(getBinding().rootLogin);
+        formLocales = getResources().getConfiguration().getLocales();
         biometricLoginHelper = new BiometricLoginHelper(
                 new AuthSessionStore(getApplicationContext()),
                 AuthRepository.get(getApplicationContext())
@@ -52,10 +56,13 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
     @Override
     protected void initListeners() {
         ActivityLoginBinding binding = getBinding();
+        SystemBarInsets.applyToPadding(binding.rootLogin);
+        binding.rootLogin.requestApplyInsets();
         AuthFormValidator.bindEmailValidation(binding.layoutLoginEmail, binding.edtLoginEmail);
         PasswordVisibilityHelper.attach(binding.layoutLoginPassword, binding.edtLoginPassword);
         binding.btnForgotPassword.setOnClickListener(view -> openForgotPassword());
         binding.btnOpenRegister.setOnClickListener(view -> openRegister());
+        binding.btnOpenIntroduction.setOnClickListener(view -> AuthNavigator.openIntroduction(this));
         binding.btnSubmitLogin.setOnClickListener(view -> submitLogin());
         binding.btnBiometricAuth.setOnClickListener(view -> promptBiometricLogin());
     }
@@ -106,6 +113,43 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
         renderBiometricAvailability();
     }
 
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        LocaleList locales = getResources().getConfiguration().getLocales();
+        if (formLocales == null || locales.equals(formLocales)) {
+            return;
+        }
+        formLocales = locales;
+
+        // Updating the form inside the existing window keeps its input channel active.
+        ActivityLoginBinding previous = getBinding();
+        View focused = getCurrentFocus();
+        inflateContent();
+        initListeners();
+        ActivityLoginBinding current = getBinding();
+        restoreInput(previous.edtLoginEmail, current.edtLoginEmail);
+        restoreInput(previous.edtLoginPassword, current.edtLoginPassword);
+        current.checkRememberLogin.setChecked(previous.checkRememberLogin.isChecked());
+        if (focused != null && focused.getId() != View.NO_ID) {
+            View replacement = current.getRoot().findViewById(focused.getId());
+            if (replacement != null) {
+                replacement.requestFocus();
+            }
+        }
+        current.rowBiometricAuth.setVisibility(previous.rowBiometricAuth.getVisibility());
+        renderInteractiveState();
+    }
+
+    private static void restoreInput(EditText previous, EditText current) {
+        current.setText(previous.getText());
+        int start = previous.getSelectionStart();
+        int end = previous.getSelectionEnd();
+        if (start >= 0 && end >= 0 && start <= current.length() && end <= current.length()) {
+            current.setSelection(start, end);
+        }
+    }
+
     private void renderBiometricAvailability() {
         boolean isAvailable = biometricLoginHelper.isAvailable(this);
         getBinding().rowBiometricAuth.setVisibility(isAvailable ? View.VISIBLE : View.GONE);
@@ -118,6 +162,7 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
         binding.btnBiometricAuth.setEnabled(otherActionsEnabled);
         binding.btnForgotPassword.setEnabled(otherActionsEnabled);
         binding.btnOpenRegister.setEnabled(otherActionsEnabled);
+        binding.btnOpenIntroduction.setEnabled(otherActionsEnabled);
     }
 
     private boolean isSubmitLoginEnabled() {

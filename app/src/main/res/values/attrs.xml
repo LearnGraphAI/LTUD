@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <declare-styleable name="AmbientBackgroundView">
+        <attr name="ambientEntryMode" format="boolean" />
+    </declare-styleable>
+
     <declare-styleable name="AppHeaderView">
         <attr name="headerTitle" format="string|reference" />
         <attr name="headerOverline" format="string|reference" />

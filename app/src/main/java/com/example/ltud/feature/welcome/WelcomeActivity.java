@@ -1,5 +1,6 @@
 package com.example.ltud.feature.welcome;
 
+import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
@@ -45,6 +46,8 @@ public class WelcomeActivity extends AppCompatActivity {
     private static final int LAST_STEP_INDEX = STEP_COUNT - 1;
     private static final int FEATURES_PER_STEP = 3;
     private static final String STATE_STEP = "step";
+    private static final String EXTRA_REPLAY_ONBOARDING =
+            "com.example.ltud.extra.REPLAY_ONBOARDING";
 
     private static final int[] FEATURE_ICON_DRAWABLES = {
             R.drawable.ic_welcome_graph,
@@ -81,18 +84,27 @@ public class WelcomeActivity extends AppCompatActivity {
     private String[] featureDescriptions;
 
     private int currentStep;
+    private boolean replayOnboarding;
     private AppPreferences appPreferences;
     @Nullable
     private AuthRepository authRepository;
     private LocalNetworkPermissionHelper.Gate localNetworkGate;
 
+    @NonNull
+    public static Intent createReplayIntent(@NonNull Context context) {
+        return new Intent(context, WelcomeActivity.class).putExtra(EXTRA_REPLAY_ONBOARDING, true);
+    }
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        localNetworkGate = LocalNetworkPermissionHelper.registerGate(this, this::openLoginAndFinish);
-        appPreferences = new AppPreferences(getApplicationContext());
-        if (routeIfOnboardingNotNeeded()) {
-            return;
+        replayOnboarding = getIntent().getBooleanExtra(EXTRA_REPLAY_ONBOARDING, false);
+        if (!replayOnboarding) {
+            localNetworkGate = LocalNetworkPermissionHelper.registerGate(this, this::openLoginAndFinish);
+            appPreferences = new AppPreferences(getApplicationContext());
+            if (routeIfOnboardingNotNeeded()) {
+                return;
+            }
         }
 
         EdgeToEdge.enable(this);
@@ -258,8 +270,8 @@ public class WelcomeActivity extends AppCompatActivity {
     private void setupListeners() {
         btnNext.setOnClickListener(view -> handleNextStep());
         btnBack.setOnClickListener(view -> goToPreviousStep());
-        btnSkip.setOnClickListener(view -> completeOnboarding());
-        btnLogin.setOnClickListener(view -> handleLoginClick());
+        btnSkip.setOnClickListener(view -> exitOnboarding(false));
+        btnLogin.setOnClickListener(view -> exitOnboarding(true));
         dotIndicator.setOnDotSelectedListener(this::goToStep);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -283,20 +295,22 @@ public class WelcomeActivity extends AppCompatActivity {
 
     private void handleNextStep() {
         if (isLastStep()) {
-            completeOnboarding();
+            exitOnboarding(false);
             return;
         }
         goToStep(currentStep + 1);
     }
 
-    private void completeOnboarding() {
-        appPreferences.completeOnboarding();
-        openLoginAndFinish();
-    }
-
-    private void handleLoginClick() {
+    private void exitOnboarding(boolean keepWelcomeInBackStack) {
+        if (replayOnboarding) {
+            finish();
+            return;
+        }
         appPreferences.completeOnboarding();
         openLoginKeepingBackStack();
+        if (!keepWelcomeInBackStack) {
+            finish();
+        }
     }
 
     private void goToPreviousStep() {

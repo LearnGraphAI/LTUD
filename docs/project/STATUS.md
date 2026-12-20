@@ -1,7 +1,17 @@
 # Project status
 
+## Onboarding replay from Login
+
+- Introduction reopens both onboarding steps from Login without resetting app storage. On the API 37 emulator, the final action, Skip, Sign in and system Back from the first step returned to the existing Login screen. Starting the app again still opened Login.
+
+## Login language switching
+
+- Login updates its translated form inside the existing window after a locale change. The form keeps entered text and the checkbox state in memory, and the existing auth observers stay attached.
+- Debug build installed on the API 37 emulator. Four consecutive Vietnamese and English switches updated the form in the same window, and the email field accepted touch afterward.
+
 ## Living Aurora and interactive graph atmosphere
 
+- Both onboarding steps and the sign-in, registration, recovery, OTP and password reset screens share a low intensity DayNight aurora behind their content. The backdrop pauses while scrolling and follows the system animation setting. The API 37 emulator showed drift in both themes on all of these screens, including both OTP flows with in-memory challenges.
 - MainActivity hosts one DayNight shader behind the retained tabs. The direct shader pass and Canvas network share the backdrop, and drift pauses while tab content is scrolling. Home uses warped indigo/violet ribbons. Subjects uses an angled indigo/mint mesh with animated decorative links and traveling light. Review and Profile settle to static layouts. Tutor, Micro Session and Edit Profile use static treatments.
 - A 540 ms backdrop blend preserves phase across tab changes. The bottom navigation uses a 240 ms sliding Material indicator, a 360 ms icon ripple and the existing 220 ms content crossfade. Screen actions emit bounded light feedback. Review completion plays when the rendered session enters COMPLETE.
 - Knowledge Graph uses a still surround and a finite 720 ms node ripple and edge pulse. The renderer preserves edge direction, status colors, the grid, label drawing and gestures. System motion settings govern the effects. API 24-32 and software Canvas draw ordinary gradients.

@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 
 import com.example.ltud.data.repository.AuthRepository;
 import com.example.ltud.feature.home.MainActivity;
+import com.example.ltud.feature.welcome.WelcomeActivity;
 
 /** Centralizes screen transitions and AuthFlowState hand-offs across the authentication flow. */
 final class AuthNavigator {
@@ -36,6 +37,10 @@ final class AuthNavigator {
 
     static void openRegister(@NonNull Activity activity) {
         activity.startActivity(new Intent(activity, RegisterActivity.class));
+    }
+
+    static void openIntroduction(@NonNull Activity activity) {
+        activity.startActivity(WelcomeActivity.createReplayIntent(activity));
     }
 
     static void openOtpChallenge(

@@ -84,6 +84,7 @@
     <string name="auth_social_google_caption">Hỗ trợ tài khoản Google Giáo dục (.edu / .edu.vn)</string>
     <string name="auth_create_prompt">Chưa có tài khoản? </string>
     <string name="auth_create_link">Tạo tài khoản miễn phí</string>
+    <string name="auth_open_introduction">Giới thiệu</string>
 
     <string name="auth_register_badge">Học tập thông minh hơn</string>
     <string name="auth_register_title">Tạo tài khoản mới</string>

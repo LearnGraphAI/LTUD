@@ -29,6 +29,7 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".feature.auth.LoginActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity

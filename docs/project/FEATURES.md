@@ -12,6 +12,7 @@ This is the complete local functional baseline for the nine project modules. The
 
 ## M1 — Onboarding and entry flow
 - WelcomeActivity shows two steps covering the Knowledge Map and flashcards. Skip and the final action complete onboarding and open login.
+- Introduction at the bottom of Login replays both onboarding steps. Exiting the replay returns to the existing Login screen without updating the onboarding completion preference.
 - On relaunch, check onboarding completion and restore an existing authenticated session before opening Main. Otherwise open Login.
 - Verify first launch, skip, final action, rotation, back navigation and relaunch with and without a session.
 

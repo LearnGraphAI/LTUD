@@ -27,13 +27,17 @@ public abstract class BaseActivity<VB extends ViewBinding> extends AppCompatActi
         super.onCreate(savedInstanceState);
         initialSavedInstanceState = savedInstanceState;
         if (useEdgeToEdge()) EdgeToEdge.enable(this);
-        binding = Objects.requireNonNull(createBinding(getLayoutInflater()), "createBinding returned null");
-        setContentView(binding.getRoot());
+        inflateContent();
         initViews();
         initListeners();
         observeData();
         loadData();
         initialSavedInstanceState = null;
+    }
+
+    protected final void inflateContent() {
+        binding = Objects.requireNonNull(createBinding(getLayoutInflater()), "createBinding returned null");
+        setContentView(binding.getRoot());
     }
 
     protected void initViews() {}

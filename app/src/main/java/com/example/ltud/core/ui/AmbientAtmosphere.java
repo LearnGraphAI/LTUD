@@ -27,6 +27,7 @@ import com.example.ltud.R;
 public final class AmbientAtmosphere {
     public enum Variant {
         HOME(.34f, .20f, .85f, .73f, .29f, .15f, .13f, .26f, .15f, 1f),
+        ENTRY(.22f, .14f, .90f, .80f, .23f, .21f, .32f, .28f, .16f, .68f),
         SUBJECTS(.12f, .37f, .81f, .62f, .24f, .23f, .72f, 1f, 1f, .73f),
         REVIEW(.08f, .20f, .88f, .92f, .033f, .037f, 0f, 0f, 0f, 0f),
         PROFILE(.46f, .15f, .96f, .87f, .18f, .035f, .06f, 0f, 0f, 0f),

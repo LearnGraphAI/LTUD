@@ -2,22 +2,25 @@ package com.example.ltud.core.components;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.os.Build;
 import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.view.animation.AccelerateDecelerateInterpolator;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.example.ltud.R;
 import com.example.ltud.core.ui.AmbientAtmosphere;
 import com.example.ltud.core.ui.AmbientAtmosphere.Style;
 import com.example.ltud.core.ui.AmbientAtmosphere.Variant;
 import com.example.ltud.core.ui.MotionSettings;
 
-/** Decorative backdrop owned by the main host, independent of tab Fragment views. */
+/** Decorative backdrop for the main host and entry screens. */
 public final class AmbientBackgroundView extends View {
     private static final long TRANSITION_MS = 540L;
     private static final long FRAME_INTERVAL_MS = 33L;
@@ -25,11 +28,14 @@ public final class AmbientBackgroundView extends View {
 
     private final AmbientAtmosphere atmosphere;
     private final Runnable frame = this::advanceFrame;
-    private Variant variant = Variant.HOME;
-    private Style target = new Style(variant);
+    private final boolean entryMode;
+    private final ViewTreeObserver.OnScrollChangedListener entryScrollListener =
+            this::deferDriftForScroll;
+    private Variant variant;
+    private Style target;
     private final Style blend = new Style(Variant.HOME);
     private final Style transitionStart = new Style(Variant.HOME);
-    private Style displayed = target;
+    private Style displayed;
     private final ValueAnimator ripple = ValueAnimator.ofFloat(0f, 1f);
     private final int[] sourcePosition = new int[2];
     private final int[] backgroundPosition = new int[2];
@@ -42,6 +48,16 @@ public final class AmbientBackgroundView extends View {
 
     public AmbientBackgroundView(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
+        TypedArray attributes = context.obtainStyledAttributes(attrs, R.styleable.AmbientBackgroundView);
+        try {
+            entryMode = attributes.getBoolean(R.styleable.AmbientBackgroundView_ambientEntryMode, false);
+        } finally {
+            attributes.recycle();
+        }
+        variant = entryMode ? Variant.ENTRY : Variant.HOME;
+        target = new Style(variant);
+        displayed = target;
+        started = entryMode;
         atmosphere = new AmbientAtmosphere(context, false);
         ripple.setDuration(480L);
         ripple.addUpdateListener(animation -> {
@@ -136,7 +152,18 @@ public final class AmbientBackgroundView extends View {
     }
 
     @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        if (entryMode) {
+            getViewTreeObserver().addOnScrollChangedListener(entryScrollListener);
+        }
+    }
+
+    @Override
     protected void onDetachedFromWindow() {
+        if (entryMode) {
+            getViewTreeObserver().removeOnScrollChangedListener(entryScrollListener);
+        }
         visible = false;
         updateMotion();
         super.onDetachedFromWindow();

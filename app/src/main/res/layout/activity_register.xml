@@ -1,494 +1,246 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/rootRegister"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/surface_default"
-    android:clipToPadding="false"
-    android:fillViewport="true"
-    android:paddingStart="@dimen/spacing_screen"
-    android:paddingEnd="@dimen/spacing_screen">
+    android:background="@color/surface_default">
 
-    <LinearLayout
+    <include layout="@layout/component_entry_aurora" />
+
+    <ScrollView
+        android:id="@+id/rootRegister"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingTop="8dp"
-        android:paddingBottom="24dp">
-
-        <include layout="@layout/component_auth_topbar" />
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingStart="@dimen/spacing_screen"
+        android:paddingEnd="@dimen/spacing_screen">
 
         <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="22dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_pill_mint"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp">
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="8dp"
+            android:paddingBottom="24dp">
 
-            <ImageView
-                android:layout_width="12dp"
-                android:layout_height="12dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_auth_sparkle" />
+            <include layout="@layout/component_auth_topbar" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="22dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_pill_mint"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp">
+
+                <ImageView
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_auth_sparkle" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:fontFamily="@font/inter_medium"
+                    android:text="@string/auth_register_badge"
+                    android:textColor="@color/auth_mint_badge_text"
+                    android:textSize="11sp" />
+            </LinearLayout>
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:fontFamily="@font/inter_medium"
-                android:text="@string/auth_register_badge"
-                android:textColor="@color/auth_mint_badge_text"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <TextView
-            style="@style/TextAppearance.LearnGraph.Auth.Title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/auth_register_title" />
-
-        <TextView
-            style="@style/TextAppearance.LearnGraph.Auth.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:lineSpacingExtra="2dp"
-            android:text="@string/auth_register_subtitle" />
-
-        <TextView
-            style="@style/TextAppearance.LearnGraph.Auth.Label"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/auth_name_label" />
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/layoutRegisterName"
-            style="@style/Widget.LearnGraph.Auth.Field"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            app:startIconDrawable="@drawable/ic_auth_person_field"
-            app:startIconTint="@null">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/edtRegisterName"
+                style="@style/TextAppearance.LearnGraph.Auth.Title"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/auth_field_height"
-                android:fontFamily="@font/inter_regular"
-                android:gravity="start|center_vertical"
-                android:hint="@string/auth_name_hint"
-                android:includeFontPadding="false"
-                android:inputType="textPersonName|textCapWords"
-                android:paddingTop="0dp"
-                android:paddingBottom="0dp"
-                android:singleLine="true"
-                android:textSize="14sp" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/auth_register_title" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            <TextView
+                style="@style/TextAppearance.LearnGraph.Auth.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingExtra="2dp"
+                android:text="@string/auth_register_subtitle" />
 
             <TextView
                 style="@style/TextAppearance.LearnGraph.Auth.Label"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/auth_email_label" />
-
-            <ImageView
-                android:layout_width="12dp"
-                android:layout_height="12dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_auth_verified" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:fontFamily="@font/inter_medium"
-                android:text="@string/auth_email_recommendation"
-                android:textColor="@color/auth_success"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/layoutRegisterEmail"
-            style="@style/Widget.LearnGraph.Auth.Field"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            app:startIconDrawable="@drawable/ic_auth_email_field"
-            app:startIconTint="@null">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/edtRegisterEmail"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/auth_field_height"
-                android:fontFamily="@font/inter_regular"
-                android:gravity="start|center_vertical"
-                android:hint="@string/auth_email_hint"
-                android:includeFontPadding="false"
-                android:inputType="textEmailAddress"
-                android:paddingTop="0dp"
-                android:paddingBottom="0dp"
-                android:singleLine="true"
-                android:textSize="14sp" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <TextView
-            style="@style/TextAppearance.LearnGraph.Auth.Label"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/auth_university_label" />
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/layoutRegisterUniversity"
-            style="@style/Widget.LearnGraph.Auth.DropdownField"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            app:endIconDrawable="@drawable/ic_auth_expand_more"
-            app:endIconTint="@color/welcome_muted"
-            app:startIconDrawable="@drawable/ic_auth_university_field"
-            app:startIconTint="@null">
-
-            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                android:id="@+id/actvRegisterUniversity"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/auth_field_height"
-                android:completionThreshold="1"
-                android:fontFamily="@font/inter_regular"
-                android:gravity="start|center_vertical"
-                android:hint="@string/auth_university_hint"
-                android:includeFontPadding="false"
-                android:inputType="textCapWords"
-                android:paddingTop="0dp"
-                android:paddingBottom="0dp"
-                android:singleLine="true"
-                android:textSize="14sp" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <TextView
-            style="@style/TextAppearance.LearnGraph.Auth.Label"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/auth_major_label" />
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/layoutRegisterMajor"
-            style="@style/Widget.LearnGraph.Auth.Field"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/edtRegisterMajor"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/auth_field_height"
-                android:fontFamily="@font/inter_regular"
-                android:gravity="start|center_vertical"
-                android:hint="@string/auth_major_hint"
-                android:includeFontPadding="false"
-                android:inputType="textCapWords"
-                android:paddingTop="0dp"
-                android:paddingBottom="0dp"
-                android:singleLine="true"
-                android:textSize="14sp" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <TextView
-            style="@style/TextAppearance.LearnGraph.Auth.Label"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/auth_password_label" />
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/layoutRegisterPassword"
-            style="@style/Widget.LearnGraph.Auth.Field"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            app:endIconDrawable="@drawable/ic_auth_eye_field"
-            app:endIconMode="password_toggle"
-            app:startIconDrawable="@drawable/ic_auth_lock_field"
-            app:startIconTint="@null">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/edtRegisterPassword"
-                android:saveEnabled="false"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/auth_field_height"
-                android:fontFamily="@font/inter_regular"
-                android:gravity="start|center_vertical"
-                android:hint="@string/auth_password_hint"
-                android:includeFontPadding="false"
-                android:inputType="textPassword"
-                android:paddingTop="0dp"
-                android:paddingBottom="0dp"
-                android:singleLine="true"
-                android:textSize="14sp" />
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="6dp"
-            android:layout_marginTop="10dp"
-            android:orientation="horizontal"
-            android:paddingStart="2dp"
-            android:paddingEnd="2dp">
-
-            <View
-                android:id="@+id/strengthOne"
-                android:layout_width="0dp"
-                android:layout_height="6dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_pill_blue_tint" />
-
-            <View
-                android:id="@+id/strengthTwo"
-                android:layout_width="0dp"
-                android:layout_height="6dp"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_pill_blue_tint" />
-
-            <View
-                android:id="@+id/strengthThree"
-                android:layout_width="0dp"
-                android:layout_height="6dp"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_pill_blue_tint" />
-
-            <View
-                android:id="@+id/strengthFour"
-                android:layout_width="0dp"
-                android:layout_height="6dp"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_pill_blue_tint" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="2dp"
-            android:paddingEnd="2dp">
-
-            <ImageView
-                android:id="@+id/ivPasswordStrengthIcon"
-                android:layout_width="12dp"
-                android:layout_height="12dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_auth_check_circle"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/tvPasswordStrength"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_weight="1"
-                android:fontFamily="@font/inter_medium"
-                android:text="@string/auth_strength_default"
-                android:textColor="@color/auth_muted"
-                android:textSize="11sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/inter_medium"
-                android:text="@string/auth_password_requirement"
-                android:textColor="@color/auth_muted"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/layoutPasswordChecklist"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_card_subtle_16"
-            android:backgroundTint="@color/surface_subtle"
-            android:orientation="vertical"
-            android:padding="12dp">
-
-            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/ivReqMinLength"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_auth_check_unchecked" />
-
-                <TextView
-                    android:id="@+id/tvReqMinLength"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/inter_medium"
-                    android:text="@string/auth_req_min_length"
-                    android:textColor="@color/auth_muted"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/ivReqUppercase"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_auth_check_unchecked" />
-
-                <TextView
-                    android:id="@+id/tvReqUppercase"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/inter_medium"
-                    android:text="@string/auth_req_uppercase"
-                    android:textColor="@color/auth_muted"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/ivReqLowercase"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_auth_check_unchecked" />
-
-                <TextView
-                    android:id="@+id/tvReqLowercase"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/inter_medium"
-                    android:text="@string/auth_req_lowercase"
-                    android:textColor="@color/auth_muted"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/ivReqDigit"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_auth_check_unchecked" />
-
-                <TextView
-                    android:id="@+id/tvReqDigit"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/inter_medium"
-                    android:text="@string/auth_req_digit"
-                    android:textColor="@color/auth_muted"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/ivReqSpecial"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_auth_check_unchecked" />
-
-                <TextView
-                    android:id="@+id/tvReqSpecial"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/inter_medium"
-                    android:text="@string/auth_req_special"
-                    android:textColor="@color/auth_muted"
-                    android:textSize="12sp" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <TextView
-            style="@style/TextAppearance.LearnGraph.Auth.Label"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/auth_confirm_password_label" />
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp">
+                android:layout_marginTop="16dp"
+                android:text="@string/auth_name_label" />
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/layoutRegisterConfirm"
+                android:id="@+id/layoutRegisterName"
                 style="@style/Widget.LearnGraph.Auth.Field"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:endIconDrawable="@drawable/ic_auth_eye_field"
-                app:endIconMode="password_toggle"
-                app:startIconDrawable="@drawable/ic_auth_lock_clock_field"
+                android:layout_marginTop="4dp"
+                app:startIconDrawable="@drawable/ic_auth_person_field"
                 app:startIconTint="@null">
 
                 <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/edtRegisterConfirm"
+                    android:id="@+id/edtRegisterName"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/auth_field_height"
+                    android:fontFamily="@font/inter_regular"
+                    android:gravity="start|center_vertical"
+                    android:hint="@string/auth_name_hint"
+                    android:includeFontPadding="false"
+                    android:inputType="textPersonName|textCapWords"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:singleLine="true"
+                    android:textSize="14sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/TextAppearance.LearnGraph.Auth.Label"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/auth_email_label" />
+
+                <ImageView
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_auth_verified" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:fontFamily="@font/inter_medium"
+                    android:text="@string/auth_email_recommendation"
+                    android:textColor="@color/auth_success"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutRegisterEmail"
+                style="@style/Widget.LearnGraph.Auth.Field"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                app:startIconDrawable="@drawable/ic_auth_email_field"
+                app:startIconTint="@null">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/edtRegisterEmail"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/auth_field_height"
+                    android:fontFamily="@font/inter_regular"
+                    android:gravity="start|center_vertical"
+                    android:hint="@string/auth_email_hint"
+                    android:includeFontPadding="false"
+                    android:inputType="textEmailAddress"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:singleLine="true"
+                    android:textSize="14sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/TextAppearance.LearnGraph.Auth.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/auth_university_label" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutRegisterUniversity"
+                style="@style/Widget.LearnGraph.Auth.DropdownField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                app:endIconDrawable="@drawable/ic_auth_expand_more"
+                app:endIconTint="@color/welcome_muted"
+                app:startIconDrawable="@drawable/ic_auth_university_field"
+                app:startIconTint="@null">
+
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/actvRegisterUniversity"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/auth_field_height"
+                    android:completionThreshold="1"
+                    android:fontFamily="@font/inter_regular"
+                    android:gravity="start|center_vertical"
+                    android:hint="@string/auth_university_hint"
+                    android:includeFontPadding="false"
+                    android:inputType="textCapWords"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:singleLine="true"
+                    android:textSize="14sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/TextAppearance.LearnGraph.Auth.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/auth_major_label" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutRegisterMajor"
+                style="@style/Widget.LearnGraph.Auth.Field"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/edtRegisterMajor"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/auth_field_height"
+                    android:fontFamily="@font/inter_regular"
+                    android:gravity="start|center_vertical"
+                    android:hint="@string/auth_major_hint"
+                    android:includeFontPadding="false"
+                    android:inputType="textCapWords"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:singleLine="true"
+                    android:textSize="14sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/TextAppearance.LearnGraph.Auth.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/auth_password_label" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutRegisterPassword"
+                style="@style/Widget.LearnGraph.Auth.Field"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                app:endIconDrawable="@drawable/ic_auth_eye_field"
+                app:endIconMode="password_toggle"
+                app:startIconDrawable="@drawable/ic_auth_lock_field"
+                app:startIconTint="@null">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/edtRegisterPassword"
                     android:saveEnabled="false"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/auth_field_height"
                     android:fontFamily="@font/inter_regular"
                     android:gravity="start|center_vertical"
-                    android:hint="@string/auth_confirm_password_hint"
+                    android:hint="@string/auth_password_hint"
                     android:includeFontPadding="false"
                     android:inputType="textPassword"
                     android:paddingTop="0dp"
@@ -497,166 +249,422 @@
                     android:textSize="14sp" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <FrameLayout
-                android:layout_width="wrap_content"
-                android:layout_height="@dimen/auth_field_height"
-                android:layout_gravity="top|end"
-                android:layout_marginEnd="46dp">
-
-                <ImageView
-                    android:id="@+id/ivConfirmMatchCheck"
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_gravity="center_vertical"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_auth_check_circle"
-                    android:visibility="gone" />
-            </FrameLayout>
-        </FrameLayout>
-
-        <com.google.android.material.checkbox.MaterialCheckBox
-            android:id="@+id/checkRegisterTerms"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:fontFamily="@font/inter_regular"
-            android:minHeight="@dimen/min_touch_target"
-            android:text="@string/auth_terms_full"
-            android:textColor="@color/auth_muted"
-            android:textSize="12sp" />
-
-        <TextView
-            android:id="@+id/tvRegisterTermsError"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="48dp"
-            android:fontFamily="@font/inter_regular"
-            android:text="@string/auth_error_terms_required"
-            android:textColor="?attr/colorError"
-            android:textSize="12sp"
-            android:visibility="gone" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSubmitRegister"
-            style="@style/Widget.LearnGraph.Auth.Button"
-            android:layout_width="wrap_content"
-            android:layout_height="@dimen/min_touch_target"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="16dp"
-            android:minWidth="216dp"
-            android:text="@string/auth_register_button" />
-
-        <!-- Google sign-up section is temporarily disabled.
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="32dp"
-            android:layout_marginTop="16dp">
-
-            <View
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_gravity="center_vertical"
-                android:background="@color/auth_divider_line" />
+                android:layout_height="6dp"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:background="@color/surface_default"
-                android:fontFamily="@font/inter_medium"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                android:text="@string/auth_register_divider"
-                android:textColor="@color/auth_muted"
-                android:textSize="11sp" />
-        </FrameLayout>
+                <View
+                    android:id="@+id/strengthOne"
+                    android:layout_width="0dp"
+                    android:layout_height="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_blue_tint" />
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/btnRegisterGoogle"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="12dp"
-            android:clickable="true"
-            android:focusable="true"
-            app:cardBackgroundColor="@color/auth_field"
-            app:cardCornerRadius="14dp"
-            app:cardElevation="0dp"
-            app:strokeColor="@color/lg_border_subtle"
-            app:strokeWidth="1dp">
+                <View
+                    android:id="@+id/strengthTwo"
+                    android:layout_width="0dp"
+                    android:layout_height="6dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_blue_tint" />
+
+                <View
+                    android:id="@+id/strengthThree"
+                    android:layout_width="0dp"
+                    android:layout_height="6dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_blue_tint" />
+
+                <View
+                    android:id="@+id/strengthFour"
+                    android:layout_width="0dp"
+                    android:layout_height="6dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_blue_tint" />
+            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="16dp">
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp">
 
                 <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:id="@+id/ivPasswordStrengthIcon"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_auth_google" />
+                    android:src="@drawable/ic_auth_check_circle"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tvPasswordStrength"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/inter_medium"
+                    android:text="@string/auth_strength_default"
+                    android:textColor="@color/auth_muted"
+                    android:textSize="11sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:fontFamily="@font/inter_semibold"
-                    android:text="@string/auth_social_google_continue"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="15sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:background="@drawable/bg_pill_mastered"
-                    android:fontFamily="@font/inter_semibold"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="3dp"
-                    android:text="@string/auth_social_google_edu_pill"
-                    android:textColor="@color/status_emerald_text"
-                    android:textSize="10.5sp" />
+                    android:fontFamily="@font/inter_medium"
+                    android:text="@string/auth_password_requirement"
+                    android:textColor="@color/auth_muted"
+                    android:textSize="11sp" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
 
-        <TextView
-            style="@style/TextAppearance.LearnGraph.Auth.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:text="@string/auth_social_google_caption"
-            android:textSize="12sp" />
-        -->
+            <LinearLayout
+                android:id="@+id/layoutPasswordChecklist"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_card_subtle_16"
+                android:backgroundTint="@color/surface_subtle"
+                android:orientation="vertical"
+                android:padding="12dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:gravity="center"
-            android:orientation="horizontal">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/ivReqMinLength"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_auth_check_unchecked" />
+
+                    <TextView
+                        android:id="@+id/tvReqMinLength"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/inter_medium"
+                        android:text="@string/auth_req_min_length"
+                        android:textColor="@color/auth_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/ivReqUppercase"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_auth_check_unchecked" />
+
+                    <TextView
+                        android:id="@+id/tvReqUppercase"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/inter_medium"
+                        android:text="@string/auth_req_uppercase"
+                        android:textColor="@color/auth_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/ivReqLowercase"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_auth_check_unchecked" />
+
+                    <TextView
+                        android:id="@+id/tvReqLowercase"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/inter_medium"
+                        android:text="@string/auth_req_lowercase"
+                        android:textColor="@color/auth_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/ivReqDigit"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_auth_check_unchecked" />
+
+                    <TextView
+                        android:id="@+id/tvReqDigit"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/inter_medium"
+                        android:text="@string/auth_req_digit"
+                        android:textColor="@color/auth_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/ivReqSpecial"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_auth_check_unchecked" />
+
+                    <TextView
+                        android:id="@+id/tvReqSpecial"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/inter_medium"
+                        android:text="@string/auth_req_special"
+                        android:textColor="@color/auth_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                style="@style/TextAppearance.LearnGraph.Auth.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/auth_confirm_password_label" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layoutRegisterConfirm"
+                    style="@style/Widget.LearnGraph.Auth.Field"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:endIconDrawable="@drawable/ic_auth_eye_field"
+                    app:endIconMode="password_toggle"
+                    app:startIconDrawable="@drawable/ic_auth_lock_clock_field"
+                    app:startIconTint="@null">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/edtRegisterConfirm"
+                        android:saveEnabled="false"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/auth_field_height"
+                        android:fontFamily="@font/inter_regular"
+                        android:gravity="start|center_vertical"
+                        android:hint="@string/auth_confirm_password_hint"
+                        android:includeFontPadding="false"
+                        android:inputType="textPassword"
+                        android:paddingTop="0dp"
+                        android:paddingBottom="0dp"
+                        android:singleLine="true"
+                        android:textSize="14sp" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/auth_field_height"
+                    android:layout_gravity="top|end"
+                    android:layout_marginEnd="46dp">
+
+                    <ImageView
+                        android:id="@+id/ivConfirmMatchCheck"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center_vertical"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_auth_check_circle"
+                        android:visibility="gone" />
+                </FrameLayout>
+            </FrameLayout>
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/checkRegisterTerms"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/inter_regular"
+                android:minHeight="@dimen/min_touch_target"
+                android:text="@string/auth_terms_full"
+                android:textColor="@color/auth_muted"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvRegisterTermsError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="48dp"
+                android:fontFamily="@font/inter_regular"
+                android:text="@string/auth_error_terms_required"
+                android:textColor="?attr/colorError"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSubmitRegister"
+                style="@style/Widget.LearnGraph.Auth.Button"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/min_touch_target"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp"
+                android:minWidth="216dp"
+                android:text="@string/auth_register_button" />
+
+            <!-- Google sign-up section is temporarily disabled.
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+                android:layout_marginTop="16dp">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_gravity="center_vertical"
+                    android:background="@color/auth_divider_line" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:background="@color/surface_default"
+                    android:fontFamily="@font/inter_medium"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="@string/auth_register_divider"
+                    android:textColor="@color/auth_muted"
+                    android:textSize="11sp" />
+            </FrameLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btnRegisterGoogle"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="@color/auth_field"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/lg_border_subtle"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="16dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_auth_google" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:text="@string/auth_social_google_continue"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:background="@drawable/bg_pill_mastered"
+                        android:fontFamily="@font/inter_semibold"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="3dp"
+                        android:text="@string/auth_social_google_edu_pill"
+                        android:textColor="@color/status_emerald_text"
+                        android:textSize="10.5sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 style="@style/TextAppearance.LearnGraph.Auth.Body"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/auth_have_account"
-                android:textSize="14sp" />
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="@string/auth_social_google_caption"
+                android:textSize="12sp" />
+            -->
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnRegisterToLogin"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="@dimen/min_touch_target"
-                android:fontFamily="@font/inter_semibold"
-                android:minWidth="0dp"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp"
-                android:text="@string/auth_login_link"
-                android:textAllCaps="false"
-                android:textColor="@color/color_primary_deep"
-                android:textSize="14sp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/TextAppearance.LearnGraph.Auth.Body"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/auth_have_account"
+                    android:textSize="14sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnRegisterToLogin"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/min_touch_target"
+                    android:fontFamily="@font/inter_semibold"
+                    android:minWidth="0dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="@string/auth_login_link"
+                    android:textAllCaps="false"
+                    android:textColor="@color/color_primary_deep"
+                    android:textSize="14sp" />
+            </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
-</ScrollView>
+    </ScrollView>
+</FrameLayout>
