@@ -21,6 +21,10 @@ public interface MainNavigator {
 
     void openKnowledgeGraph(long subjectId, @Nullable String subjectName);
 
+    default void openKnowledgeGraphNode(long subjectId, @Nullable String subjectName, long nodeId) {
+        openKnowledgeGraph(subjectId, subjectName);
+    }
+
     void openCreateFlashcard();
 
     void openSpacedRepetition();

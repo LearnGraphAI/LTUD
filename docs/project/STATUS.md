@@ -25,7 +25,7 @@
 
 ## Figma Screens 03
 
-- The Home dashboard removes the retired recommended path and Tutor shortcut while preserving scanner and subject navigation. Debug assembly and JVM unit tests passed.
+- The Home dashboard displays the authenticated user's Vietnam-time greeting, live streak, prioritized subject graph, and up to three server recommendations. Search and avatar header actions were removed. Debug assembly and JVM unit tests passed, and the dashboard was checked on the running emulator.
 
 ## Subject card inline editing
 
@@ -59,7 +59,7 @@
 - SlideScannerActivity presigns, uploads and extracts images or PDFs. It opens ExtractionReviewActivity using subject and scan IDs. The review screen fetches the saved preview, validates the IDs and displays concepts, edges and source text.
 - SubjectsFragment loads active previews separately from completed scans. A preview row reopens the same server draft. Back leaves the draft available until expiry. Explicit discard deletes the scan after confirmation.
 - Confirm sends only `{"scan_id":7}` to `POST /subjects/{subject_id}/graph/commit`. The backend merges its saved preview. The screen handles unavailable or expired drafts. Local node edits are outside this contract.
-- Completed scans use bounded image or PDF thumbnails and a signed URL for document detail. The graph uses server positions with a layout fallback. The Home mini graph still uses sample data.
+- Completed scans use bounded image or PDF thumbnails and a signed URL for document detail. The graph uses server positions with a layout fallback. The Home mini graph loads the prioritized subject from the authenticated home endpoint.
 - Earlier device testing stopped at HTTP 503 during presign. The current preview, confirmation and automatic generation flow still needs end-to-end Android verification.
 
 ## Remote-only / TIMESTAMPTZ migration — 13 December 2026

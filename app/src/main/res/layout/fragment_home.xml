@@ -11,12 +11,10 @@
         android:id="@+id/headerHome"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:headerActionContentDescription="@string/home_search_cd"
-        app:headerActionIcon="@drawable/ic_search"
         app:headerBrandBackground="@drawable/bg_learngraph_logo"
         app:headerBrandIcon="@drawable/ic_learngraph_logo_mark"
         app:headerDividerColor="@color/home_border_indigo"
-        app:headerShowAvatar="true"
+        app:headerShowAvatar="false"
         app:headerSurfaceColor="@color/home_background"
         app:headerTitle="@string/app_name"
         app:layout_constraintEnd_toEndOf="parent"
@@ -45,6 +43,7 @@
 
             <!-- 2. Welcome Greeting Section -->
             <TextView
+                android:id="@+id/tvHomeGreeting"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/home_greeting_title"
@@ -78,6 +77,7 @@
                     android:textSize="12sp" />
 
                 <TextView
+                    android:id="@+id/tvHomeStreak"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/home_streak_days"
@@ -85,22 +85,38 @@
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="6dp"
-                    android:text="@string/home_bullet_sep"
-                    android:textColor="@color/home_text_dot_sep"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/home_weekly_goal"
-                    android:textColor="@color/home_text_slate"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
             </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardHomeRecommendations"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                app:cardBackgroundColor="@color/home_surface_card"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="2dp"
+                app:strokeColor="@color/home_border_indigo_strong"
+                app:strokeWidth="1dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_recommendations_title"
+                        android:textColor="@color/home_text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                    <LinearLayout
+                        android:id="@+id/layoutHomeRecommendations"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- 3. Knowledge Graph Card -->
             <com.google.android.material.card.MaterialCardView
@@ -141,6 +157,7 @@
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:id="@+id/tvHomeGraphSubject"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
@@ -150,6 +167,7 @@
                         </LinearLayout>
 
                         <TextView
+                            android:id="@+id/tvHomeGraphGapCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_pill_rose"
@@ -251,7 +269,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- 5. Quick Action Row: Quét Slide bài giảng -->
+            <!-- Quick Action Row: Quét Slide bài giảng -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardQuickScan"
                 android:layout_width="match_parent"

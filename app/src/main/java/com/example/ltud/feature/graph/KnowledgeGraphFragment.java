@@ -23,6 +23,7 @@ import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.components.KnowledgeGraphData;
 import com.example.ltud.core.components.KnowledgeGraphHelper;
+import com.example.ltud.core.components.KnowledgeGraph2DView;
 import com.example.ltud.core.ui.TextSpanHelper;
 import com.example.ltud.data.remote.dto.SubjectGraphDto;
 import com.example.ltud.data.remote.dto.SubjectDto;
@@ -46,12 +47,14 @@ public final class KnowledgeGraphFragment extends Fragment {
 
     private static final String ARG_SUBJECT_NAME = "arg_subject_name";
     private static final String ARG_SUBJECT_ID = "arg_subject_id";
+    private static final String ARG_FOCUSED_NODE_ID = "arg_focused_node_id";
     private static final String STATE_SUBJECT_ID = "state_subject_id";
     private static final String STATE_SUBJECT_NAME = "state_subject_name";
     private static final String DEFAULT_FOCUSED_NODE_ID = "n-dp";
 
     private AppHeaderView headerKnowledgeGraph;
     private KnowledgeGraphHelper graphHelper;
+    private KnowledgeGraph2DView graphCanvas;
     private KnowledgeGraphData.GraphData currentGraphData;
     private ListPopupWindow subjectPopup;
     private TextView tvSelectedNodeTitle;
@@ -84,9 +87,15 @@ public final class KnowledgeGraphFragment extends Fragment {
     }
 
     public static KnowledgeGraphFragment newInstance(long subjectId, @Nullable String subjectName) {
+        return newInstance(subjectId, subjectName, -1);
+    }
+
+    public static KnowledgeGraphFragment newInstance(long subjectId, @Nullable String subjectName,
+                                                      long focusedNodeId) {
         KnowledgeGraphFragment fragment = new KnowledgeGraphFragment();
         Bundle args = new Bundle();
         args.putLong(ARG_SUBJECT_ID, subjectId);
+        if (focusedNodeId > 0) args.putLong(ARG_FOCUSED_NODE_ID, focusedNodeId);
         if (subjectName != null) {
             args.putString(ARG_SUBJECT_NAME, subjectName);
         }
@@ -155,6 +164,17 @@ public final class KnowledgeGraphFragment extends Fragment {
                 updateFilterCounts();
                 tvDiagnosticSummary.setText(graph.nodes.isEmpty()
                         ? R.string.graph_empty_live : R.string.graph_select_node_live);
+                long focusedNodeId = getArguments() == null ? -1
+                        : getArguments().getLong(ARG_FOCUSED_NODE_ID, -1);
+                if (focusedNodeId > 0) {
+                    for (KnowledgeGraphData.GraphNode node : currentGraphData.nodes) {
+                        if (node.id.equals(String.valueOf(focusedNodeId))) {
+                            graphCanvas.setFocusedNodeId(node.id);
+                            bindSelectedNode(node);
+                            break;
+                        }
+                    }
+                }
                 if (graph.needsLayout() && !graph.nodes.isEmpty()
                         && graph.nodes.size() <= 1000 && graph.edges.size() <= 5000) {
                     requestMissingLayout(result.value, requestVersion);
@@ -207,8 +227,10 @@ public final class KnowledgeGraphFragment extends Fragment {
                             if (layout.has(key) && !layout.isNull(key)) node.put(key, layout.get(key));
                         }
                     }
+                    String focusedNode = graphCanvas.getFocusedNodeId();
                     currentGraphData = SubjectGraphDto.fromJson(saved).toCanvas();
                     graphHelper.setGraphData(currentGraphData);
+                    if (focusedNode != null) graphCanvas.setFocusedNodeId(focusedNode);
                 } catch (JSONException ignored) {
                     // The canvas retains its local fallback positions.
                 }
@@ -222,7 +244,8 @@ public final class KnowledgeGraphFragment extends Fragment {
         headerKnowledgeGraph = view.findViewById(R.id.headerKnowledgeGraph);
         View canvasFrame = view.findViewById(R.id.frameKnowledgeGraphCanvas);
         canvasFrame.setClipToOutline(true);
-        graphHelper = new KnowledgeGraphHelper(view.findViewById(R.id.knowledgeGraphCanvas));
+        graphCanvas = view.findViewById(R.id.knowledgeGraphCanvas);
+        graphHelper = new KnowledgeGraphHelper(graphCanvas);
         tvSelectedNodeTitle = view.findViewById(R.id.tvSelectedNodeTitle);
         tvSelectedNodeMeta = view.findViewById(R.id.tvSelectedNodeMeta);
         tvNodeSeverity = view.findViewById(R.id.tvNodeSeverity);
@@ -436,6 +459,7 @@ public final class KnowledgeGraphFragment extends Fragment {
         if (graphHelper != null) {
             graphHelper.release();
             graphHelper = null;
+            graphCanvas = null;
         }
         headerKnowledgeGraph = null;
         tvSelectedNodeTitle = null;

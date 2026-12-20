@@ -155,16 +155,33 @@
 
     <!-- Home Screen -->
     <string name="home_search_cd">Tìm kiếm môn học hoặc khái niệm</string>
-    <string name="home_greeting_title">Chào buổi sáng, Trí 👋</string>
+    <string name="home_greeting_title">Xin chào 👋</string>
+    <string name="home_greeting_guest">bạn</string>
+    <string name="home_greeting_morning">Chào buổi sáng, %1$s 👋</string>
+    <string name="home_greeting_noon">Chào buổi trưa, %1$s 👋</string>
+    <string name="home_greeting_afternoon">Chào buổi chiều, %1$s 👋</string>
+    <string name="home_greeting_evening">Chào buổi tối, %1$s 👋</string>
     <string name="home_greeting_subtitle">Sẵn sàng cho phiên học vi mô hôm nay chưa?</string>
     <string name="home_streak_emoji">🔥</string>
-    <string name="home_streak_days">Chuỗi 14 ngày</string>
+    <string name="home_streak_days">Chuỗi học tập</string>
+    <plurals name="home_streak_days_live"><item quantity="other">Chuỗi %d ngày</item></plurals>
     <string name="home_bullet_sep">•</string>
-    <string name="home_weekly_goal">78% mục tiêu tuần</string>
+    <string name="home_weekly_goal">Mục tiêu tuần</string>
 
     <string name="home_graph_title">Đồ thị Tri thức Trọng tâm</string>
     <string name="home_graph_subtitle">Phân tích liên kết khái niệm thời gian thực</string>
-    <string name="home_graph_gaps_badge">2 lỗ hổng cần vá</string>
+    <string name="home_graph_gaps_badge">Đang tải</string>
+    <string name="home_graph_gaps_live">%1$d lỗ hổng cần vá</string>
+    <string name="home_graph_empty">Chưa có đồ thị cho môn học này</string>
+    <string name="home_graph_no_subject">Chưa có môn học ưu tiên</string>
+    <string name="home_recommendations_title">Lộ trình hôm nay</string>
+    <string name="home_recommendations_empty">Chưa có hoạt động cần ưu tiên hôm nay</string>
+    <string name="home_action_fill_gap">Lấp lỗ hổng</string>
+    <string name="home_action_learn">Học khái niệm mới</string>
+    <string name="home_action_review_concept">Ôn khái niệm</string>
+    <string name="home_action_review_flashcards">Ôn thẻ ghi nhớ</string>
+    <string name="home_action_start_learning">Bắt đầu học</string>
+    <string name="home_action_review_cta">Ôn tập</string>
     <string name="home_graph_cd">Minh họa đồ thị tri thức trọng tâm</string>
     <string name="home_graph_fullscreen_cd">Mở đồ thị toàn màn hình</string>
     <string name="home_graph_fullscreen_close_cd">Đóng chế độ toàn màn hình</string>
@@ -173,7 +190,7 @@
     <string name="home_graph_recenter_cd">Đưa đồ thị về giữa</string>
     <string name="home_graph_selected_node_format">Đang chọn: %1$s</string>
     <string name="home_graph_fullscreen_hint">Kéo để xoay 3D • Chụm 2 ngón để thu phóng • Chạm đỉnh để chọn</string>
-    <string name="home_graph_footer_status">Bellman-Ford &amp; Balo 0/1 bị đứt đoạn</string>
+    <string name="home_graph_footer_status">Chọn một khái niệm để xem chi tiết</string>
     <string name="home_graph_view_details">Xem chi tiết</string>
     <string-array name="home_graph_node_labels">
         <item>CTDL (92%)</item>
