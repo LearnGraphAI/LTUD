@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 
 import com.example.ltud.data.remote.ApiResponse;
 import com.example.ltud.data.remote.dto.FlashcardDto;
+import com.example.ltud.data.remote.dto.FlashcardDraftDto;
 import com.example.ltud.data.remote.dto.ReviewOverviewDto;
 import com.example.ltud.data.remote.dto.ReviewOverviewDto.Reminder;
 import com.example.ltud.data.remote.dto.JsonHelper;
@@ -16,12 +17,16 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 
 /** Repository for flashcard creation, due queue listing, and SM-2 review submission. */
 public final class FlashcardRepository {
+    public static final int MAX_NODE_DRAFTS = 5;
+    private static final int GENERATION_TIMEOUT_MS = 120_000;
+
     public static final class ReviewOutcome {
         @NonNull public final FlashcardDto flashcard;
         public final int quality;
@@ -56,6 +61,62 @@ public final class FlashcardRepository {
 
     public FlashcardRepository(@NonNull AuthRepository authRepository) {
         this.authRepository = authRepository;
+    }
+
+    public void generateNodeDrafts(long subjectId, long nodeId, int count,
+                                   @NonNull AuthRepository.Callback<List<FlashcardDraftDto>> callback) {
+        if (subjectId <= 0 || nodeId <= 0 || count < 1 || count > MAX_NODE_DRAFTS) {
+            callback.onResult(AuthRepository.Result.fail("INVALID_INPUT", 0, 0));
+            return;
+        }
+        JSONObject body;
+        try {
+            body = new JSONObject().put("mode", "CONCEPT")
+                    .put("node_ids", new JSONArray().put(nodeId)).put("card_count", count);
+        } catch (JSONException error) {
+            callback.onResult(AuthRepository.Result.fail("INVALID_INPUT", 0, 0));
+            return;
+        }
+        authRepository.executeAuthorized("POST", "/subjects/" + subjectId + "/flashcards/generate",
+                body, GENERATION_TIMEOUT_MS, response -> {
+                    JSONObject data = response.objectData();
+                    if (!response.is(200, "SUCCESS") || data == null) {
+                        return AuthRepository.unexpected(response);
+                    }
+                    JSONArray cards = data.getJSONArray("cards");
+                    if (data.getLong("subject_id") != subjectId || cards.length() != count) {
+                        throw new JSONException("Unexpected flashcard preview scope or count");
+                    }
+                    List<FlashcardDraftDto> drafts = new ArrayList<>(count);
+                    for (int i = 0; i < cards.length(); i++) {
+                        FlashcardDraftDto draft = FlashcardDraftDto.fromJson(cards.getJSONObject(i));
+                        if (draft.nodeId != nodeId) throw new JSONException("Unexpected flashcard node");
+                        drafts.add(draft);
+                    }
+                    return AuthRepository.Result.ok(drafts);
+                }, callback);
+    }
+
+    public void saveDrafts(long subjectId, @NonNull List<FlashcardDraftDto> drafts,
+                           @NonNull AuthRepository.Callback<List<FlashcardDto>> callback) {
+        JSONObject body;
+        try {
+            JSONArray cards = new JSONArray();
+            for (FlashcardDraftDto draft : drafts) cards.put(draft.toJson());
+            body = new JSONObject().put("subject_id", subjectId).put("cards", cards);
+        } catch (JSONException error) {
+            callback.onResult(AuthRepository.Result.fail("INVALID_INPUT", 0, 0));
+            return;
+        }
+        authRepository.executeAuthorized("POST", "/flashcards/batch", body, response -> {
+            JSONObject data = response.objectData();
+            if (!response.is(201, "CREATED") || data == null) {
+                return AuthRepository.unexpected(response);
+            }
+            JSONArray cards = data.getJSONArray("cards");
+            if (cards.length() != drafts.size()) throw new JSONException("Unexpected saved card count");
+            return AuthRepository.Result.ok(FlashcardDto.listFromJson(cards));
+        }, callback);
     }
 
     public void createFlashcard(long subjectId,

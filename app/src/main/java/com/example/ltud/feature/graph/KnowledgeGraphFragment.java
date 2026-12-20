@@ -63,6 +63,8 @@ public final class KnowledgeGraphFragment extends Fragment {
     private TextView tvNodeSeverity;
     private View badgeNodeSeverity;
     private TextView tvDiagnosticSummary;
+    private View btnGraphAiCards;
+    private boolean graphLoaded;
     private View btnGraphZoomIn;
     private View btnGraphZoomOut;
     private View btnGraphRecenter;
@@ -149,6 +151,8 @@ public final class KnowledgeGraphFragment extends Fragment {
 
     private void loadGraph() {
         int requestVersion = ++graphRequestVersion;
+        graphLoaded = false;
+        btnGraphAiCards.setEnabled(false);
         if (subjectId <= 0) {
             tvDiagnosticSummary.setText(R.string.graph_select_subject);
             return;
@@ -163,16 +167,17 @@ public final class KnowledgeGraphFragment extends Fragment {
             }
             try {
                 SubjectGraphDto graph = SubjectGraphDto.fromJson(result.value);
+                long focus = selectedNodeId;
+                selectedNodeId = -1L;
                 currentGraphData = graph.toCanvas();
                 graphHelper.setGraphData(currentGraphData);
+                graphLoaded = true;
                 updateFilterCounts();
                 tvDiagnosticSummary.setText(graph.nodes.isEmpty()
                         ? R.string.graph_empty_live : R.string.graph_select_node_live);
-                long focusedNodeId = getArguments() == null ? -1
-                        : getArguments().getLong(ARG_FOCUSED_NODE_ID, -1);
-                if (focusedNodeId > 0) {
+                if (focus > 0) {
                     for (KnowledgeGraphData.GraphNode node : currentGraphData.nodes) {
-                        if (node.id.equals(String.valueOf(focusedNodeId))) {
+                        if (node.id.equals(String.valueOf(focus))) {
                             graphCanvas.setFocusedNodeId(node.id);
                             bindSelectedNode(node);
                             break;
@@ -255,6 +260,7 @@ public final class KnowledgeGraphFragment extends Fragment {
         tvNodeSeverity = view.findViewById(R.id.tvNodeSeverity);
         badgeNodeSeverity = view.findViewById(R.id.badgeNodeSeverity);
         tvDiagnosticSummary = view.findViewById(R.id.tvDiagnosticSummary);
+        btnGraphAiCards = view.findViewById(R.id.btnGraphAiCards);
 
         btnGraphZoomIn = view.findViewById(R.id.btnGraphZoomIn);
         btnGraphZoomOut = view.findViewById(R.id.btnGraphZoomOut);
@@ -282,8 +288,14 @@ public final class KnowledgeGraphFragment extends Fragment {
         requireView().findViewById(R.id.btnGraphCards).setOnClickListener(v ->
                 MainNavigator.withNavigator(this, nav -> nav.openSubjectCards(subjectId)));
         btnStudyNow.setOnClickListener(v -> {
-            long targetNodeId = resolveSelectedNodeId();
+            long targetNodeId = graphLoaded ? selectedNodeId : -1L;
             MainNavigator.withNavigator(this, nav -> nav.openQuizForConcept(subjectId, targetNodeId));
+        });
+        btnGraphAiCards.setOnClickListener(v -> {
+            if (graphLoaded && subjectId > 0 && selectedNodeId > 0) {
+                NodeFlashcardSheet.show(getChildFragmentManager(), subjectId, selectedNodeId,
+                        tvSelectedNodeTitle.getText().toString());
+            }
         });
         BottomNavHelper.bindFragmentProfileAvatar(this, headerKnowledgeGraph);
 
@@ -394,13 +406,7 @@ public final class KnowledgeGraphFragment extends Fragment {
         tvSelectedNodeMeta.setText(node.meta);
         tvDiagnosticSummary.setText(getString(R.string.graph_diag_node_format, node.label));
         applyNodeSeverityBadge(node.status);
-    }
-
-    private long resolveSelectedNodeId() {
-        if (selectedNodeId > 0) {
-            return selectedNodeId;
-        }
-        return graphCanvas == null ? -1L : parsePositiveId(graphCanvas.getFocusedNodeId());
+        btnGraphAiCards.setEnabled(graphLoaded && subjectId > 0 && selectedNodeId > 0);
     }
 
     private static long parsePositiveId(@Nullable String rawId) {
@@ -492,6 +498,8 @@ public final class KnowledgeGraphFragment extends Fragment {
         tvNodeSeverity = null;
         badgeNodeSeverity = null;
         tvDiagnosticSummary = null;
+        btnGraphAiCards = null;
+        graphLoaded = false;
         btnGraphZoomIn = null;
         btnGraphZoomOut = null;
         btnGraphRecenter = null;

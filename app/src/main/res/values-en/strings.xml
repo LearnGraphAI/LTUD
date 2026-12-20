@@ -1290,4 +1290,22 @@
     <string name="quiz_err_network">Could not reach the server. Check your connection.</string>
     <string name="quiz_err_unauthorized">Session expired, please sign in again.</string>
     <string name="quiz_err_generic">Request failed. Please try again.</string>
+    <string name="node_cards_title">AI Flashcard</string>
+    <string name="node_cards_count_label">Number of flashcards to generate</string>
+    <string name="node_cards_count">Cards: %1$d (%2$d max)</string>
+    <string name="node_cards_generate">Generate flashcards</string>
+    <string name="node_cards_generating">Generating flashcards with AI…</string>
+    <string name="node_cards_saving">Saving flashcards…</string>
+    <string name="node_cards_select_all">Select all</string>
+    <string name="node_cards_keep">Keep card %1$d</string>
+    <string name="node_cards_preview">Preview</string>
+    <string name="node_cards_saved">Flashcards saved</string>
+    <string name="node_cards_duplicate">A question is already in your flashcards or appears twice here. Edit it or deselect it before saving.</string>
+    <string name="node_cards_source_changed">The source material changed. Reopen the node and generate new flashcards.</string>
+    <string name="node_cards_ai_unavailable">AI could not generate your flashcards. Try again later or request fewer cards.</string>
+    <string name="node_cards_invalid">Could not process these flashcards. Check the card text or request fewer cards.</string>
+    <plurals name="node_cards_save">
+        <item quantity="one">Save %d card</item>
+        <item quantity="other">Save %d cards</item>
+    </plurals>
 </resources>

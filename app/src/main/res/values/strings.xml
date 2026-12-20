@@ -1289,4 +1289,21 @@
     <string name="quiz_err_network">Không có kết nối tới máy chủ. Vui lòng kiểm tra mạng.</string>
     <string name="quiz_err_unauthorized">Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.</string>
     <string name="quiz_err_generic">Không thể hoàn tất yêu cầu. Vui lòng thử lại.</string>
+    <string name="node_cards_title">AI Flashcard</string>
+    <string name="node_cards_count_label">Số flashcard cần tạo</string>
+    <string name="node_cards_count">Số thẻ: %1$d (tối đa %2$d)</string>
+    <string name="node_cards_generate">Tạo flashcard</string>
+    <string name="node_cards_generating">Đang tạo flashcard bằng AI…</string>
+    <string name="node_cards_saving">Đang lưu flashcard…</string>
+    <string name="node_cards_select_all">Chọn tất cả</string>
+    <string name="node_cards_keep">Giữ thẻ %1$d</string>
+    <string name="node_cards_preview">Xem trước</string>
+    <string name="node_cards_saved">Đã lưu flashcard</string>
+    <string name="node_cards_duplicate">Có câu hỏi bị trùng. Hãy sửa hoặc bỏ chọn thẻ trùng rồi lưu lại.</string>
+    <string name="node_cards_source_changed">Nội dung nguồn đã thay đổi. Hãy mở lại node và tạo flashcard mới.</string>
+    <string name="node_cards_ai_unavailable">AI chưa tạo được flashcard. Hãy thử lại sau hoặc chọn ít thẻ hơn.</string>
+    <string name="node_cards_invalid">Không thể xử lý các thẻ đã chọn. Hãy kiểm tra nội dung hoặc giảm số thẻ cần tạo.</string>
+    <plurals name="node_cards_save">
+        <item quantity="other">Lưu %d thẻ</item>
+    </plurals>
 </resources>

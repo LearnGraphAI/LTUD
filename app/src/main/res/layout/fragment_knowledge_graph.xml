@@ -472,23 +472,42 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnStudyNow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:minHeight="@dimen/min_touch_target"
-                    android:text="@string/graph_btn_study_now"
-                    app:cornerRadius="@dimen/radius_pill" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnGraphCards"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
+                    android:gravity="center_vertical">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGraphCards"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/min_touch_target"
+                        android:text="@string/graph_view_cards" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGraphAiCards"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:enabled="false"
+                        android:minHeight="@dimen/min_touch_target"
+                        android:text="@string/node_cards_title"
+                        app:icon="@drawable/ic_auth_sparkle"
+                        app:iconGravity="textStart"
+                        app:iconSize="16dp" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnStudyNow"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:minHeight="@dimen/min_touch_target"
-                    android:text="@string/graph_view_cards" />
+                    android:text="@string/quiz_entry_button" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

@@ -35,7 +35,10 @@ public final class StudyMarkdownRenderer {
     private static final Pattern INLINE = Pattern.compile(
             "(?<!`)(`+)(?!`).*?(?<!`)\\1(?!`)"
                     + "|(?<![\\\\$])\\$(?![\\s$])((?:\\\\.|[^$\\\\])+?)(?<![\\s\\\\$])"
-                    + "\\$(?![\\p{L}\\p{N}$])");
+                    + "\\$(?![\\p{L}\\p{N}$])"
+                    + "|(?<![\\\\$])\\$\\$(?:\\\\.|[^$\\\\])+?\\$\\$"
+                    + "|(?<!\\\\)\\\\\\(((?:\\\\.|[^\\\\])+?)\\\\\\)"
+                    + "|(?<!\\\\)\\\\\\[((?:\\\\.|[^\\\\])+?)\\\\\\]");
 
     private StudyMarkdownRenderer() {}
 
@@ -109,7 +112,7 @@ public final class StudyMarkdownRenderer {
                 .build();
     }
 
-    /** OCR uses $...$ and single line $$...$$; Markwon uses double dollars and separate block fences. */
+    /** Markwon uses double dollars for inline math and separate fences for display math. */
     static String normalizeMath(String markdown) {
         String[] lines = markdown.replace("\r\n", "\n").replace('\r', '\n').split("\n", -1);
         String fence = "";
@@ -136,6 +139,21 @@ public final class StudyMarkdownRenderer {
                 mathBlock = true;
                 continue;
             }
+            if (trimmed.equals("\\[")) {
+                int end = i + 1;
+                while (end < lines.length) {
+                    String candidate = lines[end].trim();
+                    if (candidate.equals("\\]") || candidate.equals("\\[") || candidate.equals("$$")
+                            || FENCE.matcher(lines[end]).matches()) break;
+                    end++;
+                }
+                if (end < lines.length && end > i + 1 && lines[end].trim().equals("\\]")) {
+                    lines[i] = "\n$$";
+                    lines[end] = "$$\n";
+                    i = end;
+                    continue;
+                }
+            }
             Matcher display = DISPLAY.matcher(line);
             if (display.matches()) {
                 lines[i] = "\n$$\n" + display.group(1) + "\n$$\n";
@@ -144,8 +162,17 @@ public final class StudyMarkdownRenderer {
             Matcher inline = INLINE.matcher(line);
             StringBuffer converted = new StringBuffer();
             while (inline.find()) {
-                String math = inline.group(2);
-                String replacement = math == null ? inline.group() : "$$" + math + "$$";
+                String dollarMath = inline.group(2);
+                String parenthesized = inline.group(3);
+                String bracketed = inline.group(4);
+                String replacement = inline.group();
+                if (dollarMath != null) replacement = "$$" + dollarMath + "$$";
+                if (parenthesized != null && !parenthesized.trim().isEmpty()) {
+                    replacement = "$$" + parenthesized.trim() + "$$";
+                }
+                if (bracketed != null && !bracketed.trim().isEmpty()) {
+                    replacement = "\n$$\n" + bracketed.trim() + "\n$$\n";
+                }
                 inline.appendReplacement(converted, Matcher.quoteReplacement(replacement));
             }
             lines[i] = inline.appendTail(converted).toString();

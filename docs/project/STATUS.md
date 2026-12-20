@@ -8,8 +8,9 @@
 
 ## Knowledge Graph actions
 
-- Removed AI Tutor and Study Now, their Android prototype screens, and the Tutor setting. The selected node card shows one full-width View flashcards button. Subjects still reads completed study sessions from the backend.
-- Debug APK and instrumentation APK assembly passed. All 108 JVM tests passed. Device rendering and instrumentation execution remain unverified.
+- The selected node card uses a filled View flashcards action for the subject library and an AI Flashcard action for the selected concept. AI Flashcard requests 1–5 drafts and shows an animated waiting state. Preview uses the existing Markdown/LaTeX renderer. Learners can select any subset and edit the front and back before saving that batch.
+- The old AI Tutor and Study Now prototypes and the Tutor setting were removed. The graph's Quiz AI action opens quiz setup and preselects the node when available. Subjects still reads completed study sessions from the backend.
+- Debug assembly and all 110 JVM tests passed, including normalization of dollar and LaTeX parenthesis/bracket delimiters. On the running emulator with the local backend and AI service, the selected-node flow rendered a generated formula, saved an edited card with HTTP 201 and showed the persisted edit in the subject library. The instrumentation suite was not run.
 
 ## Subject document detail
 
@@ -153,9 +154,10 @@
 Source check against Android master cdf908d, LTUD-BE 7f2c1f2 and LTUD-AI 68638ee. Backend deployment and end-to-end Android behavior remain unverified.
 
 - Android reads subject_name, node_title and source_type when present. Create, edit (front/back only), delete, schedule, reminder, due and rating requests use FlashcardRepository. Review submission sends quality alone.
+- AI Flashcard uses the CONCEPT preview endpoint with the selected node alone and saves selected drafts with the batch endpoint. It retains the assigned node and difficulty after local text edits and keeps the preview available when saving fails. The local emulator verified the live preview and batch save through the subject library.
 - The scan confirmation body matches the Flask PREVIEW contract. The worker can run after a successful commit with new nodes. The Android success handler closes review without consuming flashcard_generation.
 - FlashcardScheduleFragment is the Review root (05.1). All subjects is the default. Selecting a subject filters the paginated due queue, its total, the upcoming dates in the reminder timezone and the review session. The due queue remains available when the calendar request fails. Sessions load up to 50 cards and submit Hard/Medium/Easy (3/4/5). A tapped card goes first if still due, including cards beyond the initial session batch. Returning restores the selected subject.
-- Profile and the reminder dialog use account settings. Android notification delivery is separate and remains pending. Other pending work includes generation progress, node/job filters, AI preview and batch save, single-card GET, history and idempotent retries.
+- Profile and the reminder dialog use account settings. Pending work includes Android notification delivery, automatic graph-commit generation progress, node/job filters, single-card GET, history and idempotent retries.
 - See [the API handoff](API_CONTRACT.md#automatic-cards-after-graph-commit) for request shapes and status handling.
 
 ## Implemented integration boundaries

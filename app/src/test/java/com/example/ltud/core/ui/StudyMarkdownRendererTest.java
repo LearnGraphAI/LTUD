@@ -22,4 +22,23 @@ public final class StudyMarkdownRendererTest {
                 + "Already normalized: $$z$$.";
         assertEquals(code, StudyMarkdownRenderer.normalizeMath(code));
     }
+
+    @Test public void normalizesLatexInlineAndDisplayDelimiters() {
+        assertEquals("Use $$\\int_a^b f(x)\\,dx$$ with $$a<b$$.",
+                StudyMarkdownRenderer.normalizeMath("Use \\( \\int_a^b f(x)\\,dx \\) with $a<b$."));
+        String display = "\n$$\n\\int f(x)\\,dx\n$$\n";
+        assertEquals(display, StudyMarkdownRenderer.normalizeMath("\\[\\int f(x)\\,dx\\]"));
+        assertEquals(display, StudyMarkdownRenderer.normalizeMath("\\[\n\\int f(x)\\,dx\n\\]"));
+    }
+
+    @Test public void leavesLatexDelimitersInCodeOrEscapedTextIntact() {
+        String tick = Character.toString((char) 96);
+        String fence = tick.repeat(3);
+        String text = "Example: " + tick + "\\(x\\) \\[y\\]" + tick + "\n"
+                + fence + "\n\\[\nx\n\\]\n" + fence + "\n"
+                + "    \\(indented\\)\n"
+                + "Escaped \\\\(x\\\\) and unclosed \\(y.\n"
+                + "Existing $$\\(x\\)$$ math.";
+        assertEquals(text, StudyMarkdownRenderer.normalizeMath(text));
+    }
 }
