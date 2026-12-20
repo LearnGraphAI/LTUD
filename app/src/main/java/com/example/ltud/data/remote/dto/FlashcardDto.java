@@ -89,19 +89,22 @@ public final class FlashcardDto {
             throw new JSONException("Missing flashcard content");
         }
         String userId = JsonHelper.optNullableString(json, "user_id");
+        if (userId == null) {
+            throw new JSONException("Missing flashcard owner");
+        }
         return new FlashcardDto(
                 json.getLong("id"),
-                userId != null ? userId : "",
+                userId,
                 json.getLong("subject_id"),
                 JsonHelper.optNullableLong(json, "node_id"),
                 front,
                 back,
-                json.optInt("difficulty", 2),
-                json.optBoolean("is_suspended", false),
-                json.optInt("repetitions", 0),
-                json.optInt("interval_days", 0),
-                json.optDouble("ease_factor", 2.5),
-                json.optInt("lapses", 0),
+                json.getInt("difficulty"),
+                json.getBoolean("is_suspended"),
+                json.getInt("repetitions"),
+                json.getInt("interval_days"),
+                json.getDouble("ease_factor"),
+                json.getInt("lapses"),
                 JsonHelper.nullableTimestamp(json, "last_reviewed_at"),
                 JsonHelper.requiredTimestamp(json, "next_review_at"),
                 JsonHelper.requiredTimestamp(json, "created_at"),

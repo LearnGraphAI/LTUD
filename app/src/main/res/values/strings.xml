@@ -933,7 +933,7 @@
     <string name="session_type">Flashcard</string>
     <string name="session_front">MẶT TRƯỚC</string>
     <string name="session_back">MẶT SAU</string>
-    <string name="session_reviewed">ĐÃ ÔN HÔM NAY</string>
+    <string name="session_reviewed">ĐÃ ÔN TRONG PHIÊN</string>
     <string name="spaced_tap_to_reveal">Nhớ lại câu trả lời trước khi lật thẻ.</string>
     <string name="spaced_show_answer">Lật thẻ</string>
     <string name="session_prompt">Bạn nhớ câu này đến đâu?</string>

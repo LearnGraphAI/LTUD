@@ -137,12 +137,12 @@ public final class ReviewSessionViewModel extends AndroidViewModel {
         error = 0;
         stage.setValue(Stage.SAVING);
         repository.submitReview(cards.get(index).id, quality, result -> {
-            if (!result.isSuccess()) {
+            if (!result.isSuccess() || result.value == null) {
                 error = AuthErrorText.forResult(result);
                 stage.setValue(Stage.BACK);
                 return;
             }
-            counts[quality - 3]++;
+            counts[result.value.quality - 3]++;
             index++;
             stage.setValue(index == total() ? Stage.COMPLETE : Stage.FRONT);
         });

@@ -153,7 +153,7 @@
 
 Source check against Android master cdf908d, LTUD-BE 7f2c1f2 and LTUD-AI 68638ee. Backend deployment and end-to-end Android behavior remain unverified.
 
-- Android reads subject_name, node_title and source_type when present. Create, edit (front/back only), delete, schedule, reminder, due and rating requests use FlashcardRepository. Review submission sends quality alone.
+- Android reads subject_name, node_title and source_type when present. Create, edit (front/back only), delete, schedule, reminder, due and rating requests use FlashcardRepository. Manual creation sends only subject_id, front and back. Flashcard owner and scheduling fields come from Flask. Review submission sends quality alone. Completion counts cover the current session.
 - AI Flashcard uses the CONCEPT preview endpoint with the selected node alone and saves selected drafts with the batch endpoint. It retains the assigned node and difficulty after local text edits and keeps the preview available when saving fails. The local emulator verified the live preview and batch save through the subject library.
 - The scan confirmation body matches the Flask PREVIEW contract. The worker can run after a successful commit with new nodes. The Android success handler closes review without consuming flashcard_generation.
 - FlashcardScheduleFragment is the Review root (05.1). All subjects is the default. Selecting a subject filters the paginated due queue, its total, the upcoming dates in the reminder timezone and the review session. The due queue remains available when the calendar request fails. Sessions load up to 50 cards and submit Hard/Medium/Easy (3/4/5). A tapped card goes first if still due, including cards beyond the initial session batch. Returning restores the selected subject.
