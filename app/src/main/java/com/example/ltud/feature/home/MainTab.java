@@ -6,6 +6,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
+import com.example.ltud.core.ui.AmbientAtmosphere.Variant;
 import com.example.ltud.feature.profile.ProfileFragment;
 import com.example.ltud.feature.review.FlashcardScheduleFragment;
 import com.example.ltud.feature.subjects.SubjectsFragment;
@@ -37,6 +38,20 @@ public enum MainTab {
         this.menuItemId = menuItemId;
         this.rootFragmentClass = Objects.requireNonNull(rootFragmentClass, "rootFragmentClass");
         this.rootFragmentFactory = Objects.requireNonNull(rootFragmentFactory, "rootFragmentFactory");
+    }
+
+    @NonNull
+    Variant backgroundVariant() {
+        switch (this) {
+            case SUBJECTS:
+                return Variant.SUBJECTS;
+            case REVIEW:
+                return Variant.REVIEW;
+            case PROFILE:
+                return Variant.PROFILE;
+            default:
+                return Variant.HOME;
+        }
     }
 
     @NonNull

@@ -21,6 +21,8 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 
 import com.example.ltud.R;
+import com.example.ltud.core.ui.AmbientAtmosphere;
+import com.example.ltud.core.ui.AmbientAtmosphere.Variant;
 import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.feature.home.BottomNavHelper;
@@ -102,6 +104,8 @@ public class MicroSessionActivity extends AppCompatActivity {
     }
 
     private void initViews() {
+        findViewById(R.id.rootMicroSession).setBackground(
+                AmbientAtmosphere.staticBackground(this, Variant.REVIEW));
         View mainContent = findViewById(R.id.layoutMicroMain);
         SystemBarInsets.applyToPadding(mainContent);
         headerMicroSession = findViewById(R.id.headerMicroSession);

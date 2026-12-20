@@ -1,10 +1,11 @@
 # Project status
 
-## Graph and tab visual effects
+## Living Aurora and interactive graph atmosphere
 
-- Knowledge Graph, Home, welcome, extraction review, and fullscreen use the same Canvas renderer. It draws cached AGSL radial glows on hardware Canvas at API 33+ and cached gradients otherwise. A 200 ms reveal, 220 ms focus fade, and 420 ms tap pulse settle without an idle render loop.
-- The four Fragment tabs retain visited root views and use a 220 ms crossfade with a small directional light on the Material bar. The system animator setting governs motion.
-- Debug and instrumentation APK assembly and all 116 JVM tests passed. Two targeted tests passed on the API 37 emulator with normal and disabled system animations, covering software Canvas rendering, tap, pan, pinch, zoom, rapid tab changes, nested Back, and Activity recreation. Live graph and fullscreen checks used the same emulator. Android 12 and earlier runtime testing remains pending.
+- MainActivity hosts one DayNight shader behind the retained tabs. The direct shader pass and Canvas network share the backdrop, and drift pauses while tab content is scrolling. Home uses warped indigo/violet ribbons. Subjects uses an angled indigo/mint mesh with animated decorative links and traveling light. Review and Profile settle to static layouts. Tutor, Micro Session and Edit Profile use static treatments.
+- A 540 ms backdrop blend preserves phase across tab changes. The bottom navigation uses a 240 ms sliding Material indicator, a 360 ms icon ripple and the existing 220 ms content crossfade. Screen actions emit bounded light feedback. Review completion plays when the rendered session enters COMPLETE.
+- Knowledge Graph uses a still surround and a finite 720 ms node ripple and edge pulse. The renderer preserves edge direction, status colors, the grid, label drawing and gestures. System motion settings govern the effects. API 24-32 and software Canvas draw ordinary gradients.
+- Debug and instrumentation APKs assembled, lint passed and all 116 JVM tests passed. Four API 37 instrumentation tests passed with system motion enabled and disabled. Signed-in API 37 screenshots and recordings cover both palettes, tab motion and graph interactions. Review start was exercised with live data. The completion animation was captured by advancing the real screen to COMPLETE in memory without rating a card. The fallback was exercised on software Canvas. No API 24-32 emulator image was available.
 
 ## Dark theme
 

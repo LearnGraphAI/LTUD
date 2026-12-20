@@ -1,0 +1,10 @@
+<resources>
+    <color name="atmosphere_secondary">#F5F8FC</color>
+    <color name="atmosphere_indigo">#6C63FF</color>
+    <color name="atmosphere_blue">#8FD3FF</color>
+    <color name="atmosphere_mint">#C8F5E6</color>
+    <color name="atmosphere_ink">#4E587A</color>
+    <color name="atmosphere_violet">#9463DD</color>
+    <color name="atmosphere_review_base">#28158D</color>
+    <color name="atmosphere_review_end">#3B259D</color>
+</resources>

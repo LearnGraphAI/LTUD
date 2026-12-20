@@ -4,19 +4,20 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.os.SystemClock;
+import android.view.ContextThemeWrapper;
 import android.view.InputDevice;
 import android.view.MotionEvent;
 
-import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.example.ltud.R;
 import com.example.ltud.core.components.KnowledgeGraphData.GraphData;
 import com.example.ltud.core.components.KnowledgeGraphData.GraphNode;
-import com.example.ltud.feature.home.MainActivity;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -29,52 +30,52 @@ public class GraphEffectsTest {
 
     @Test
     public void canvasFallbackDrawsAndTapPanZoomPreserveSelection() {
-        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
-            scenario.onActivity(activity -> {
-                KnowledgeGraph2DView graph = new KnowledgeGraph2DView(activity);
-                graph.setBackgroundResource(R.color.graph_canvas_bg);
-                graph.layout(0, 0, 480, 480);
-                graph.setGraphData(new GraphData(Collections.singletonList(new GraphNode(
-                        "root", "", 0.5f, 0.5f, 10f, KnowledgeGraphData.STATUS_MASTERED,
-                        KnowledgeGraphData.TIER_PRIMARY, true)), Collections.emptyList()));
-                graph.setFocusedNodeId(null);
-                Bitmap image = Bitmap.createBitmap(480, 480, Bitmap.Config.ARGB_8888);
-                Canvas canvas = new Canvas(image);
-                graph.draw(canvas);
-                assertNotEquals(image.getPixel(240, 240), image.getPixel(475, 475));
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            Context context = new ContextThemeWrapper(
+                    InstrumentationRegistry.getInstrumentation().getTargetContext(), R.style.Theme_LTUD);
+            KnowledgeGraph2DView graph = new KnowledgeGraph2DView(context);
+            graph.setBackgroundResource(R.color.graph_canvas_bg);
+            graph.layout(0, 0, 480, 480);
+            graph.setGraphData(new GraphData(Collections.singletonList(new GraphNode(
+                    "root", "", 0.5f, 0.5f, 10f, KnowledgeGraphData.STATUS_MASTERED,
+                    KnowledgeGraphData.TIER_PRIMARY, true)), Collections.emptyList()));
+            graph.setFocusedNodeId(null);
+            Bitmap image = Bitmap.createBitmap(480, 480, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(image);
+            graph.draw(canvas);
+            assertNotEquals(image.getPixel(240, 240), image.getPixel(475, 475));
 
-                AtomicReference<String> selected = new AtomicReference<>();
-                graph.setOnNodeSelectedListener(node -> selected.set(node.id));
-                long time = SystemClock.uptimeMillis();
-                touch(graph, time, MotionEvent.ACTION_DOWN, 240f, 240f);
-                touch(graph, time, MotionEvent.ACTION_UP, 240f, 240f);
-                assertEquals("root", selected.get());
+            AtomicReference<String> selected = new AtomicReference<>();
+            graph.setOnNodeSelectedListener(node -> selected.set(node.id));
+            long time = SystemClock.uptimeMillis();
+            touch(graph, time, MotionEvent.ACTION_DOWN, 240f, 240f);
+            touch(graph, time, MotionEvent.ACTION_UP, 240f, 240f);
+            assertEquals("root", selected.get());
 
-                selected.set(null);
-                touch(graph, time, MotionEvent.ACTION_DOWN, 240f, 240f);
-                touch(graph, time, MotionEvent.ACTION_MOVE, 360f, 240f);
-                touch(graph, time, MotionEvent.ACTION_UP, 360f, 240f);
-                assertNull(selected.get());
-                touch(graph, time, MotionEvent.ACTION_DOWN, 360f, 240f);
-                touch(graph, time, MotionEvent.ACTION_UP, 360f, 240f);
-                assertEquals("root", selected.get());
-                selected.set(null);
-                graph.draw(canvas);
-                float density = graph.getResources().getDisplayMetrics().density;
-                int sampleX = 360 + Math.round(22f * density);
-                int beforePinch = image.getPixel(sampleX, 240);
-                pinch(graph, time);
-                graph.draw(canvas);
-                assertNull(selected.get());
-                assertNotEquals(beforePinch, image.getPixel(sampleX, 240));
-                graph.zoomIn();
-                graph.zoomOut();
-                graph.recenter();
-                graph.draw(canvas);
-                assertEquals("root", graph.getFocusedNodeId());
-                image.recycle();
-            });
-        }
+            selected.set(null);
+            touch(graph, time, MotionEvent.ACTION_DOWN, 240f, 240f);
+            touch(graph, time, MotionEvent.ACTION_MOVE, 360f, 240f);
+            touch(graph, time, MotionEvent.ACTION_UP, 360f, 240f);
+            assertNull(selected.get());
+            touch(graph, time, MotionEvent.ACTION_DOWN, 360f, 240f);
+            touch(graph, time, MotionEvent.ACTION_UP, 360f, 240f);
+            assertEquals("root", selected.get());
+            selected.set(null);
+            graph.draw(canvas);
+            float density = graph.getResources().getDisplayMetrics().density;
+            int sampleX = 360 + Math.round(22f * density);
+            int beforePinch = image.getPixel(sampleX, 240);
+            pinch(graph, time);
+            graph.draw(canvas);
+            assertNull(selected.get());
+            assertNotEquals(beforePinch, image.getPixel(sampleX, 240));
+            graph.zoomIn();
+            graph.zoomOut();
+            graph.recenter();
+            graph.draw(canvas);
+            assertEquals("root", graph.getFocusedNodeId());
+            image.recycle();
+        });
     }
 
     private static void pinch(KnowledgeGraph2DView view, long time) {

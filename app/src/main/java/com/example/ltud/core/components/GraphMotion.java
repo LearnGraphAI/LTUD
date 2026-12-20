@@ -12,7 +12,7 @@ import com.example.ltud.core.ui.MotionSettings;
 final class GraphMotion {
 
     private static final long FOCUS_MS = 220L;
-    private static final long PULSE_MS = 420L;
+    private static final long PULSE_MS = 720L;
     private static final long REVEAL_MS = 200L;
     private static final float INITIAL_REVEAL = 0.72f;
 
@@ -71,7 +71,7 @@ final class GraphMotion {
             pulseProgress = 1f;
             return;
         }
-        long duration = tapped ? PULSE_MS : FOCUS_MS;
+        long duration = index >= 0 ? PULSE_MS : FOCUS_MS;
         focus.setDuration(duration);
         focus.setFloatValues(0f, duration);
         focus.start();

@@ -20,6 +20,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.ltud.R;
+import com.example.ltud.core.ui.AmbientAtmosphere;
+import com.example.ltud.core.ui.AmbientAtmosphere.Variant;
 import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.feature.home.BottomNavHelper;
@@ -64,6 +66,7 @@ public class AiTutorChatActivity extends AppCompatActivity implements AiTutorCha
 
     private void initViews() {
         View root = findViewById(R.id.rootAiTutorChat);
+        root.setBackground(AmbientAtmosphere.staticBackground(this, Variant.REVIEW));
         SystemBarInsets.applyToPadding(root);
         headerTutor = findViewById(R.id.headerTutor);
         rvChatMessages = findViewById(R.id.rvChatMessages);

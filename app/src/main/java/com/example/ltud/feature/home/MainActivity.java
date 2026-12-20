@@ -19,6 +19,7 @@ import androidx.lifecycle.Lifecycle;
 
 import com.example.ltud.R;
 import com.example.ltud.core.base.BaseActivity;
+import com.example.ltud.core.ui.AmbientAtmosphere.Variant;
 import com.example.ltud.core.ui.MotionSettings;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.data.remote.dto.FlashcardDto;
@@ -97,6 +98,9 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     protected void loadData() {
         restoreOrSelectInitialTab(getInitialSavedInstanceState());
         updateBottomBarVisibility();
+        if (currentFragment(getSupportFragmentManager()) instanceof KnowledgeGraphFragment) {
+            getBinding().ambientBackground.setVariant(Variant.GRAPH_SURROUND, false);
+        }
     }
 
     @Override
@@ -107,6 +111,18 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
         if (tab != null) {
             selectTab(tab);
         }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        getBinding().ambientBackground.setStarted(true);
+    }
+
+    @Override
+    protected void onStop() {
+        getBinding().ambientBackground.setStarted(false);
+        super.onStop();
     }
 
     @Override
@@ -122,10 +138,20 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     }
 
     @Override
+    public void pulseBackground(@NonNull View source) {
+        getBinding().ambientBackground.pulseFrom(source);
+    }
+
+    @Override
+    public void deferBackgroundDrift() {
+        getBinding().ambientBackground.deferDriftForScroll();
+    }
+
+    @Override
     public void selectTab(@NonNull MainTab tab) {
         Objects.requireNonNull(tab, "tab");
         switchToTab(tab);
-        syncBottomNavSelection(tab);
+        updateBottomNavItem(tab);
     }
 
     @Override
@@ -231,7 +257,7 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
         if (!hadNestedScreen && MainTab.fromFragment(outgoing) == tab) {
             return;
         }
-        finishTabTransition();
+        TransitionManager.endTransitions(getBinding().fragmentContainer);
         if (hadNestedScreen) {
             clearBackStackSilently(manager);
             outgoing = currentFragment(manager);
@@ -239,6 +265,7 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
         Fragment incoming = findRoot(manager, tab);
         if (incoming == outgoing && outgoing != null) {
             updateBottomBarVisibility();
+            getBinding().ambientBackground.setVariant(tab.backgroundVariant(), false);
             return;
         }
         boolean animate = outgoing != null && getBinding().fragmentContainer.isLaidOut()
@@ -262,8 +289,14 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
         }
         transaction.setPrimaryNavigationFragment(incoming).commitNow();
         updateBottomBarVisibility();
+        getBinding().ambientBackground.setVariant(tab.backgroundVariant(), animate);
         if (animate) {
-            tabAccent.start(previousTab.getMenuItemId(), tab.getMenuItemId(), TAB_TRANSITION_MS);
+            tabAccent.start(previousTab.getMenuItemId(), tab.getMenuItemId());
+            if (tab == MainTab.PROFILE) {
+                getBinding().ambientBackground.pulseAt(.48f, .14f);
+            }
+        } else {
+            tabAccent.stop();
         }
     }
 
@@ -304,7 +337,11 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
         updateBottomBarVisibility();
         MainTab visibleTab = resolveVisibleTab(getSupportFragmentManager());
         if (visibleTab != null) {
-            syncBottomNavSelection(visibleTab);
+            selectedTab = visibleTab;
+            Variant backdrop = currentFragment(getSupportFragmentManager()) instanceof KnowledgeGraphFragment
+                    ? Variant.GRAPH_SURROUND : visibleTab.backgroundVariant();
+            getBinding().ambientBackground.setVariant(backdrop, true);
+            updateBottomNavItem(visibleTab);
         }
     }
 
@@ -323,7 +360,8 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     }
 
     private void openSubFragment(@NonNull MainTab parentTab, @NonNull Fragment fragment) {
-        syncBottomNavSelection(parentTab);
+        selectedTab = parentTab;
+        updateBottomNavItem(parentTab);
         finishTabTransition();
         FragmentManager manager = getSupportFragmentManager();
         manager.executePendingTransactions();
@@ -340,6 +378,11 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
 
     private void syncBottomNavSelection(@NonNull MainTab tab) {
         selectedTab = tab;
+        getBinding().ambientBackground.setVariant(tab.backgroundVariant(), false);
+        updateBottomNavItem(tab);
+    }
+
+    private void updateBottomNavItem(@NonNull MainTab tab) {
         BottomNavigationView bottomNav = bottomNavigation();
         int targetMenuId = tab.getMenuItemId();
         if (bottomNav.getSelectedItemId() == targetMenuId) {

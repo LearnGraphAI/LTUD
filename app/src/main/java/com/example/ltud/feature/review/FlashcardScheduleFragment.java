@@ -9,6 +9,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
+import com.example.ltud.core.ui.AmbientAtmosphere;
 import com.example.ltud.core.base.BaseFragment;
 import com.example.ltud.core.state.UiState;
 import com.example.ltud.data.remote.dto.FlashcardDto;
@@ -36,6 +37,8 @@ public final class FlashcardScheduleFragment extends BaseFragment<FragmentFlashc
     @Override
     protected void initViews() {
         model = new ViewModelProvider(this).get(FlashcardScheduleViewModel.class);
+        getBinding().auroraSummary.setBackground(AmbientAtmosphere.staticBackground(requireContext(),
+                AmbientAtmosphere.Variant.REVIEW_SUMMARY));
     }
 
     @Override
@@ -134,7 +137,7 @@ public final class FlashcardScheduleFragment extends BaseFragment<FragmentFlashc
         b.message.setText(count == 0 ? R.string.spaced_due_empty : R.string.review_queue_ready);
         b.start.setEnabled(count > 0);
         b.start.setText(R.string.review_queue_start);
-        b.start.setOnClickListener(v -> start(0));
+        b.start.setOnClickListener(v -> start(v, 0));
         b.due.removeAllViews();
         b.duePanel.setVisibility(cards.isEmpty() ? View.GONE : View.VISIBLE);
         for (int i = 0; i < Math.min(5, cards.size()); i++) {
@@ -144,11 +147,14 @@ public final class FlashcardScheduleFragment extends BaseFragment<FragmentFlashc
             row.subject.setText(card.subjectName);
             row.subject.setVisibility(card.subjectName == null ? View.GONE : View.VISIBLE);
             row.question.setText(card.front);
-            row.getRoot().setOnClickListener(v -> start(card.id));
+            row.getRoot().setOnClickListener(v -> start(v, card.id));
         }
     }
 
-    private void start(long id) {
-        MainNavigator.withNavigator(this, nav -> nav.openReviewSession(id));
+    private void start(@NonNull View source, long id) {
+        MainNavigator.withNavigator(this, nav -> {
+            nav.pulseBackground(source);
+            nav.openReviewSession(id);
+        });
     }
 }

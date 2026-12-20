@@ -20,6 +20,8 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 
 import com.example.ltud.R;
+import com.example.ltud.core.ui.AmbientAtmosphere;
+import com.example.ltud.core.ui.AmbientAtmosphere.Variant;
 import com.example.ltud.core.base.BaseActivity;
 import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.ui.FormValidator;
@@ -65,6 +67,7 @@ public final class EditProfileActivity extends BaseActivity<ActivityEditProfileB
     @Override
     protected void initViews() {
         ActivityEditProfileBinding binding = getBinding();
+        binding.getRoot().setBackground(AmbientAtmosphere.staticBackground(this, Variant.PROFILE));
         appPreferences = new AppPreferences(getApplicationContext());
         profileDataSource = DefaultProfileDataSource.create(getApplicationContext());
         goalButtons = new MaterialButton[]{

@@ -20,6 +20,8 @@ import androidx.appcompat.widget.SwitchCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
+import com.example.ltud.core.ui.AmbientAtmosphere;
+import com.example.ltud.core.ui.LightPulse;
 import com.example.ltud.core.base.BaseFragment;
 import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.ui.LocaleHelper;
@@ -142,6 +144,8 @@ public final class ProfileFragment extends BaseFragment<FragmentProfileBinding> 
     @Override
     protected void initListeners() {
         FragmentProfileBinding binding = getBinding();
+        binding.personalHeaderContent.setBackground(AmbientAtmosphere.staticBackground(requireContext(),
+                AmbientAtmosphere.Variant.PROFILE_HEADER));
         initHeaderAndProfileListeners(binding);
         initLearningSettingListeners(binding);
         initSystemSettingListeners(binding);
@@ -169,6 +173,7 @@ public final class ProfileFragment extends BaseFragment<FragmentProfileBinding> 
         if (!hasBinding()) {
             return;
         }
+        LightPulse.play(getBinding().personalHeaderCard, R.color.atmosphere_violet, .22f, .18f);
         renderProfileHeader();
         reminders.refresh();
         requireSyncLoader().syncOnResume(syncListener);

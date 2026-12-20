@@ -1,5 +1,7 @@
 package com.example.ltud.feature.home;
 
+import android.view.View;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -19,6 +21,10 @@ public interface MainNavigator {
     interface Action {
         void execute(@NonNull MainNavigator navigator);
     }
+
+    void pulseBackground(@NonNull View source);
+
+    void deferBackgroundDrift();
 
     void selectTab(@NonNull MainTab tab);
 
@@ -43,6 +49,11 @@ public interface MainNavigator {
     void openAiTutor();
 
     void openMicroSession();
+
+    static void prioritizeScrolling(@NonNull Fragment owner, @NonNull View scrollingView) {
+        scrollingView.setOnScrollChangeListener((view, x, y, oldX, oldY) ->
+                withNavigator(owner, MainNavigator::deferBackgroundDrift));
+    }
 
     static void withNavigator(@NonNull Fragment fragment, @NonNull Action action) {
         Objects.requireNonNull(fragment, "fragment");

@@ -32,6 +32,7 @@ import com.example.ltud.core.components.KnowledgeGraphData.GraphData;
 import com.example.ltud.core.components.KnowledgeGraphData.GraphNode;
 
 import com.example.ltud.core.ui.MotionSettings;
+import com.example.ltud.core.ui.AmbientAtmosphere;
 import com.example.ltud.core.ui.RadialGlow;
 
 import java.util.Collections;
@@ -148,6 +149,7 @@ public class KnowledgeGraph2DView extends View {
     }
 
     private final Paint dotGridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint energyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint edgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint arrowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint nodePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -162,7 +164,9 @@ public class KnowledgeGraph2DView extends View {
     private final Matrix dotMatrix = new Matrix();
     private final GraphMotion motion = new GraphMotion(this);
     private RadialGlow[] nodeGlows;
-    private RadialGlow ambientGlow;
+    private static final AmbientAtmosphere.Style GRAPH_ATMOSPHERE =
+            new AmbientAtmosphere.Style(AmbientAtmosphere.Variant.GRAPH);
+    private AmbientAtmosphere atmosphere;
 
     // Flat screen-space occupied label rectangles [left, top, right, bottom] to prevent overlap.
     private final float[] placedLabelRects = new float[MAX_VISIBLE_LABELS * 4];
@@ -250,7 +254,7 @@ public class KnowledgeGraph2DView extends View {
         labelSecondaryColor = ContextCompat.getColor(context, R.color.graph_label_secondary);
         labelMutedColor = ContextCompat.getColor(context, R.color.graph_label_muted);
         edgeBaseColor = ContextCompat.getColor(context, R.color.graph_edge_stroke);
-        ambientGlow = new RadialGlow(ContextCompat.getColor(context, R.color.color_primary));
+        atmosphere = new AmbientAtmosphere(context, true);
         nodeGlows = new RadialGlow[paletteColors.length];
         for (int i = 0; i < paletteColors.length; i++) {
             nodeGlows[i] = new RadialGlow(paletteColors[i]);
@@ -260,6 +264,7 @@ public class KnowledgeGraph2DView extends View {
     }
 
     private void initPaints() {
+        energyPaint.setStrokeCap(Paint.Cap.ROUND);
         edgePaint.setStyle(Paint.Style.STROKE);
         edgePaint.setColor(edgeBaseColor);
         edgePaint.setStrokeCap(Paint.Cap.ROUND);
@@ -558,7 +563,8 @@ public class KnowledgeGraph2DView extends View {
         }
 
         LayoutResult result = this.layoutResult;
-        drawAmbientLighting(canvas, result, w, h);
+        atmosphere.draw(canvas, w, h, GRAPH_ATMOSPHERE, 0f);
+        drawFocusLighting(canvas, result, w, h);
         drawDotGrid(canvas, w, h);
 
         if (result == null || result.index.nodeCount == 0) {
@@ -579,11 +585,8 @@ public class KnowledgeGraph2DView extends View {
         drawVisibleLabels(canvas, result, w, h);
     }
 
-    private void drawAmbientLighting(@NonNull Canvas canvas, @Nullable LayoutResult result,
-                                     float width, float height) {
-        float drift = (1f - motion.pulse()) * 0.06f;
-        ambientGlow.draw(canvas, width * (0.32f + drift), height * 0.26f,
-                width * 0.78f, height * 0.86f, motion.alpha(37));
+    private void drawFocusLighting(@NonNull Canvas canvas, @Nullable LayoutResult result,
+                                   float width, float height) {
         if (result == null) {
             return;
         }
@@ -633,6 +636,8 @@ public class KnowledgeGraph2DView extends View {
         float normalAlpha = EDGE_ALPHA_DEFAULT
                 + (EDGE_ALPHA_DIMMED - EDGE_ALPHA_DEFAULT) * motion.focusPresence();
 
+        float pulse = motion.pulse();
+        int pulsesRemaining = 24;
         for (int e = 0; e < index.edgeCount; e++) {
             int from = index.edgeFrom[e];
             int to = index.edgeTo[e];
@@ -665,10 +670,41 @@ public class KnowledgeGraph2DView extends View {
             edgePaint.setAlpha(motion.alpha(alpha));
             canvas.drawLine(x1, y1, x2, y2, edgePaint);
 
+            if (!filteredOut && pulse < 1f && pulsesRemaining > 0
+                    && (from == focusedIndex || to == focusedIndex)) {
+                drawEdgeEnergy(canvas, x1, y1, x2, y2, baseStroke, pulse, colorForStatus(
+                        from == focusedIndex ? source.status : target.status));
+                pulsesRemaining--;
+            }
             if (highlight > 0f && scale >= ZOOM_ARROW_THRESHOLD) {
                 drawEdgeArrow(canvas, x1, y1, x2, y2, result.radiusPx[to], highlight);
             }
         }
+    }
+
+    private void drawEdgeEnergy(Canvas canvas, float x1, float y1, float x2, float y2,
+                                float stroke, float pulse, int statusColor) {
+        float travel = Math.max(0f, Math.min(1f, (pulse - .09f) / .82f));
+        float envelope = 4f * travel * (1f - travel);
+        if (envelope <= 0f) {
+            return;
+        }
+        float tail = Math.max(0f, travel - .24f);
+        float dx = x2 - x1;
+        float dy = y2 - y1;
+        float headX = x1 + dx * travel;
+        float headY = y1 + dy * travel;
+        energyPaint.setStyle(Paint.Style.FILL);
+        energyPaint.setColor(statusColor);
+        energyPaint.setStrokeWidth(stroke * 4.7f);
+        energyPaint.setAlpha(Math.round(65f * envelope));
+        canvas.drawLine(x1 + dx * tail, y1 + dy * tail, headX, headY, energyPaint);
+        energyPaint.setColor(ColorUtils.blendARGB(statusColor, labelPrimaryColor, .60f));
+        energyPaint.setStrokeWidth(stroke * 1.9f);
+        energyPaint.setAlpha(Math.round(220f * envelope));
+        canvas.drawLine(x1 + dx * Math.max(0f, travel - .13f), y1 + dy * Math.max(0f, travel - .13f),
+                headX, headY, energyPaint);
+        canvas.drawCircle(headX, headY, stroke * (1.1f + .65f * envelope), energyPaint);
     }
 
     private boolean isEdgeFilteredOut(@NonNull GraphNode source, @NonNull GraphNode target) {
@@ -741,15 +777,20 @@ public class KnowledgeGraph2DView extends View {
         float focusWeight = motion.weight(index);
         float pulse = isFocused ? motion.pulse() : 1f;
         float breath = pulse * (1f - pulse) * 4f;
-        float haloRadius = radius * (HALO_MULTIPLIER + 0.28f * breath);
+        float haloRadius = radius * (HALO_MULTIPLIER + .52f * breath + .28f * focusWeight);
         int baseHalo = resolveHaloAlpha(matches, isNeighbor);
         RadialGlow glow = glowForStatus(node.status);
         glow.draw(canvas, cx, cy, haloRadius, haloRadius,
                 motion.alpha(Math.round(baseHalo + (HALO_ALPHA_FOCUSED - baseHalo) * focusWeight)));
         if (pulse < 1f) {
-            float pulseRadius = radius + (8f + 18f * pulse) * density / Math.max(scale, 0.75f);
-            glow.draw(canvas, cx, cy, pulseRadius, pulseRadius,
-                    Math.round(88f * (1f - pulse) * (1f - pulse)));
+            float invScale = 1f / Math.max(scale, .75f);
+            float pulseRadius = radius + (7f + 27f * pulse) * density * invScale;
+            glow.draw(canvas, cx, cy, pulseRadius, pulseRadius, Math.round(118f * breath));
+            energyPaint.setStyle(Paint.Style.STROKE);
+            energyPaint.setColor(baseColor);
+            energyPaint.setAlpha(Math.round(138f * breath * (1f - pulse)));
+            energyPaint.setStrokeWidth(1.4f * density * invScale);
+            canvas.drawCircle(cx, cy, pulseRadius, energyPaint);
         }
 
         nodePaint.setColor(baseColor);

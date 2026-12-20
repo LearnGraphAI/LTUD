@@ -30,6 +30,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
+import com.example.ltud.core.ui.LightPulse;
 import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.components.GlobalSearchDialog;
 import com.example.ltud.core.ui.FormValidator;
@@ -276,6 +277,7 @@ public final class SubjectsFragment extends Fragment {
     }
 
     private void setupListeners(@NonNull View view) {
+        MainNavigator.prioritizeScrolling(this, view.findViewById(R.id.scrollSubjectsContent));
         view.findViewById(R.id.btnSyncAi).setOnClickListener(v -> loadSubjectGraph());
         view.findViewById(R.id.btnUploadSlide).setOnClickListener(v -> openScanner());
         view.findViewById(R.id.fabAddSubject).setOnClickListener(v -> {
@@ -486,6 +488,8 @@ public final class SubjectsFragment extends Fragment {
                 selectedRemoteSubjectId = item.id;
                 tvSelectedSubjectName.setText(item.name);
                 renderSubjects();
+                LightPulse.play(v, R.color.atmosphere_blue, .22f, .48f);
+                MainNavigator.withNavigator(this, host -> host.pulseBackground(v));
                 loadSelectedSubjectDetail();
                 loadSubjectGraph();
             });
@@ -1230,8 +1234,12 @@ public final class SubjectsFragment extends Fragment {
 
     private void openGraph() {
         String subjectName = tvSelectedSubjectName.getText().toString();
-        if (selectedRemoteSubjectId > 0)
-            MainNavigator.withNavigator(this, navigator -> navigator.openKnowledgeGraph(selectedRemoteSubjectId, subjectName));
+        if (selectedRemoteSubjectId > 0) {
+            MainNavigator.withNavigator(this, navigator -> {
+                navigator.pulseBackground(tvSelectedSubjectName);
+                navigator.openKnowledgeGraph(selectedRemoteSubjectId, subjectName);
+            });
+        }
     }
 
     @Override

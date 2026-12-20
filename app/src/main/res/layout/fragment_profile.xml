@@ -4,8 +4,7 @@
     android:id="@+id/rootProfile"
     android:transitionName="main_tab"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/profile_background">
+    android:layout_height="match_parent">
 
     <!-- Fixed Top Header -->
     <com.example.ltud.core.components.AppHeaderView
@@ -46,6 +45,7 @@
 
             <!-- Student Profile Summary Card -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/personalHeaderCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="@color/home_surface_card"
@@ -55,6 +55,7 @@
                 app:strokeWidth="1dp">
 
                 <LinearLayout
+                    android:id="@+id/personalHeaderContent"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"

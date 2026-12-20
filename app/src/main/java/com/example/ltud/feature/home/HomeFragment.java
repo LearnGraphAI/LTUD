@@ -16,6 +16,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.example.ltud.R;
+import com.example.ltud.core.ui.LightPulse;
 import com.example.ltud.core.base.BaseFragment;
 import com.example.ltud.core.components.KnowledgeGraphData.GraphNode;
 import com.example.ltud.core.components.KnowledgeGraphHelper;
@@ -151,9 +152,24 @@ public final class HomeFragment extends BaseFragment<FragmentHomeBinding> {
     }
 
     private void initQuickActionListeners(@NonNull FragmentHomeBinding binding) {
-        binding.fabScanSlide.setOnClickListener(v -> openSlideScanner());
-        binding.btnViewGraphDetails.setOnClickListener(v -> openFocusGraph());
-        binding.btnManageSubjects.setOnClickListener(v -> openSubjectsTab());
+        MainNavigator.prioritizeScrolling(this, binding.scrollHomeContent);
+        binding.fabScanSlide.setOnClickListener(v -> {
+            reactToAction(v);
+            openSlideScanner();
+        });
+        binding.btnViewGraphDetails.setOnClickListener(v -> {
+            reactToAction(v);
+            openFocusGraph();
+        });
+        binding.btnManageSubjects.setOnClickListener(v -> {
+            reactToAction(v);
+            openSubjectsTab();
+        });
+    }
+
+    private void reactToAction(@NonNull View source) {
+        LightPulse.play(source, R.color.atmosphere_blue, .5f, .5f);
+        MainNavigator.withNavigator(this, host -> host.pulseBackground(source));
     }
 
     private void initMiniGraphListeners(@NonNull FragmentHomeBinding binding) {
