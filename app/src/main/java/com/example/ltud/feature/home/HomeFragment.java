@@ -111,12 +111,8 @@ public final class HomeFragment extends BaseFragment<FragmentHomeBinding> {
     private void initQuickActionListeners(@NonNull FragmentHomeBinding binding) {
         binding.fabScanSlide.setOnClickListener(v -> openSlideScanner());
         binding.cardQuickScan.setOnClickListener(v -> openSlideScanner());
-        binding.cardQuickTutor.setOnClickListener(v ->
-                MainNavigator.withNavigator(this, MainNavigator::openAiTutor));
         binding.btnViewGraphDetails.setOnClickListener(v -> openSubjectsTab());
         binding.btnManageSubjects.setOnClickListener(v -> openSubjectsTab());
-        binding.btnStartPath.setOnClickListener(v ->
-                MainNavigator.withNavigator(this, MainNavigator::openMicroSession));
     }
 
     private void initHeaderListeners(@NonNull FragmentHomeBinding binding) {

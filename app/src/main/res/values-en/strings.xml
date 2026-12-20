@@ -194,18 +194,9 @@
         <item>Trie</item>
     </string-array>
 
-    <string name="home_path_section_title">Recommended Path Today</string>
-    <string name="home_path_ai_tag">AI Optimized</string>
-    <string name="home_path_badge">Priority Gap</string>
-    <string name="home_path_duration">8 min</string>
-    <string name="home_path_title">Fix Gap: Dijkstra &amp; Bellman-Ford</string>
-    <string name="home_path_description">Master negative edge weights and negative cycle detection through interactive Socratic AI analysis.</string>
-    <string name="home_path_start_cta">Start learning</string>
 
     <string name="home_quick_scan_title">Scan Lecture Slide</string>
     <string name="home_quick_scan_subtitle">Auto-generate knowledge graph &amp; summary</string>
-    <string name="home_quick_tutor_title">Ask Socratic AI Tutor</string>
-    <string name="home_quick_tutor_subtitle">1-on-1 Q&amp;A &amp; contextual gap repair</string>
 
     <string name="home_subjects_section_title">Followed Subjects</string>
     <string name="home_subjects_manage">Manage (%1$d)</string>
