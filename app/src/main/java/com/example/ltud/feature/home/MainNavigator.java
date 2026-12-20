@@ -36,6 +36,10 @@ public interface MainNavigator {
 
     void openSpacedRepetition();
 
+    void openReviewSession();
+
+    void finishReviewSession();
+
     void openSlideScanner();
 
     void openAiTutor();

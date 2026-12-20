@@ -1,7 +1,14 @@
 # Project status
 
+## Dark theme
+
+- Figma uses Light and Dark semantic modes. All 49 product frames across four pages were checked in Dark mode. The onboarding glow and Settings switch were visually verified through Figma MCP.
+- Android night resources use graphite surfaces, lavender primary actions and distinct mastery colors. The onboarding graphic and checked switch follow the dark palette. Debug assembly and JVM tests passed. Static checks covered 54 foreground/background pairs. Device rendering remains unverified.
+
 ## Figma Screens 01
 
+- The onboarding and auth headers include a light/dark action beside the language switch. Android saves the theme through the same helper as Settings. Placement was checked in both Figma sections. Debug assembly and JVM tests passed. Device interaction was not tested.
+- Both onboarding steps and the authentication screens offer a header language switch. The Android button shows the other language (EN or VI) and saves the selection through the same preference as Settings. The Figma recovery design combines OTP and reset, while Android includes the switch on both screens. Figma placement was visually checked. Debug assembly, JVM tests and Android test APK assembly passed. Device interaction was not tested.
 - The two-step Android onboarding matches the active Knowledge Map and flashcard introduction frames. Skip and the final CTA open login. Debug assembly and JVM unit tests passed.
 
 ## Guest mode removal
@@ -75,6 +82,7 @@
 
 ## Figma Screens 02
 
+- Registration centers the password confirmation checkmark within the input row and clears the mismatch error when both passwords match. `:app:assembleDebug --offline` passed. Device rendering was not checked.
 - Password reset uses the active authentication design's new-password labels and action text. Debug assembly and JVM unit tests passed.
 - Password recovery shows a localized inline error for 404 `USER_NOT_FOUND` and opens OTP only after a successful challenge. Debug assembly and 116 JVM tests passed. On emulator-5554, a synthetic unregistered email returned the Vietnamese inline error and remained on the recovery form against the local Backend.
 
@@ -105,7 +113,7 @@ Source check against Android master cdf908d, LTUD-BE 7f2c1f2 and LTUD-AI 68638ee
 
 - Android currently calls manual create, list, due and submit through FlashcardRepository. FlashcardDto does not yet expose subject_name, node_title or source_type. Review submission sends quality alone.
 - The scan confirmation body matches the Flask PREVIEW contract. The worker can run after a successful commit with new nodes. The Android success handler closes review without consuming flashcard_generation.
-- ReviewAnalyticsFragment requests up to 50 due cards, previews up to three fronts and opens SpacedReviewSessionDialog. At the page limit the badge shows a lower bound. Profile stores its reminder toggle in AppPreferences.
+- ReviewAnalyticsFragment requests up to 50 due cards, previews up to three fronts and opens SpacedReviewSessionFragment. Both entry points open a full-screen session with front, answer, Hard/Medium/Easy (3/4/5) and completion states. The session reloads due cards on entry and retains progress across rotation. At the page limit the badge shows a lower bound. Profile switches use explicit day/night thumb and track tints. Profile stores its reminder toggle in AppPreferences.
 - Still pending in Android are commit-specific progress, node and job filters, AI preview and batch save, the single-card detail endpoint, edit and delete requests, review overview, event history, backend reminder settings and request IDs for safe retries. Existing due/list calls can return saved automatic cards.
 - See [the API handoff](API_CONTRACT.md#automatic-cards-after-graph-commit) for request shapes and status handling.
 

@@ -6,7 +6,7 @@
         android:right="2dp"
         android:top="2dp">
         <shape android:shape="oval">
-            <solid android:color="@color/profile_switch_thumb" />
+            <solid android:color="@color/selector_profile_switch_thumb" />
             <size android:width="20dp" android:height="20dp" />
         </shape>
     </item>

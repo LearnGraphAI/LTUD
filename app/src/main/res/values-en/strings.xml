@@ -1,6 +1,12 @@
 <resources>
     <!-- App & Welcome Onboarding -->
     <string name="app_name">LearnGraph AI</string>
+    <string name="language_switch_label">VI</string>
+    <string name="theme_switch_dark">Dark</string>
+    <string name="theme_switch_light">Light</string>
+    <string name="theme_switch_dark_description">Switch to dark mode</string>
+    <string name="theme_switch_light_description">Switch to light mode</string>
+    <string name="language_switch_description">Switch to Vietnamese</string>
     <string name="welcome_brand">LearnGraph AI</string>
     <string name="welcome_tagline">Academic Knowledge Map</string>
     <string name="welcome_skip">Skip</string>
@@ -778,14 +784,32 @@
     <string name="flashcard_subject_required">Please select or create a subject first.</string>
     <string name="flashcard_saved_next">Flashcard saved to the server.</string>
     <string name="spaced_due_empty">No flashcards due for review right now.</string>
-    <string name="spaced_session_title">SM-2 Review (%1$d/%2$d)</string>
-    <string name="spaced_tap_to_reveal">Tap Show Answer to test your recall</string>
-    <string name="spaced_show_answer">Show Answer</string>
-    <string name="spaced_rate_again">Again (1)</string>
-    <string name="spaced_rate_hard">Hard (3)</string>
-    <string name="spaced_rate_good">Good (4)</string>
-    <string name="spaced_rate_easy">Easy (5)</string>
-    <string name="spaced_session_complete">Completed review of %1$d card(s)!</string>
+    <string name="session_title">Flashcard review</string>
+    <string name="session_done">Review complete</string>
+    <string name="session_type">Flashcards</string>
+    <string name="session_front">FRONT</string>
+    <string name="session_back">BACK</string>
+    <string name="session_reviewed">REVIEWED TODAY</string>
+    <string name="spaced_tap_to_reveal">Recall the answer before flipping the card.</string>
+    <string name="spaced_show_answer">Flip card</string>
+    <string name="session_prompt">How well did you remember?</string>
+    <string name="spaced_rate_hard">Hard</string>
+    <string name="spaced_rate_good">Medium</string>
+    <string name="spaced_rate_easy">Easy</string>
+    <string name="session_hint">Your rating determines when you review this card again.</string>
+    <string name="session_return">Show front again</string>
+    <string name="session_next">Your next review is scheduled based on your rating.</string>
+    <string name="session_schedule">Back to schedule</string>
+    <string name="session_score">Recall · %1$s</string>
+    <string name="session_scores">Hard %1$d · Medium %2$d · Easy %3$d</string>
+    <plurals name="session_progress">
+        <item quantity="one">%1$d / %2$d due card</item>
+        <item quantity="other">%1$d / %2$d due cards</item>
+    </plurals>
+    <plurals name="session_count">
+        <item quantity="one">%1$d card</item>
+        <item quantity="other">%1$d cards</item>
+    </plurals>
     <string name="spaced_load_failed">Could not load due flashcards.</string>
     <string name="spaced_due_schedule_summary">%1$d card(s) ready</string>
     <string name="spaced_schedule_clear">All clear</string>

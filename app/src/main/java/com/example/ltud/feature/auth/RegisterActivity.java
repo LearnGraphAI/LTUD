@@ -267,6 +267,9 @@ public final class RegisterActivity extends BaseActivity<ActivityRegisterBinding
                 FormValidator.getRawText(binding.edtRegisterPassword),
                 FormValidator.getRawText(binding.edtRegisterConfirm)
         );
+        if (matched && binding.layoutRegisterConfirm.getError() != null) {
+            binding.layoutRegisterConfirm.setError(null);
+        }
         binding.ivConfirmMatchCheck.setVisibility(matched ? View.VISIBLE : View.GONE);
     }
 }

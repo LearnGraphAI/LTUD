@@ -23,4 +23,9 @@ public final class ThemeModeHelper {
                         : AppCompatDelegate.MODE_NIGHT_NO
         );
     }
+
+    public static void applyAndSaveThemeMode(@NonNull AppPreferences preferences, boolean enabled) {
+        preferences.setDarkModeEnabled(enabled);
+        applyThemeMode(enabled);
+    }
 }

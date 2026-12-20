@@ -199,10 +199,8 @@ public final class ProfileFragment extends BaseFragment<FragmentProfileBinding> 
 
     private void initSystemSettingListeners(@NonNull FragmentProfileBinding binding) {
         AppPreferences preferences = requireAppPreferences();
-        bindSwitchRow(binding.rowDarkMode, binding.switchDarkMode, isChecked -> {
-            preferences.setDarkModeEnabled(isChecked);
-            ThemeModeHelper.applyThemeMode(isChecked);
-        });
+        bindSwitchRow(binding.rowDarkMode, binding.switchDarkMode,
+                checked -> ThemeModeHelper.applyAndSaveThemeMode(preferences, checked));
         binding.rowLanguage.setOnClickListener(v -> showLanguagePicker());
         bindSwitchRow(
                 binding.rowBiometricLogin,

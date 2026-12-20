@@ -340,7 +340,7 @@ public class WelcomeActivity extends AppCompatActivity {
                 ? getString(R.string.welcome_get_started)
                 : getString(R.string.welcome_continue_step, currentStep + 1, STEP_COUNT));
         btnBack.setVisibility(isFirstStep() ? View.INVISIBLE : View.VISIBLE);
-        btnSkip.setVisibility(isLastStep() ? View.INVISIBLE : View.VISIBLE);
+        btnSkip.setVisibility(isLastStep() ? View.GONE : View.VISIBLE);
         dotIndicator.setSelectedIndex(currentStep);
     }
 

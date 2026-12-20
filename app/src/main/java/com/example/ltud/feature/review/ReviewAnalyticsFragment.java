@@ -216,8 +216,7 @@ public final class ReviewAnalyticsFragment extends Fragment {
             loadDueQueue();
             return;
         }
-        SpacedReviewSessionDialog.show(requireContext(), dueCards, flashcardRepository,
-                this::loadDueQueue);
+        MainNavigator.withNavigator(this, MainNavigator::openReviewSession);
     }
 
     @Override

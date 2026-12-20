@@ -347,7 +347,8 @@
                             android:thumb="@drawable/ic_profile_switch_thumb"
                             app:showText="false"
                             app:track="@drawable/selector_profile_switch_track"
-                            app:useMaterialThemeColors="false" />
+                            app:thumbTint="@color/selector_profile_switch_thumb"
+                            app:trackTint="@color/selector_profile_switch_track_tint" />
                     </LinearLayout>
 
                     <View
@@ -391,7 +392,8 @@
                             android:thumb="@drawable/ic_profile_switch_thumb"
                             app:showText="false"
                             app:track="@drawable/selector_profile_switch_track"
-                            app:useMaterialThemeColors="false" />
+                            app:thumbTint="@color/selector_profile_switch_thumb"
+                            app:trackTint="@color/selector_profile_switch_track_tint" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -460,7 +462,8 @@
                             android:thumb="@drawable/ic_profile_switch_thumb"
                             app:showText="false"
                             app:track="@drawable/selector_profile_switch_track"
-                            app:useMaterialThemeColors="false" />
+                            app:thumbTint="@color/selector_profile_switch_thumb"
+                            app:trackTint="@color/selector_profile_switch_track_tint" />
                     </LinearLayout>
 
                     <View
@@ -554,7 +557,8 @@
                             android:thumb="@drawable/ic_profile_switch_thumb"
                             app:showText="false"
                             app:track="@drawable/selector_profile_switch_track"
-                            app:useMaterialThemeColors="false" />
+                            app:thumbTint="@color/selector_profile_switch_thumb"
+                            app:trackTint="@color/selector_profile_switch_track_tint" />
                     </LinearLayout>
 
                     <View

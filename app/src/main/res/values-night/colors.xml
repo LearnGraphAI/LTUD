@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Brand & Primary Accents -->
-    <color name="color_primary">#C3C0FF</color>
-    <color name="color_primary_deep">#C3C0FF</color>
-    <color name="color_on_primary">#100069</color>
+    <color name="color_primary">#ADB5FF</color>
+    <color name="color_primary_deep">@color/color_primary</color>
+    <color name="color_on_primary">#18204B</color>
     <color name="brand_mint">#6FFBBE</color>
-    <color name="lg_primary_accent">#818CF8</color>
-    <color name="lg_primary_container">#2B256B</color>
-    <color name="lg_on_primary">#100069</color>
-    <color name="lg_on_primary_container">#E3DFFF</color>
-    <color name="lg_primary_tint_10">#1FC3C0FF</color>
+    <color name="lg_primary_accent">@color/color_primary</color>
+    <color name="lg_primary_container">#2A3050</color>
+    <color name="lg_on_primary">@color/color_on_primary</color>
+    <color name="lg_on_primary_container">#DCE0FF</color>
+    <color name="lg_primary_tint_10">#1AADB5FF</color>
 
     <!-- LearnGraph Logo Mark -->
     <color name="learngraph_logo_gradient_start">#4338CA</color>
@@ -18,175 +18,183 @@
     <color name="learngraph_logo_mark_center">#E0E7FF</color>
 
     <!-- Core Surfaces & Backgrounds -->
-    <color name="surface_default">#101827</color>
-    <color name="surface_subtle">#213145</color>
-    <color name="surface_pill_blue">#2D4362</color>
-    <color name="tint_purple_soft">#3E3765</color>
-    <color name="lg_surface_card">#1B2537</color>
-    <color name="lg_surface_pill">#26374E</color>
-    <color name="lg_surface_pill_info">#253759</color>
-    <color name="lg_surface_nav">#182132</color>
-    <color name="lg_subject_blue_bg">#1E3A5F</color>
+    <color name="surface_default">#101216</color>
+    <color name="surface_subtle">#23272F</color>
+    <color name="surface_pill_blue">#202E42</color>
+    <color name="tint_purple_soft">@color/lg_primary_container</color>
+    <color name="lg_surface_card">#191C22</color>
+    <color name="lg_surface_pill">#2C3039</color>
+    <color name="lg_surface_pill_info">@color/surface_pill_blue</color>
+    <color name="lg_surface_nav">#15181D</color>
+    <color name="lg_subject_blue_bg">@color/surface_pill_blue</color>
     <color name="lg_overlay_white_10">#1AFFFFFF</color>
     <color name="lg_overlay_white_20">#33FFFFFF</color>
 
     <!-- Core Text & Navigation -->
-    <color name="text_primary">#EAF1FF</color>
-    <color name="lg_text_secondary">#B4B2C4</color>
-    <color name="lg_text_muted">#9391A6</color>
-    <color name="lg_cta_subtitle">#C1BEFF</color>
-    <color name="lg_nav_icon_inactive">#B4B2C4</color>
+    <color name="text_primary">#F2F4F7</color>
+    <color name="lg_text_secondary">#C6CCD5</color>
+    <color name="lg_text_muted">#A5ADBA</color>
+    <color name="lg_cta_subtitle">@color/color_on_primary</color>
+    <color name="lg_nav_icon_inactive">@color/lg_text_secondary</color>
 
     <!-- Borders & Dividers -->
-    <color name="border_panel">#334155</color>
-    <color name="lg_border_subtle">#374151</color>
-    <color name="lg_border_card">#2A3A52</color>
+    <color name="border_panel">@color/lg_border_subtle</color>
+    <color name="lg_border_subtle">#3B414C</color>
+    <color name="lg_border_card">#30353E</color>
 
     <!-- Semantic Mastery & Status -->
-    <color name="lg_mastered">#34D399</color>
-    <color name="lg_mastered_container">#064E3B</color>
-    <color name="lg_mastered_container_soft">#66064E3B</color>
-    <color name="lg_mastered_text">#A7F3D0</color>
-    <color name="lg_fragile">#FBBF24</color>
-    <color name="lg_fragile_container">#451A03</color>
-    <color name="lg_fragile_text">#FDE68A</color>
-    <color name="lg_fragile_dot">#F59E0B</color>
-    <color name="lg_gap">#F87171</color>
+    <color name="lg_mastered">#73DCAD</color>
+    <color name="lg_mastered_container">#19362B</color>
+    <color name="lg_mastered_container_soft">@color/lg_mastered_container</color>
+    <color name="lg_mastered_text">#A7EBCB</color>
+    <color name="lg_fragile">#F6C573</color>
+    <color name="lg_fragile_container">#382D1E</color>
+    <color name="lg_fragile_text">#F8D59C</color>
+    <color name="lg_fragile_dot">@color/lg_fragile</color>
+    <color name="lg_gap">#FF9A9C</color>
     <color name="subject_delete_background">#BA1A1A</color>
-    <color name="lg_gap_container">#450A0A</color>
-    <color name="lg_gap_text">#FECACA</color>
-    <color name="lg_unexplored">#9CA3AF</color>
+    <color name="lg_gap_container">#3D242B</color>
+    <color name="lg_gap_text">#FFBDC0</color>
+    <color name="lg_unexplored">@color/lg_text_muted</color>
 
-    <color name="status_rose_bg">#3B1522</color>
-    <color name="status_rose_border">#6E2236</color>
-    <color name="status_rose_text">#FDA4AF</color>
-    <color name="status_rose_text_dark">#FECDD3</color>
-    <color name="status_rose_body">#FDA4AF</color>
+    <color name="status_rose_bg">@color/lg_gap_container</color>
+    <color name="status_rose_border">#71424A</color>
+    <color name="status_rose_text">@color/lg_gap</color>
+    <color name="status_rose_text_dark">@color/lg_gap_text</color>
+    <color name="status_rose_body">@color/lg_gap_text</color>
     <color name="status_rose_strong">#FFF1F2</color>
-    <color name="status_rose_icon_bg">#521B2B</color>
+    <color name="status_rose_icon_bg">#512E36</color>
 
-    <color name="status_emerald_bg">#103227</color>
-    <color name="status_emerald_border">#1E5B45</color>
-    <color name="status_emerald_text">#6EE7B7</color>
-    <color name="status_emerald_dot">#34D399</color>
+    <color name="status_emerald_bg">@color/lg_mastered_container</color>
+    <color name="status_emerald_border">#325E4E</color>
+    <color name="status_emerald_text">@color/lg_mastered_text</color>
+    <color name="status_emerald_dot">@color/lg_mastered</color>
 
-    <color name="status_amber_bg">#3B2B10</color>
-    <color name="status_amber_border">#6E4E1B</color>
-    <color name="status_amber_text">#FCD34D</color>
-    <color name="status_amber_dot">#FBBF24</color>
+    <color name="status_amber_bg">@color/lg_fragile_container</color>
+    <color name="status_amber_border">#685132</color>
+    <color name="status_amber_text">@color/lg_fragile_text</color>
+    <color name="status_amber_dot">@color/lg_fragile</color>
 
-    <color name="status_indigo_dot">#818CF8</color>
-    <color name="status_indigo_edge_bg">#262F56</color>
-    <color name="status_indigo_label_bg">#374170</color>
+    <color name="status_indigo_dot">@color/color_primary</color>
+    <color name="status_indigo_edge_bg">@color/lg_primary_container</color>
+    <color name="status_indigo_label_bg">@color/lg_primary_container</color>
 
     <!-- Welcome & Onboarding -->
-    <color name="welcome_muted">#B4B2C4</color>
-    <color name="welcome_socratic_icon_background">#245940</color>
-    <color name="welcome_spaced_icon_background">#574329</color>
-    <color name="welcome_graph_icon_tint">#2A14B4</color>
-    <color name="welcome_socratic_icon_tint">#002113</color>
-    <color name="welcome_spaced_icon_tint">#2A1700</color>
-    <color name="welcome_hero_background">#0A0D1A</color>
-    <color name="welcome_blue">#818CF8</color>
-    <color name="welcome_cyan">#38BDF8</color>
-    <color name="welcome_rose">#F43F5E</color>
-    <color name="welcome_amber">#FBBF24</color>
-    <color name="welcome_pill_bg">#2D4362</color>
-    <color name="welcome_skip_text">#EAF1FF</color>
+    <color name="welcome_muted">@color/lg_text_muted</color>
+    <color name="welcome_socratic_icon_background">@color/lg_mastered_container</color>
+    <color name="welcome_spaced_icon_background">@color/lg_fragile_container</color>
+    <color name="welcome_graph_icon_tint">@color/color_primary</color>
+    <color name="welcome_socratic_icon_tint">@color/lg_mastered_text</color>
+    <color name="welcome_spaced_icon_tint">@color/lg_fragile_text</color>
+    <color name="welcome_hero_background">@color/graph_canvas_bg</color>
+    <color name="welcome_graph_glow">#202438</color>
+    <color name="welcome_blue">@color/color_primary</color>
+    <color name="welcome_cyan">#95C4FF</color>
+    <color name="welcome_rose">@color/lg_gap</color>
+    <color name="welcome_amber">@color/lg_fragile</color>
+    <color name="welcome_pill_bg">@color/surface_pill_blue</color>
+    <color name="welcome_skip_text">@color/lg_text_secondary</color>
 
     <!-- Authentication -->
-    <color name="auth_muted">#C5C5D6</color>
-    <color name="auth_success">#6FFBBE</color>
-    <color name="auth_field">#213145</color>
-    <color name="auth_blue_tint">#2D4362</color>
-    <color name="auth_mint_badge_text">#002113</color>
-    <color name="auth_divider_line">#66475569</color>
-    <color name="auth_strength_strong">#6CF8BB</color>
-    <color name="auth_strength_weak">#FBBF24</color>
+    <color name="auth_mint_badge_background">@color/lg_mastered_container</color>
+    <color name="auth_muted">@color/lg_text_secondary</color>
+    <color name="auth_success">@color/lg_mastered</color>
+    <color name="auth_field">@color/surface_subtle</color>
+    <color name="auth_blue_tint">@color/surface_pill_blue</color>
+    <color name="auth_mint_badge_text">@color/lg_mastered_text</color>
+    <color name="auth_divider_line">@color/lg_border_subtle</color>
+    <color name="auth_strength_strong">@color/lg_mastered</color>
+    <color name="auth_strength_weak">@color/lg_fragile</color>
 
     <!-- Home & Scanner -->
-    <color name="home_background">#0F172A</color>
-    <color name="home_surface_card">#1E293B</color>
-    <color name="home_surface_subtle">#162032</color>
-    <color name="home_surface_chip">#273449</color>
-    <color name="home_surface_pill_indigo">#334338CA</color>
-    <color name="home_surface_pill_indigo_solid">#262F56</color>
-    <color name="home_border_indigo">#2E3A59</color>
-    <color name="home_border_indigo_strong">#3B4973</color>
-    <color name="home_border_indigo_badge">#4F5D95</color>
-    <color name="home_border_subtle">#283548</color>
-    <color name="home_border_slate">#334155</color>
-    <color name="home_divider_indigo">#6366F1</color>
-    <color name="home_text_primary">#F8FAFC</color>
-    <color name="home_text_secondary">#CBD5E1</color>
-    <color name="home_text_muted">#94A3B8</color>
-    <color name="home_text_slate">#E2E8F0</color>
-    <color name="home_text_dot_sep">#475569</color>
-    <color name="home_progress_track">#334155</color>
+    <color name="home_background">@color/surface_default</color>
+    <color name="home_surface_card">@color/lg_surface_card</color>
+    <color name="home_surface_subtle">@color/surface_subtle</color>
+    <color name="home_surface_chip">@color/lg_surface_pill</color>
+    <color name="home_surface_pill_indigo">@color/lg_primary_container</color>
+    <color name="home_surface_pill_indigo_solid">@color/lg_primary_container</color>
+    <color name="home_border_indigo">@color/lg_border_card</color>
+    <color name="home_border_indigo_strong">#494F75</color>
+    <color name="home_border_indigo_badge">#6872A7</color>
+    <color name="home_border_subtle">@color/lg_border_card</color>
+    <color name="home_border_slate">@color/lg_border_subtle</color>
+    <color name="home_divider_indigo">@color/color_primary</color>
+    <color name="home_text_primary">@color/text_primary</color>
+    <color name="home_text_secondary">@color/lg_text_secondary</color>
+    <color name="home_text_muted">@color/lg_text_muted</color>
+    <color name="home_text_slate">@color/lg_text_secondary</color>
+    <color name="home_text_dot_sep">@color/lg_text_muted</color>
+    <color name="home_progress_track">@color/lg_border_subtle</color>
+
+    <color name="home_task_review_accent">@color/lg_mastered</color>
+    <color name="home_task_review_background">@color/lg_mastered_container</color>
 
     <!-- Dark Obsidian Graph & Scanner Frame -->
-    <color name="graph_canvas_bg">#181A1F</color>
-    <color name="graph_canvas_border">#CC333845</color>
-    <color name="graph_edge_stroke">#4D94A3B8</color>
-    <color name="graph_edge_highlight">#99E2E8F0</color>
-    <color name="graph_node_muted">#64748B</color>
-    <color name="graph_label_primary">#FAFAFF</color>
-    <color name="graph_label_secondary">#E0C2CCDB</color>
-    <color name="graph_label_muted">#B3808A9C</color>
+    <color name="graph_canvas_bg">#111419</color>
+    <color name="graph_canvas_border">#39414C</color>
+    <color name="graph_edge_stroke">#809FA9B8</color>
+    <color name="graph_edge_highlight">#D9C6CCD5</color>
+    <color name="graph_node_muted">#818C9C</color>
+    <color name="graph_label_primary">@color/text_primary</color>
+    <color name="graph_label_secondary">@color/lg_text_secondary</color>
+    <color name="graph_label_muted">@color/lg_text_muted</color>
     <color name="graph_control_icon">#FFFFFFFF</color>
-    <color name="lg_graph_badge_bg">#E624262E</color>
-    <color name="lg_graph_badge_border">#99474D5C</color>
-    <color name="lg_graph_text_mid">#E0BFC7D6</color>
-    <color name="lg_graph_text_dim">#B8858FA1</color>
+    <color name="lg_graph_badge_bg">#20242B</color>
+    <color name="lg_graph_badge_border">@color/graph_canvas_border</color>
+    <color name="lg_graph_text_mid">@color/lg_text_secondary</color>
+    <color name="lg_graph_text_dim">@color/lg_text_muted</color>
 
-    <color name="scanner_frame_bg">#020617</color>
-    <color name="scanner_frame_border">#1E293B</color>
-    <color name="scanner_beam">#E64238C9</color>
-    <color name="scanner_pill_bg">#C70F1729</color>
+    <color name="scanner_frame_bg">@color/graph_canvas_bg</color>
+    <color name="scanner_frame_border">@color/graph_canvas_border</color>
+    <color name="scanner_beam">#E6ADB5FF</color>
+    <color name="scanner_pill_bg">#E6101216</color>
     <color name="scanner_pill_border">#2EFFFFFF</color>
-    <color name="scanner_pill_text">#F2F7FF</color>
+    <color name="scanner_pill_text">@color/text_primary</color>
 
     <!-- Tutor & Micro Session -->
-    <color name="tutor_panel_surface">#1A2538</color>
-    <color name="tutor_panel_divider">#293548</color>
-    <color name="tutor_indigo_soft">#1E2547</color>
-    <color name="tutor_indigo_border">#3730A3</color>
-    <color name="tutor_indigo_border_subtle">#312E81</color>
-    <color name="tutor_indigo_dark_text">#C7D2FE</color>
-    <color name="tutor_body">#E2E8F0</color>
-    <color name="tutor_tip_text">#CBD5E1</color>
-    <color name="tutor_icon_muted">#94A3B8</color>
-    <color name="tutor_caption">#64748B</color>
-    <color name="tutor_bullet">#475569</color>
-    <color name="tutor_input_bg">#1E293B</color>
-    <color name="tutor_check_green">#34D399</color>
-    <color name="tutor_code_bg">#090D16</color>
-    <color name="tutor_code_comment">#94A3B8</color>
-    <color name="tutor_code_keyword">#A5B4FC</color>
-    <color name="tutor_code_accent">#34D399</color>
-    <color name="tutor_code_text">#E2E8F0</color>
-    <color name="micro_bulb_tint">#FBBF24</color>
-    <color name="tutor_celebration_scrim">#A6050914</color>
+    <color name="tutor_panel_surface">@color/lg_surface_card</color>
+    <color name="tutor_panel_divider">@color/lg_border_card</color>
+    <color name="tutor_indigo_soft">@color/lg_primary_container</color>
+    <color name="tutor_indigo_border">@color/home_border_indigo_strong</color>
+    <color name="tutor_indigo_border_subtle">@color/home_border_indigo_strong</color>
+    <color name="tutor_indigo_dark_text">@color/lg_on_primary_container</color>
+    <color name="tutor_body">@color/lg_text_secondary</color>
+    <color name="tutor_tip_text">@color/lg_text_secondary</color>
+    <color name="tutor_icon_muted">@color/lg_text_muted</color>
+    <color name="tutor_caption">@color/lg_text_muted</color>
+    <color name="tutor_bullet">@color/lg_text_muted</color>
+    <color name="tutor_input_bg">@color/surface_subtle</color>
+    <color name="tutor_check_green">@color/lg_mastered</color>
+    <color name="tutor_code_bg">@color/graph_canvas_bg</color>
+    <color name="tutor_code_comment">@color/lg_text_muted</color>
+    <color name="tutor_code_keyword">@color/color_primary</color>
+    <color name="tutor_code_accent">@color/lg_mastered</color>
+    <color name="tutor_code_text">@color/text_primary</color>
+    <color name="micro_bulb_tint">@color/lg_fragile</color>
+    <color name="tutor_celebration_scrim">#D9101216</color>
+
+    <!-- Review -->
+    <color name="review_bar_mastered">@color/lg_mastered</color>
 
     <!-- Profile & Settings -->
-    <color name="profile_background">#0F172A</color>
-    <color name="profile_header_bg">#F21E293B</color>
-    <color name="profile_header_divider">#2E3A59</color>
-    <color name="profile_card_border">#2E3A59</color>
-    <color name="profile_stats_bg">#162032</color>
-    <color name="profile_stats_border">#2E3A59</color>
-    <color name="profile_text_primary">#F8FAFC</color>
-    <color name="profile_text_subtitle">#CBD5E1</color>
-    <color name="profile_text_muted">#CBD5E1</color>
-    <color name="profile_section_label">#94A3B8</color>
-    <color name="profile_switch_track_off">#334155</color>
-    <color name="profile_switch_thumb">#F8FAFC</color>
-    <color name="profile_chevron">#64748B</color>
-    <color name="profile_danger">#FDA4AF</color>
-    <color name="profile_danger_chevron">#99FDA4AF</color>
-    <color name="profile_edit_header_bg">#F21E293B</color>
-    <color name="profile_edit_title">#F8FAFC</color>
-    <color name="profile_edit_muted">#94A3B8</color>
-    <color name="profile_edit_input_bg">#162032</color>
-    <color name="profile_verified_text">#6EE7B7</color>
+    <color name="profile_background">@color/surface_default</color>
+    <color name="profile_header_bg">#F2191C22</color>
+    <color name="profile_header_divider">@color/lg_border_card</color>
+    <color name="profile_card_border">@color/lg_border_card</color>
+    <color name="profile_stats_bg">@color/surface_subtle</color>
+    <color name="profile_stats_border">@color/lg_border_card</color>
+    <color name="profile_text_primary">@color/text_primary</color>
+    <color name="profile_text_subtitle">@color/lg_text_secondary</color>
+    <color name="profile_text_muted">@color/lg_text_secondary</color>
+    <color name="profile_section_label">@color/lg_text_muted</color>
+    <color name="profile_switch_track_off">@color/lg_border_subtle</color>
+    <color name="profile_switch_thumb">@color/lg_text_muted</color>
+    <color name="profile_chevron">@color/lg_text_muted</color>
+    <color name="profile_danger">@color/lg_gap</color>
+    <color name="profile_danger_chevron">#99FF9A9C</color>
+    <color name="profile_edit_header_bg">@color/profile_header_bg</color>
+    <color name="profile_edit_title">@color/text_primary</color>
+    <color name="profile_edit_muted">@color/lg_text_muted</color>
+    <color name="profile_edit_input_bg">@color/surface_subtle</color>
+    <color name="profile_verified_text">@color/lg_mastered</color>
 </resources>

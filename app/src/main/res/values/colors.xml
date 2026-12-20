@@ -87,6 +87,7 @@
     <color name="welcome_socratic_icon_tint">#002113</color>
     <color name="welcome_spaced_icon_tint">#2A1700</color>
     <color name="welcome_hero_background">#0A0D1A</color>
+    <color name="welcome_graph_glow">@android:color/transparent</color>
     <color name="welcome_blue">#818CF8</color>
     <color name="welcome_cyan">#38BDF8</color>
     <color name="welcome_rose">#F43F5E</color>
@@ -95,6 +96,7 @@
     <color name="welcome_skip_text">#4A4459</color>
 
     <!-- Authentication -->
+    <color name="auth_mint_badge_background">@color/brand_mint</color>
     <color name="auth_muted">#464554</color>
     <color name="auth_success">#006C49</color>
     <color name="auth_field">#FFFFFFFF</color>
@@ -122,6 +124,7 @@
     <color name="home_text_muted">#6B7280</color>
     <color name="home_text_slate">#334155</color>
     <color name="home_task_review_accent">#16836B</color>
+    <color name="home_task_review_background">#E8F6F2</color>
     <color name="home_text_dot_sep">#D1D5DB</color>
     <color name="home_progress_track">#F3F4F6</color>
 
@@ -169,6 +172,9 @@
     <color name="micro_bulb_tint">#744800</color>
     <color name="tutor_celebration_scrim">#800B1C30</color>
 
+    <!-- Review -->
+    <color name="review_bar_mastered">@color/lg_mastered_container</color>
+
     <!-- Profile & Settings -->
     <color name="profile_background">#F8F9FF</color>
     <color name="profile_header_bg">#F2FFFFFF</color>
@@ -181,7 +187,7 @@
     <color name="profile_text_muted">#464554</color>
     <color name="profile_section_label">#B3464554</color>
     <color name="profile_switch_track_off">#DCE9FF</color>
-    <color name="profile_switch_thumb">#FFFFFF</color>
+    <color name="profile_switch_thumb">@color/lg_text_muted</color>
     <color name="profile_chevron">#C7C4D7</color>
     <color name="profile_danger">#BA1A1A</color>
     <color name="profile_danger_chevron">#99BA1A1A</color>

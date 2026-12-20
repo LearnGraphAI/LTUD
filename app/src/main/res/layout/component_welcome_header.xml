@@ -48,6 +48,11 @@
             android:textSize="11sp" />
     </LinearLayout>
 
+    <include layout="@layout/component_entry_actions"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/min_touch_target"
+        android:layout_gravity="center_vertical" />
+
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSkip"
         style="@style/Widget.Material3.Button.TonalButton"

@@ -6,6 +6,7 @@
         android:id="@+id/welcomeGraphPreviewContainer"
         android:layout_width="match_parent"
         android:layout_height="360dp"
+        android:clipToOutline="true"
         android:background="@drawable/bg_welcome_hero">
 
         <com.example.ltud.core.components.KnowledgeGraph2DView

@@ -68,8 +68,7 @@ public final class SpacedRepetitionFragment extends BaseFragment<FragmentSpacedR
                         .show();
                 return;
             }
-            SpacedReviewSessionDialog.show(
-                    requireContext(), dueCards, flashcardRepository, this::loadRemoteQueue);
+            MainNavigator.withNavigator(this, MainNavigator::openReviewSession);
         });
         if (isRemoteSessionActive()) {
             loadRemoteQueue();

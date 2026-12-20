@@ -19,7 +19,7 @@ import org.junit.runner.RunWith;
 @RunWith(AndroidJUnit4.class)
 public class WelcomeActivityTest {
     @Test
-    public void skipShowsFinalStep() {
+    public void nextShowsFinalStepWithLanguageSwitch() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         SharedPreferences preferences =
                 context.getSharedPreferences("learngraph_entry", Context.MODE_PRIVATE);
@@ -33,8 +33,9 @@ public class WelcomeActivityTest {
                 .startActivitySync(intent);
         try {
             InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
-                activity.findViewById(R.id.btnSkip).performClick();
-                assertEquals(View.INVISIBLE, activity.findViewById(R.id.btnSkip).getVisibility());
+                activity.findViewById(R.id.btnNext).performClick();
+                assertEquals(View.GONE, activity.findViewById(R.id.btnSkip).getVisibility());
+                assertEquals(View.VISIBLE, activity.findViewById(R.id.btnSwitchLanguage).getVisibility());
                 assertEquals(activity.getString(R.string.welcome_get_started),
                         ((TextView) activity.findViewById(R.id.btnNext)).getText().toString());
             });

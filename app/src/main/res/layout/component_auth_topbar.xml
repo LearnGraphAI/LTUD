@@ -60,8 +60,9 @@
         android:layout_height="1dp"
         android:layout_weight="1" />
 
-    <Space
-        android:id="@+id/ivAuthTopRightIcon"
-        android:layout_width="@dimen/min_touch_target"
-        android:layout_height="@dimen/min_touch_target" />
+    <include
+        layout="@layout/component_entry_actions"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/min_touch_target"
+        android:layout_gravity="center_vertical" />
 </LinearLayout>

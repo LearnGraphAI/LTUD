@@ -1,6 +1,12 @@
 <resources>
     <!-- App & Welcome Onboarding -->
     <string name="app_name">LearnGraph AI</string>
+    <string name="language_switch_label">EN</string>
+    <string name="theme_switch_dark">Tối</string>
+    <string name="theme_switch_light">Sáng</string>
+    <string name="theme_switch_dark_description">Chuyển sang giao diện tối</string>
+    <string name="theme_switch_light_description">Chuyển sang giao diện sáng</string>
+    <string name="language_switch_description">Chuyển sang tiếng Anh</string>
     <string name="welcome_brand">LearnGraph AI</string>
     <string name="welcome_tagline">Bản đồ Tri thức Học thuật</string>
     <string name="welcome_skip">Bỏ qua</string>
@@ -778,14 +784,30 @@
     <string name="flashcard_subject_required">Vui lòng chọn hoặc tạo môn học trước.</string>
     <string name="flashcard_saved_next">Đã lưu flashcard mới lên máy chủ.</string>
     <string name="spaced_due_empty">Không có thẻ nào đến hạn ôn tập ngay lúc này.</string>
-    <string name="spaced_session_title">Ôn tập SM-2 (%1$d/%2$d)</string>
-    <string name="spaced_tap_to_reveal">Nhấn Hiện đáp án để tự kiểm tra trí nhớ</string>
-    <string name="spaced_show_answer">Hiện đáp án</string>
-    <string name="spaced_rate_again">Quên (1)</string>
-    <string name="spaced_rate_hard">Khó (3)</string>
-    <string name="spaced_rate_good">Nhớ (4)</string>
-    <string name="spaced_rate_easy">Dễ (5)</string>
-    <string name="spaced_session_complete">Đã hoàn thành ôn tập %1$d thẻ!</string>
+    <string name="session_title">Ôn flashcard</string>
+    <string name="session_done">Hoàn thành phiên ôn</string>
+    <string name="session_type">Flashcard</string>
+    <string name="session_front">MẶT TRƯỚC</string>
+    <string name="session_back">MẶT SAU</string>
+    <string name="session_reviewed">ĐÃ ÔN HÔM NAY</string>
+    <string name="spaced_tap_to_reveal">Nhớ lại câu trả lời trước khi lật thẻ.</string>
+    <string name="spaced_show_answer">Lật thẻ</string>
+    <string name="session_prompt">Bạn nhớ câu này đến đâu?</string>
+    <string name="spaced_rate_hard">Khó</string>
+    <string name="spaced_rate_good">Vừa</string>
+    <string name="spaced_rate_easy">Dễ</string>
+    <string name="session_hint">Mức ghi nhớ được dùng để tính lần ôn tiếp theo.</string>
+    <string name="session_return">Xem lại mặt trước</string>
+    <string name="session_next">Lần ôn tiếp theo của thẻ được sắp theo mức ghi nhớ.</string>
+    <string name="session_schedule">Về lịch ôn</string>
+    <string name="session_score">Mức ghi nhớ · %1$s</string>
+    <string name="session_scores">Khó %1$d · Vừa %2$d · Dễ %3$d</string>
+    <plurals name="session_progress">
+        <item quantity="other">%1$d / %2$d thẻ đến hạn</item>
+    </plurals>
+    <plurals name="session_count">
+        <item quantity="other">%1$d thẻ</item>
+    </plurals>
     <string name="spaced_load_failed">Không thể tải hàng đợi ôn tập.</string>
     <string name="spaced_due_schedule_summary">%1$d thẻ sẵn sàng</string>
     <string name="spaced_schedule_clear">Đã hoàn tất</string>

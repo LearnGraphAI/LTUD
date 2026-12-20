@@ -496,15 +496,21 @@
                     android:textSize="14sp" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <ImageView
-                android:id="@+id/ivConfirmMatchCheck"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:layout_gravity="end|center_vertical"
-                android:layout_marginEnd="46dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_auth_check_circle"
-                android:visibility="gone" />
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/auth_field_height"
+                android:layout_gravity="top|end"
+                android:layout_marginEnd="46dp">
+
+                <ImageView
+                    android:id="@+id/ivConfirmMatchCheck"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="center_vertical"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_auth_check_circle"
+                    android:visibility="gone" />
+            </FrameLayout>
         </FrameLayout>
 
         <com.google.android.material.checkbox.MaterialCheckBox

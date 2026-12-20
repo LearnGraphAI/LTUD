@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.View;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
@@ -22,6 +23,7 @@ import com.example.ltud.feature.review.CreateFlashcardFragment;
 import com.example.ltud.feature.review.FlashcardDetailFragment;
 import com.example.ltud.feature.review.FlashcardLibraryFragment;
 import com.example.ltud.feature.review.SpacedRepetitionFragment;
+import com.example.ltud.feature.review.SpacedReviewSessionFragment;
 import com.example.ltud.feature.scanner.SlideScannerActivity;
 import com.example.ltud.feature.tutor.AiTutorChatActivity;
 import com.example.ltud.feature.tutor.MicroSessionActivity;
@@ -86,6 +88,7 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     @Override
     protected void loadData() {
         restoreOrSelectInitialTab(getInitialSavedInstanceState());
+        updateBottomBarVisibility();
     }
 
     @Override
@@ -146,6 +149,20 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     }
 
     @Override
+    public void openReviewSession() {
+        openSubFragment(MainTab.REVIEW, new SpacedReviewSessionFragment());
+    }
+
+    @Override
+    public void finishReviewSession() {
+        FragmentManager manager = getSupportFragmentManager();
+        manager.popBackStackImmediate();
+        if (!(manager.findFragmentById(R.id.fragmentContainer) instanceof SpacedRepetitionFragment)) {
+            openSpacedRepetition();
+        }
+    }
+
+    @Override
     public void openSlideScanner() {
         openActivity(SlideScannerActivity.class);
     }
@@ -188,11 +205,18 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
         handleTabSelected(itemId);
     }
 
+    private void updateBottomBarVisibility() {
+        Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
+        getBinding().layoutBottomNav.getRoot().setVisibility(
+                current instanceof SpacedReviewSessionFragment ? View.GONE : View.VISIBLE);
+    }
+
     private void switchToTab(@NonNull MainTab tab) {
         selectedTab = tab;
         FragmentManager fragmentManager = getSupportFragmentManager();
         if (fragmentManager.getBackStackEntryCount() > 0) {
             clearBackStackSilently(fragmentManager);
+            updateBottomBarVisibility();
         }
         fragmentManager.beginTransaction()
                 .replace(R.id.fragmentContainer, tab.createRootFragment())
@@ -212,6 +236,7 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
         if (suppressBackStackSync) {
             return;
         }
+        updateBottomBarVisibility();
         MainTab visibleTab = resolveVisibleTab(getSupportFragmentManager());
         if (visibleTab != null) {
             syncBottomNavSelection(visibleTab);
