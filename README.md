@@ -6,6 +6,10 @@ Business data flows from screens through data/repository and the shared HttpURLC
 
 Absolute backend timestamps are TIMESTAMPTZ; API responses use ISO 8601 UTC with exactly three fractional digits and Z. Android uses java.time.Instant through DateTimeUtils and JsonHelper. Nullable timestamps remain null; durations, TTLs, IDs and JWT epoch seconds remain numeric. Core-library desugaring supports Java Time on minSdk 24 without raising the SDK.
 
+## Flashcards and review
+
+See the [graph commit and flashcard contract](docs/project/API_CONTRACT.md#automatic-cards-after-graph-commit) and [Android integration status](docs/project/STATUS.md#flashcard-integration). The backend supports 1–5 automatic cards per new concept. Android currently implements manual creation, listing, due cards and review submission. Android confirms a saved preview by scan ID. The Review tab loads due cards directly. Tracking the generation job and editing saved cards are still pending on master.
+
 ## Development
 - Read AGENTS.md and docs/project/OVERVIEW.md before changes.
 - API_CONTRACT.md is authoritative. Backend schema/migrations are not part of this repository.

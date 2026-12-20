@@ -10,13 +10,13 @@ This file defines the local security and permission rules.
 - Keep the base URL in one central environment configuration. Never hardcode hosts per endpoint. Device builds use the Backend computer's reachable IP, configured centrally; do not commit a developer-specific LAN address as a shared setting.
 - Use finite connection/read/write timeouts where supported. Retry only bounded, contract-safe operations; do not automatically retry POST/PATCH/DELETE when idempotency and duplicate-write behavior are unspecified. Preserve HTTP status and machine-readable response `code`; never branch on `message`.
 - Do not log authorization headers, passwords, OTPs, selected slide images, or personal prompts. Never commit local.properties, keys, tokens, or signing secrets.
-- No current Gemini/AI Backend endpoint is defined. Never ship Gemini keys in the APK; do not call direct Gemini or claim AI output is Backend data without an approved contract and credential design.
+- Use only the documented public Flask routes for AI features. Keep model keys, internal service keys and direct provider calls out of the APK.
 
 ## Authentication and secrets
 - Store current access/refresh tokens using the existing Android Keystore-backed protection. Do not add an outdated dependency automatically.
 - Refresh eligible protected requests at most once for `TOKEN_EXPIRED`; prevent loops. Clear on definitive revocation, but preserve the session on transient transport failure.
 - Strong biometric login uses AndroidX BiometricPrompt with a CryptoObject to unwrap a Keystore protected vault key. Enabling biometric login removes the ordinary persisted token pair atomically. A locked vault does not expose a session to routing or protected requests. The refresh token is rotated with `/auth/refresh` before activation, and each later rotation replaces the vault ciphertext. Explicit logout and account replacement clear biometric credentials.
-- Guest selection is a local entry preference. Managed guest profiles use the encrypted device-held `X-Guest-Token` credential described in `API_CONTRACT.md`; guest-to-account migration needs an approved ownership/merge policy.
+- The current client has no guest entry. Keep protected screens behind a valid account session. Use the authorized repository for profile calls.
 - For APIs not implemented by Backend, use clearly labeled fakes only in tests/debug; never present them as live service results.
 
 ## Permissions / FileProvider

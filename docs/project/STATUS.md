@@ -9,7 +9,7 @@
 - Removed the Guest viewing flow across preferences (`AppPreferences`), security/backup rules (`AuthSessionStore`, `backup_rules.xml`, `data_extraction_rules.xml`), networking (`ApiClient` `X-Guest-Token`), repositories (`AuthRepository`, `ProfileRepository`), `LearnGraphApplication`, `WelcomeActivity`, `LoginActivity`/`activity_login.xml`, `GlobalSearchDialog`, Home, Profile, Subjects, Review, string resources (`values` and `values-en`), unit/instrumentation tests, and `COMPONENT_CATALOG.md`.
 - Search across `app/src` found zero remaining `guest`/`khách` references.
 - `:app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest --offline` passed (`BUILD SUCCESSFUL`). Instrumented tests and device UI flows were not executed on an emulator/device.
-- Historical architecture/contract docs (`API_CONTRACT.md`, `DECISIONS.md`, `FEATURES.md`, `DATABASE_CONTRACT.md`, `DATA.md`, `SECURITY.md`, `OVERVIEW.md`) were left unchanged pending explicit user request.
+- Android requires an account session for protected data. Legacy guest routes in the Flask API reference are outside the Android sign-in flow.
 
 ## Figma Screens 06
 
@@ -52,25 +52,15 @@
 ## Subject detail integration — 18 December 2026
 
 - Authenticated Subjects now calls `GET /subjects/{id}` for the selected subject after list load and selection changes. The detail header and matching list card use the returned name, description, document count, gap count and coverage. Selection survives recreation; stale callbacks are ignored, and a removed subject falls back to the first remaining item.
-- Loading, empty, error and tap-to-retry states are shown in the existing detail header. Guest preview remains local. `:app:assembleDebug :app:testDebugUnitTest --offline` passed. On an API 37 emulator connected to isolated Flask/PostgreSQL, initial Beta showed 72% coverage; after Alpha changed on the server, selecting Alpha showed its fresh 54% coverage and new description, and selecting Beta restored Beta details.
+- Loading, empty, error and tap-to-retry states are shown in the existing detail header. `:app:assembleDebug :app:testDebugUnitTest --offline` passed. On an API 37 emulator connected to isolated Flask/PostgreSQL, initial Beta showed 72% coverage; after Alpha changed on the server, selecting Alpha showed its fresh 54% coverage and new description, and selecting Beta restored Beta details.
 
-## Managed guest profile integration — 18 December 2026
+## Document and graph integration
 
-- Guest entry creates or reads its own managed profile through `/users` and `/users/{id}`. Profile and edit screens fetch and patch it; an explicitly confirmed profile deletion calls DELETE. The guest identity is derived from a random device secret stored with Android Keystore encryption, preserved across logout, and excluded from backup.
-- Android `:app:assembleDebug :app:testDebugUnitTest --offline` passed. Live UI and backend integration are being verified separately.
-
-## Document and graph integration — 14 December 2026
-
-- Extraction review shows the graph, editable concepts, and source text. Extracted relationships remain in the graph and commit payload. Save/cancel remain visible in a bottom bar and the shared header handles status-bar insets. Live review rendering could not be opened directly on the emulator because the activity is intentionally non-exported and extraction remains blocked by the backend database.
-- Live PDF analysis on `emulator-5554` reached `POST /subjects/1/scans/presign-upload`, which returned HTTP 503 `DATABASE_UNAVAILABLE` before R2 upload or AI extraction. The scanner now shows a database-specific error; backend database connectivity needs repair before this path can be verified end to end.
-- `:app:assembleDebug :app:testDebugUnitTest` passed after implementation. Existing emulator `emulator-5554` accepted `install -r` without clearing app data; the app opened and Subjects displayed no subjects. This did not establish an authenticated subject for live extraction, commit, graph, scan detail/delete, or layout verification.
-- The scanner supports image/PDF content URI selection, size/MIME validation, presign, streamed R2 PUT, extraction and explicit review. Subject slides/history and the graph fragment use server responses. `Sync AI` is relabeled as refresh because no distinct sync operation exists.
-- The subject document tab lists only `COMPLETED` scans. Each analysis starts with a new presign/upload, including retries after failure or canceled review. Android debug assembly and unit tests passed offline.
-- Completed documents now show bounded image/PDF first-page thumbnails from signed URLs, with a larger in-app preview in document detail. A missing or expired preview URL leaves the document title and actions available. Offline debug assembly/unit tests and two emulator preview tests with synthetic JPEG/PDF fixtures passed.
-- PDF selection opens Android's document picker at device Download on Android 8+; the existing emulator's `/sdcard/Download/Tich_phan_20_trang.pdf` was visible and selectable without clearing app data. The image picker remains unchanged.
-- Scanner now opens with a document empty state; selecting an image or PDF shows a suitable preview, name and size. Processing/error text appears only when relevant. Extraction results remain in the review activity after AI responds.
-- Guest subject library now shows a sign-in empty state and hides the subject detail panel instead of rendering sample subjects. Extraction preview cache is keyed by subject and scan ID; the review activity verifies both IDs and the extraction scan ID before showing content.
-- Remaining Android limitations: no percentage upload indicator, no re-entry to an uncommitted extraction preview after leaving review, and the home mini graph remains illustrative. The graph screen calls standalone layout only for missing/invalid coordinates; commit already requests layout.
+- SlideScannerActivity presigns, uploads and extracts images or PDFs. It opens ExtractionReviewActivity using subject and scan IDs. The review screen fetches the saved preview, validates the IDs and displays concepts, edges and source text.
+- SubjectsFragment loads active previews separately from completed scans. A preview row reopens the same server draft. Back leaves the draft available until expiry. Explicit discard deletes the scan after confirmation.
+- Confirm sends only `{"scan_id":7}` to `POST /subjects/{subject_id}/graph/commit`. The backend merges its saved preview. The screen handles unavailable or expired drafts. Local node edits are outside this contract.
+- Completed scans use bounded image or PDF thumbnails and a signed URL for document detail. The graph uses server positions with a layout fallback. The Home mini graph still uses sample data.
+- Earlier device testing stopped at HTTP 503 during presign. The current preview, confirmation and automatic generation flow still needs end-to-end Android verification.
 
 ## Remote-only / TIMESTAMPTZ migration — 13 December 2026
 
@@ -79,15 +69,18 @@
 - DateTimeUtils strictly parses UTC ISO timestamps with three fractional digits and Z, serializes canonically, and formats with explicit display zone/locale. JsonHelper maps malformed/missing/wrong-type timestamps to the existing MALFORMED_RESPONSE path. Explicit nullable timestamps stay null.
 - Auth nested user responses are validated by UserProfileDto. Subject/flashcard creation now accepts the contracted 201 CREATED code. No server-controlled timestamp is sent in requests.
 - No SQLite helper, DAO, schema, migrations, database dependencies or offline database synchronization existed in this checkout. Retired the obsolete local schema/pattern documentation; no user databases/files were deleted.
-- Keystore sessions, explicit guest preference, onboarding/theme/language/settings, account-scoped profile display cache, selected images and avatar staging remain intact.
-- Profile/review analytics no longer initialize authenticated metrics from sample values. Review day history/concept due-card previews are guest-only; remote users use the schedule action for server due flashcards. The static memory curve is explicitly illustrative. Offline-sync copy no longer claims a completed sync.
-- API_CONTRACT.md had user changes before this task and was not edited by the agent. ADR-012 records the user-approved architecture. Backend ORM/schema/migrations are unavailable in this Android repository; table reference notes are not deployed DDL evidence.
+- Keystore sessions, onboarding/theme/language/settings, account-scoped profile display cache, selected images and avatar staging remain intact.
+- Profile and review analytics load authenticated metrics from the backend. Review loads due flashcards separately from concept analytics.
+- ADR-012 records the remote-only architecture. The Android checkout contains reference notes for backend tables. Verify deployment separately.
 
 ## Figma Screens 02
 
 - Password reset uses the active authentication design's new-password labels and action text. Debug assembly and JVM unit tests passed.
 
 ## Verification
+- On master cdf908d, `:app:testDebugUnitTest` passed all 116 JVM tests with no skips. A temporary ASCII drive mapping to this checkout avoided the Windows classpath issue. The current Android UI and live backend flow were not exercised in this check.
+
+### Earlier verification
 - On 19 December, a cold boot restored Package Manager on Pixel_7. The parent `start.bat` now checks that Package Manager responds before building. The launcher built and installed with `adb install -r`, opened LearnGraph to MainActivity, and both Backend and AI health endpoints returned HTTP 200.
 - assembleDebug, testDebugUnitTest (54 tests, zero failures), lintDebug and assembleDebugAndroidTest passed with Android Studio full JDK 25. Initial build attempts failed because Gradle selected the VS Code JRE lacking jlink; setting JAVA_HOME to Android Studio jbr resolved this without project JVM changes.
 - Lint: zero errors; 70 warnings across existing layout/style, locale, resource and dependency advisories. No checks were disabled.
@@ -102,18 +95,28 @@
 
 - Review surfaces the backend due flashcard queue and starts the existing SM-2 session directly. Debug assembly and JVM unit tests passed.
 
+## Flashcard integration
+
+Source check against Android master cdf908d, LTUD-BE 7f2c1f2 and LTUD-AI 68638ee. Backend deployment and end-to-end Android behavior remain unverified.
+
+- Android currently calls manual create, list, due and submit through FlashcardRepository. FlashcardDto does not yet expose subject_name, node_title or source_type. Review submission sends quality alone.
+- The scan confirmation body matches the Flask PREVIEW contract. The worker can run after a successful commit with new nodes. The Android success handler closes review without consuming flashcard_generation.
+- ReviewAnalyticsFragment requests up to 50 due cards, previews up to three fronts and opens SpacedReviewSessionDialog. At the page limit the badge shows a lower bound. Profile stores its reminder toggle in AppPreferences.
+- Still pending in Android are commit-specific progress, node and job filters, AI preview and batch save, single-card detail, edit and delete, review overview, event history, backend reminder settings and request IDs for safe retries. Existing due/list calls can return saved automatic cards.
+- See [the API handoff](API_CONTRACT.md#automatic-cards-after-graph-commit) for request shapes and status handling.
+
 ## Implemented integration boundaries
 - AuthRepository owns async auth, OTP/recovery, encrypted session restore, single-flight refresh, authorized requests and logout.
 - ProfileRepository: GET/PUT /users/me; SubjectRepository: list/detail/create/update/delete; FlashcardRepository: create/list/due/submit review; AnalyticsRepository: overview and search.
 - Home/Subjects/Profile/Review UI consumes those repositories. ApiClient preserves the six-field envelope, status/code errors, base path and auth headers.
-- GraphRepository now wraps presign, image/PDF extraction, graph commit/read/layout, and scan detail/delete. Scanner streams content URIs to R2 with the returned Content-Type and no JWT; review explicitly approves the extraction before commit. Subjects tabs read scans from the graph response; graph canvas maps persisted nodes and edges.
+- GraphRepository wraps presign, image/PDF extraction, subject preview list and detail, graph commit/read/layout, and scan detail/delete. Scanner streams content URIs to R2 with the returned Content-Type and no JWT; review explicitly approves the extraction before commit. Subjects tabs read scans from the graph response; graph canvas maps persisted nodes and edges.
 - SubjectGraphDto retains normalized 3D positions and projects them to 2D with x′ = clamp(x + 0.15(z − 0.5)), y′ = clamp(y − 0.15(z − 0.5)); invalid/missing coordinates fall through to the existing canvas layout engine.
 - Backend owns scheduling, due selection, analytics and UTC-day streaks. Numeric TTL seconds, review interval days, durations, IDs, counters and monotonic deadlines remain numeric.
 
 ## Partial or blocked functionality
-- Scanner upload/extraction, graph read/commit and scan management now have public endpoints. The standalone layout endpoint is used as a display fallback for incomplete graph coordinates; normal commit already recomputes layout. Diagnostics/grading, tutor/micro-session persistence, PDF export and guest-to-account merge still lack suitable public endpoints.
+- Diagnostics, grading, tutor and study sessions need separate client verification. PDF export remains a preview action.
 - Avatar files remain local selections; no upload endpoint is defined.
-- Review calendar day history and concept due-card details are not returned by the current analytics endpoint; no fake history is generated for authenticated users.
+- The current queue uses `/reviews/due`. For future calendar counts and event history use `/reviews/overview` and `/reviews/history`.
 - Existing release base URL/environment, notification delivery and other UI-only actions require their own implementation/verification. Preserve existing visuals and settings; do not invent APIs.
 
 ## Updating this snapshot
