@@ -1,16 +1,20 @@
 package com.example.ltud.feature.auth;
 
+import android.content.res.Configuration;
+import android.os.Bundle;
 import android.text.SpannableString;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ArrayAdapter;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
 import com.example.ltud.core.base.BaseActivity;
+import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.core.ui.PasswordVisibilityHelper;
 import com.example.ltud.core.ui.SimpleTextWatcher;
@@ -23,9 +27,12 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 public final class RegisterActivity extends BaseActivity<ActivityRegisterBinding> {
+    private static final String STATE_SELECTED_UNIVERSITY = "selected_university";
+
     private static final class InputField {
         final TextInputLayout layout;
         final View focusTarget;
@@ -42,6 +49,7 @@ public final class RegisterActivity extends BaseActivity<ActivityRegisterBinding
     private AuthFlowState authFlowState;
     private AuthActionViewModel authViewModel;
     private AuthActionObserver actionObserver;
+    private final Map<String, String> universityNamesByLabel = new HashMap<>();
 
     @NonNull
     @Override
@@ -97,24 +105,50 @@ public final class RegisterActivity extends BaseActivity<ActivityRegisterBinding
     }
 
     private void setupUniversityDropdown() {
-        ActivityRegisterBinding binding = getBinding();
-        String[] options = getResources().getStringArray(R.array.auth_university_options);
+        String[] labels = getResources().getStringArray(R.array.auth_university_options);
+        Configuration vietnamese = new Configuration(getResources().getConfiguration());
+        vietnamese.setLocale(Locale.forLanguageTag(AppPreferences.LANGUAGE_VI));
+        // Both locale arrays follow the source workbook order. Send the source name to the API.
+        String[] names = createConfigurationContext(vietnamese).getResources()
+                .getStringArray(R.array.auth_university_options);
+        for (int index = 0; index < labels.length; index++) {
+            universityNamesByLabel.put(labels[index], names[index]);
+        }
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 this,
-                android.R.layout.simple_dropdown_item_1line,
-                options
+                R.layout.item_register_university,
+                labels
         );
-        binding.actvRegisterUniversity.setAdapter(adapter);
-        binding.actvRegisterUniversity.setOnItemClickListener((parent, view, position, id) -> {
-            if (isCustomInputOption(position, options.length)) {
-                binding.actvRegisterUniversity.setText("", false);
-                binding.actvRegisterUniversity.requestFocus();
-            }
-        });
+        getBinding().actvRegisterUniversity.setAdapter(adapter);
     }
 
-    private static boolean isCustomInputOption(int position, int totalOptions) {
-        return position == totalOptions - 1;
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        String label = FormValidator.getTrimmedText(getBinding().actvRegisterUniversity);
+        outState.putString(STATE_SELECTED_UNIVERSITY, universityNamesByLabel.get(label));
+    }
+
+    @Override
+    protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
+        super.onRestoreInstanceState(savedInstanceState);
+        String name = savedInstanceState.getString(STATE_SELECTED_UNIVERSITY);
+        if (name == null) {
+            return;
+        }
+        for (Map.Entry<String, String> option : universityNamesByLabel.entrySet()) {
+            if (name.equals(option.getValue())) {
+                getBinding().actvRegisterUniversity.setText(option.getKey(), false);
+                return;
+            }
+        }
+    }
+
+    @Nullable
+    private String readUniversity() {
+        String label = FormValidator.getTrimmedText(getBinding().actvRegisterUniversity);
+        return AuthFormValidator.normalizeOptionalProfileField(
+                universityNamesByLabel.getOrDefault(label, label));
     }
 
     @Override
@@ -182,8 +216,7 @@ public final class RegisterActivity extends BaseActivity<ActivityRegisterBinding
                 FormValidator.getTrimmedText(binding.edtRegisterEmail),
                 FormValidator.getRawText(binding.edtRegisterPassword),
                 FormValidator.getRawText(binding.edtRegisterConfirm),
-                AuthFormValidator.normalizeOptionalProfileField(
-                        FormValidator.getRawText(binding.actvRegisterUniversity)),
+                readUniversity(),
                 AuthFormValidator.normalizeOptionalProfileField(
                         FormValidator.getRawText(binding.edtRegisterMajor)),
                 binding.checkRegisterTerms.isChecked()

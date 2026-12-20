@@ -95,12 +95,355 @@
     <string name="auth_major_label">Major</string>
     <string name="auth_major_hint">Enter major (optional)</string>
     <string name="auth_error_profile_field_too_long">Maximum 255 characters</string>
+    <!-- Keep this catalog in the same workbook order in both locales. -->
     <string-array name="auth_university_options">
-        <item>HUST</item>
-        <item>UET</item>
-        <item>HCMUS</item>
-        <item>NEU</item>
-        <item>Other (Custom)</item>
+        <item>Hanoi University of Science and Technology</item>
+        <item>Hue University</item>
+        <item>The University of Danang</item>
+        <item>Vietnam National University, Hanoi</item>
+        <item>Thai Nguyen University</item>
+        <item>Vietnam National University, Ho Chi Minh City</item>
+        <item>National Economics University</item>
+        <item>Hanoi University of Industry</item>
+        <item>Duy Tan University</item>
+        <item>University of Economics Ho Chi Minh City</item>
+        <item>Thanh Hoa University of Culture, Sports and Tourism</item>
+        <item>Academy of Finance – Hung Yen Campus</item>
+        <item>University of Foreign Language Studies, The University of Danang</item>
+        <item>University of Science and Technology, The University of Danang</item>
+        <item>University of Economics, The University of Danang</item>
+        <item>University of Science and Education, The University of Danang</item>
+        <item>University of Technology and Education, The University of Danang</item>
+        <item>Vietnam-Korea University of Information and Communications Technology, The University of Danang</item>
+        <item>VNU University of Economics and Business</item>
+        <item>VNU University of Languages and International Studies</item>
+        <item>VNU University of Engineering and Technology</item>
+        <item>VNU University of Education</item>
+        <item>University of Social Sciences and Humanities, VNU Hanoi</item>
+        <item>University of Economics and Business Administration, Thai Nguyen University</item>
+        <item>University of Agriculture and Forestry, Thai Nguyen University</item>
+        <item>University of Medicine and Pharmacy, Thai Nguyen University</item>
+        <item>University of Sciences, Thai Nguyen University</item>
+        <item>Buon Ma Thuot Medical University</item>
+        <item>Thang Long University</item>
+        <item>Vietnam National University of Forestry</item>
+        <item>Ho Chi Minh University of Banking</item>
+        <item>RMIT University Vietnam</item>
+        <item>Bac Ninh Sport University of Viet Nam</item>
+        <item>VinUniversity</item>
+        <item>Hanoi University of Civil Engineering</item>
+        <item>Vinh Medical University</item>
+        <item>University of Foreign Languages and International Studies, Hue University</item>
+        <item>University of Economics, Hue University</item>
+        <item>University of Agriculture and Forestry, Hue University</item>
+        <item>University of Education, Hue University</item>
+        <item>University of Sciences, Hue University</item>
+        <item>University of Medicine and Pharmacy, Hue University</item>
+        <item>University of Finance - Marketing – Quang Ngai Campus</item>
+        <item>International University, VNU-HCM</item>
+        <item>University of Social Sciences and Humanities, VNU-HCM</item>
+        <item>The American University in Vietnam</item>
+        <item>British University Vietnam</item>
+        <item>Ba Ria – Vung Tau University</item>
+        <item>Hanoi University of Industry and Trade</item>
+        <item>CMC University</item>
+        <item>Dong A University</item>
+        <item>Binh Duong University</item>
+        <item>Bac Giang Agriculture and Forestry University</item>
+        <item>Bac Ha International University</item>
+        <item>Dong Nai Technology University</item>
+        <item>Mekong University</item>
+        <item>University of Technology and Management</item>
+        <item>Ho Chi Minh City University of Industry and Trade</item>
+        <item>Industrial University of Vinh</item>
+        <item>East Asia University of Technology</item>
+        <item>Thanh Dong University</item>
+        <item>Electric Power University</item>
+        <item>Quang Ninh University of Industry</item>
+        <item>Dai Nam University</item>
+        <item>Dong Do University</item>
+        <item>Ha Hoa Tien University</item>
+        <item>Hung Vuong University of Ho Chi Minh City</item>
+        <item>Binh Duong Economics and Technology University</item>
+        <item>Ho Chi Minh City University of Technology (HUTECH)</item>
+        <item>Hanoi University of Pharmacy</item>
+        <item>University of Economics - Technology for Industries</item>
+        <item>Vietnam Procuratorate University</item>
+        <item>University of Hai Duong</item>
+        <item>Hai Duong Medical Technical University</item>
+        <item>Long An University of Economics and Industry</item>
+        <item>Lac Hong University</item>
+        <item>University of Labour and Social Affairs</item>
+        <item>University of Finance - Marketing</item>
+        <item>Hanoi University of Natural Resources and Environment</item>
+        <item>Nam Can Tho University</item>
+        <item>Ho Chi Minh City University of Foreign Languages and Information Technology</item>
+        <item>Hanoi University of Home Affairs</item>
+        <item>Phan Chau Trinh University</item>
+        <item>Phuong Dong University</item>
+        <item>Pham Van Dong University</item>
+        <item>University of Phan Thiet</item>
+        <item>Phu Xuan University</item>
+        <item>Hanoi University of Business and Technology</item>
+        <item>Quy Nhon University</item>
+        <item>Quang Trung University</item>
+        <item>Quang Nam University</item>
+        <item>Ho Chi Minh City University of Theatre and Cinema</item>
+        <item>Saigon Technology University</item>
+        <item>Thai Binh University</item>
+        <item>Tay Do University</item>
+        <item>Ho Chi Minh City University of Natural Resources and Environment</item>
+        <item>Ton Duc Thang University</item>
+        <item>Luong The Vinh University</item>
+        <item>Thai Nguyen University of Economics and Technology</item>
+        <item>Van Hien University</item>
+        <item>Van Lang University</item>
+        <item>Trung Vuong University</item>
+        <item>Van Xuan University of Technology</item>
+        <item>Yersin University of Dalat</item>
+        <item>Eastern International University</item>
+        <item>Victoria Hoa Binh University</item>
+        <item>Hanoi Financial and Banking University</item>
+        <item>FPT University</item>
+        <item>Fulbright University Vietnam</item>
+        <item>Gia Dinh University</item>
+        <item>University of Transport and Communications</item>
+        <item>University of Transport Technology</item>
+        <item>Vietnam Maritime University</item>
+        <item>Hong Bang International University</item>
+        <item>Ha Long University</item>
+        <item>Hanoi Metropolitan University</item>
+        <item>Haiphong University of Management and Technology</item>
+        <item>Hoa Sen University</item>
+        <item>Intracom University</item>
+        <item>Industrial University of Ho Chi Minh City</item>
+        <item>Can Tho University of Technology</item>
+        <item>University of Science and Technology of Hanoi</item>
+        <item>Hanoi Architectural University</item>
+        <item>Danang Architecture University</item>
+        <item>University of Architecture Ho Chi Minh City</item>
+        <item>Nguyen Hue University</item>
+        <item>Trade Union University</item>
+        <item>Hanoi Law University</item>
+        <item>Ho Chi Minh City University of Law</item>
+        <item>Ho Chi Minh City Open University</item>
+        <item>Hanoi University of Mining and Geology</item>
+        <item>Hanoi Open University</item>
+        <item>Mien Dong Innovative Technology University</item>
+        <item>University of Arts and Design</item>
+        <item>Vietnam University of Fine Arts</item>
+        <item>Ho Chi Minh City University of Fine Arts</item>
+        <item>Mien Tay Construction University</item>
+        <item>Nghe An University</item>
+        <item>Hanoi University</item>
+        <item>Nong Lam University, Ho Chi Minh City</item>
+        <item>Foreign Trade University</item>
+        <item>Nguyen Tat Thanh University</item>
+        <item>Nguyen Trai University</item>
+        <item>Phenikaa University</item>
+        <item>PetroVietnam University</item>
+        <item>Sao Do University</item>
+        <item>Saigon University</item>
+        <item>The Saigon International University</item>
+        <item>Hanoi Academy of Theatre and Cinema</item>
+        <item>Hung Yen University of Technology and Engineering</item>
+        <item>Nam Dinh University of Technology Education</item>
+        <item>Vinh University of Technology and Engineering</item>
+        <item>Hanoi National University of Education</item>
+        <item>Ho Chi Minh City University of Education</item>
+        <item>Hanoi Pedagogical University 2</item>
+        <item>Ho Chi Minh City University of Physical Education and Sports</item>
+        <item>Victoria Pacific University</item>
+        <item>Can Tho University</item>
+        <item>Thanh Do University</item>
+        <item>Hanoi University of Physical Education and Sports</item>
+        <item>Dalat University</item>
+        <item>Thu Dau Mot University</item>
+        <item>University of Sport Ho Chi Minh City</item>
+        <item>Vinh University</item>
+        <item>Tokyo Human Health Sciences University Vietnam</item>
+        <item>Hung Vuong University</item>
+        <item>Kien Giang University</item>
+        <item>Thuyloi University</item>
+        <item>Thuongmai University</item>
+        <item>Nha Trang University</item>
+        <item>Tay Bac University</item>
+        <item>Danang Sport University</item>
+        <item>Tan Tao University</item>
+        <item>Pham Ngoc Thach University of Medicine</item>
+        <item>Ho Chi Minh City University of Economics and Finance</item>
+        <item>Kinh Bac University</item>
+        <item>University of Management and Technology Ho Chi Minh City</item>
+        <item>Ho Chi Minh City University of Technology and Engineering</item>
+        <item>University of Transport Ho Chi Minh City</item>
+        <item>Vietnamese-German University</item>
+        <item>Viet-Hung Industrial University</item>
+        <item>Hanoi University of Culture</item>
+        <item>Ho Chi Minh City University of Culture</item>
+        <item>Vinh Long University of Technology and Engineering</item>
+        <item>Vo Truong Toan University</item>
+        <item>Viet Tri University of Industry</item>
+        <item>Mien Trung University of Civil Engineering</item>
+        <item>Can Tho University of Medicine and Pharmacy</item>
+        <item>Nam Dinh University of Nursing</item>
+        <item>Da Nang University of Medical Technology and Pharmacy</item>
+        <item>University of Medicine and Pharmacy at Ho Chi Minh City</item>
+        <item>Hanoi Medical University</item>
+        <item>Hai Phong University of Medicine and Pharmacy</item>
+        <item>Thai Binh University of Medicine and Pharmacy</item>
+        <item>Hanoi University of Public Health</item>
+        <item>University of Education, Thai Nguyen University</item>
+        <item>University of Arts, Hue University</item>
+        <item>An Giang University, VNU-HCM</item>
+        <item>Bac Lieu University</item>
+        <item>Hoa Lu University</item>
+        <item>Dong Nai University</item>
+        <item>Phu Yen University</item>
+        <item>Quang Binh University</item>
+        <item>Tra Vinh University</item>
+        <item>National University of Art Education</item>
+        <item>Hong Duc University</item>
+        <item>Ha Tinh University</item>
+        <item>Hai Phong University</item>
+        <item>Tan Trao University</item>
+        <item>Tien Giang University</item>
+        <item>Tay Nguyen University</item>
+        <item>Khanh Hoa University</item>
+        <item>VNU University of Science</item>
+        <item>VNU University of Medicine and Pharmacy</item>
+        <item>University of Technology, Thai Nguyen University</item>
+        <item>University of Law, Hue University</item>
+        <item>Dong Thap University</item>
+        <item>Chemical Defense Officer School</item>
+        <item>Tran Quoc Tuan University</item>
+        <item>Vietnam Japan University, VNU Hanoi</item>
+        <item>University of Information and Communication Technology, Thai Nguyen University</item>
+        <item>Ho Chi Minh City University of Technology, VNU-HCM</item>
+        <item>University of Information Technology, VNU-HCM</item>
+        <item>University of Economics and Law, VNU-HCM</item>
+        <item>University of Science, VNU-HCM</item>
+        <item>Vietnam Academy of Dance</item>
+        <item>Posts and Telecommunications Institute of Technology</item>
+        <item>People\'s Police Academy</item>
+        <item>Academy of Journalism and Communication</item>
+        <item>Academy of Public Administration and Governance</item>
+        <item>Academy of Policy and Development</item>
+        <item>Vietnam Aviation Academy</item>
+        <item>Graduate University of Science and Technology</item>
+        <item>Diplomatic Academy of Vietnam</item>
+        <item>Vietnam Court Academy</item>
+        <item>Vietnam Youth Academy</item>
+        <item>Hue Academy of Music</item>
+        <item>Ho Chi Minh City Cadre Academy</item>
+        <item>Vietnam Academy for Ethnic Minorities</item>
+        <item>Vietnam National University of Agriculture</item>
+        <item>National Academy of Education Management</item>
+        <item>Graduate Academy of Social Sciences</item>
+        <item>Vietnam University of Traditional Medicine</item>
+        <item>Banking Academy of Vietnam</item>
+        <item>Vietnam National Academy of Music</item>
+        <item>Air Defence and Air Force Academy</item>
+        <item>Academy of Finance</item>
+        <item>Vietnam Women\'s Academy</item>
+        <item>VN-UK Institute for Research and Executive Education, The University of Danang</item>
+        <item>International Francophone Institute, VNU Hanoi</item>
+        <item>Ho Chi Minh City Conservatory of Music</item>
+        <item>School of Engineering and Technology, Hue University</item>
+        <item>International School, Hue University</item>
+        <item>Thai Nguyen University – Lao Cai Campus</item>
+        <item>Academy of Cryptography Techniques – Ho Chi Minh City Campus</item>
+        <item>Border Guard Academy</item>
+        <item>Posts and Telecommunications Institute of Technology – Ho Chi Minh City Campus</item>
+        <item>Academy of Public Administration and Governance – Ho Chi Minh City Campus</item>
+        <item>Vietnam Youth Academy – Ho Chi Minh City Campus</item>
+        <item>International Academy</item>
+        <item>People\'s Security Academy</item>
+        <item>Political Academy</item>
+        <item>People\'s Public Security Political Academy</item>
+        <item>Academy of Politics Region I</item>
+        <item>Military Logistics Academy</item>
+        <item>Army Academy</item>
+        <item>Vietnam Naval Academy</item>
+        <item>Vietnam National Defence Academy</item>
+        <item>Ho Chi Minh National Academy of Politics</item>
+        <item>Academy of Cryptography Techniques</item>
+        <item>Military Technical Academy</item>
+        <item>Military Science Academy</item>
+        <item>Vietnam Military Medical University</item>
+        <item>School of Medicine and Pharmacy, The University of Danang</item>
+        <item>University of Law, VNU Hanoi</item>
+        <item>VNU International School</item>
+        <item>Hanoi Medical University – Thanh Hoa Campus</item>
+        <item>Ho Chi Minh City University of Law – Quang Tri Campus</item>
+        <item>Hanoi University of Home Affairs – Ho Chi Minh City Campus</item>
+        <item>Hanoi University of Home Affairs – Quang Nam Campus</item>
+        <item>International School, Thai Nguyen University</item>
+        <item>FPT University – Can Tho Campus</item>
+        <item>FPT University – Da Nang Campus</item>
+        <item>FPT University – Binh Dinh Campus</item>
+        <item>FPT University – Ho Chi Minh City Campus</item>
+        <item>Hanoi National University of Education – Ha Nam Campus</item>
+        <item>University of Economics Ho Chi Minh City – Vinh Long Campus</item>
+        <item>Industrial University of Ho Chi Minh City – Quang Ngai Campus</item>
+        <item>Ho Chi Minh City University of Education – Gia Lai Campus</item>
+        <item>Ho Chi Minh City University of Education – Long An Campus</item>
+        <item>Mien Trung University of Civil Engineering – Da Nang Campus</item>
+        <item>Nong Lam University, Ho Chi Minh City – Gia Lai Campus</item>
+        <item>Nong Lam University, Ho Chi Minh City – Ninh Thuan Campus</item>
+        <item>Vietnam National University of Forestry – Gia Lai Campus</item>
+        <item>Vietnam National University of Forestry – Dong Nai Campus</item>
+        <item>Dong A University – Dak Lak Campus</item>
+        <item>Thuyloi University – Binh Duong Campus</item>
+        <item>Faculty of Physical Education, Hue University</item>
+        <item>University of Transport Technology – Hanoi Campus</item>
+        <item>University of Labour and Social Affairs – Southern Campus II</item>
+        <item>University of Labour and Social Affairs – Son Tay Campus</item>
+        <item>Vietnam Procuratorate University – Ho Chi Minh City Campus</item>
+        <item>University of Finance - Marketing – Dong Nai Campus</item>
+        <item>University of Finance - Marketing – Hue Campus</item>
+        <item>Hanoi University of Civil Engineering – Ho Chi Minh City Campus</item>
+        <item>Ton Duc Thang University – Khanh Hoa Campus</item>
+        <item>People\'s Security University</item>
+        <item>People\'s Police University</item>
+        <item>Academy of Security Engineering and Technology</item>
+        <item>Political Officer University</item>
+        <item>University of Fire Prevention and Fighting</item>
+        <item>Military College of Arts &amp; Culture</item>
+        <item>Military College of Arts &amp; Culture – Southern Campus II</item>
+        <item>University of Fire Prevention and Fighting – Dong Nai Campus</item>
+        <item>School of Hospitality and Tourism, Hue University</item>
+        <item>VNU School of Interdisciplinary Sciences and Arts</item>
+        <item>Special Forces Officer School</item>
+        <item>Air Force Officer School</item>
+        <item>Artillery Officer School</item>
+        <item>Ngo Quyen University</item>
+        <item>Tank and Armoured Officer School</item>
+        <item>Telecommunications University</item>
+        <item>Tran Dai Nghia University</item>
+        <item>Institute for Excellence in Education and Research, Thai Nguyen University</item>
+        <item>Thai Nguyen University – Dien Bien Campus</item>
+        <item>Academy of Policy and Development – Da Nang Campus</item>
+        <item>Academy of Policy and Development – Bac Ninh Campus</item>
+        <item>The University of Danang – Kon Tum Campus</item>
+        <item>VNU School of Business and Management</item>
+        <item>Foreign Trade University – Quang Ninh Campus</item>
+        <item>Foreign Trade University – Southern Campus</item>
+        <item>University of Transport and Communications – Ho Chi Minh City Campus</item>
+        <item>School of Foreign Languages, Thai Nguyen University</item>
+        <item>Thai Nguyen University – Ha Giang Campus</item>
+        <item>RMIT University Vietnam – Hanoi City Campus</item>
+        <item>RMIT University Vietnam – Saigon South Campus</item>
+        <item>Hue University – Quang Tri Campus</item>
+        <item>University of Transport Technology – Thai Nguyen Training Centre</item>
+        <item>Banking Academy of Vietnam – Bac Ninh Campus</item>
+        <item>Banking Academy of Vietnam – Phu Yen Campus</item>
+        <item>Academy of Finance – Ho Chi Minh City Campus</item>
+        <item>Binh Duong University – Ca Mau Campus</item>
+        <item>Vietnam Women\'s Academy – Ho Chi Minh City Campus</item>
+        <item>Vietnam National University, Ho Chi Minh City – Ben Tre Campus</item>
+        <item>University of Health Sciences, VNU-HCM</item>
+        <item>Hanoi Law University – Dak Lak Campus</item>
+        <item>Sao Do University – Hanoi Campus</item>
     </string-array>
     <string name="auth_confirm_password_label">Confirm Password</string>
     <string name="auth_confirm_password_hint">Re-enter password</string>

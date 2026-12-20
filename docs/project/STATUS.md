@@ -5,6 +5,11 @@
 - Figma uses Light and Dark semantic modes. All 49 product frames across four pages were checked in Dark mode. The onboarding glow and Settings switch were visually verified through Figma MCP.
 - Android night resources use graphite surfaces, lavender primary actions and distinct mastery colors. The onboarding graphic and checked switch follow the dark palette. Debug assembly and JVM tests passed. Static checks covered 54 foreground/background pairs. Device rendering remains unverified.
 
+## Registration university selector
+
+- Registration offers 347 Vietnamese higher-education institutions from the workbook's `Tên đơn vị` column. The picker displays Vietnamese or English with the app locale and keeps optional custom entry. Selecting a school sends its Vietnamese workbook name through the existing `university` field.
+- Debug assembly and JVM tests passed. A targeted instrumented test on emulator-5554 verified the catalog and preservation of the selected university after switching the app language.
+
 ## Figma Screens 01
 
 - The onboarding and auth headers include a light/dark action beside the language switch. Android saves the theme through the same helper as Settings. Placement was checked in both Figma sections. Debug assembly and JVM tests passed. Device interaction was not tested.

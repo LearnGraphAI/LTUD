@@ -95,12 +95,355 @@
     <string name="auth_major_label">Chuyên ngành</string>
     <string name="auth_major_hint">Nhập chuyên ngành (không bắt buộc)</string>
     <string name="auth_error_profile_field_too_long">Tối đa 255 ký tự</string>
+    <!-- Keep this catalog in the same workbook order in both locales. -->
     <string-array name="auth_university_options">
-        <item>ĐH Bách Khoa</item>
-        <item>ĐH Công nghệ</item>
-        <item>ĐH Khoa học Tự nhiên</item>
-        <item>ĐH Kinh tế Quốc dân</item>
-        <item>Khác (Tự nhập)</item>
+        <item>ĐẠI HỌC BÁCH KHOA HÀ NỘI</item>
+        <item>ĐẠI HỌC HUẾ</item>
+        <item>ĐẠI HỌC ĐÀ NẴNG</item>
+        <item>ĐẠI HỌC QUỐC GIA HÀ NỘI</item>
+        <item>ĐẠI HỌC THÁI NGUYÊN</item>
+        <item>ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH</item>
+        <item>ĐẠI HỌC KINH TẾ QUỐC DÂN</item>
+        <item>ĐẠI HỌC CÔNG NGHIỆP HÀ NỘI</item>
+        <item>ĐẠI HỌC DUY TÂN</item>
+        <item>ĐẠI HỌC KINH TẾ TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC VĂN HÓA, THỂ THAO VÀ DU LỊCH THANH HÓA</item>
+        <item>Phân hiệu Học viện Tài chính tại tỉnh Hưng Yên</item>
+        <item>TRƯỜNG ĐẠI HỌC NGOẠI NGỮ (ĐẠI HỌC ĐÀ NẴNG)</item>
+        <item>TRƯỜNG ĐẠI HỌC BÁCH KHOA (ĐẠI HỌC ĐÀ NẴNG)</item>
+        <item>TRƯỜNG ĐẠI HỌC KINH TẾ (ĐẠI HỌC ĐÀ NẴNG)</item>
+        <item>TRƯỜNG ĐẠI HỌC SƯ PHẠM (ĐẠI HỌC ĐÀ NẴNG)</item>
+        <item>TRƯỜNG ĐẠI HỌC SƯ PHẠM KỸ THUẬT (ĐẠI HỌC ĐÀ NẴNG)</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG VIỆT HÀN (ĐẠI HỌC ĐÀ NẴNG)</item>
+        <item>TRƯỜNG ĐẠI HỌC KINH TẾ (ĐẠI HỌC QUỐC GIA HÀ NỘI)</item>
+        <item>TRƯỜNG ĐẠI HỌC NGOẠI NGỮ (ĐẠI HỌC QUỐC GIA HÀ NỘI)</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ (ĐẠI HỌC QUỐC GIA HÀ NỘI)</item>
+        <item>TRƯỜNG ĐẠI HỌC GIÁO DỤC (ĐẠI HỌC QUỐC GIA HÀ NỘI)</item>
+        <item>TRƯỜNG ĐẠI HỌC KHOA HỌC XÃ HỘI VÀ NHÂN VĂN (ĐẠI HỌC QUỐC GIA HÀ NỘI)</item>
+        <item>TRƯỜNG ĐẠI HỌC KINH TẾ VÀ QUẢN TRỊ KINH DOANH (ĐẠI HỌC THÁI NGUYÊN)</item>
+        <item>TRƯỜNG ĐẠI HỌC NÔNG LÂM (ĐẠI HỌC THÁI NGUYÊN)</item>
+        <item>TRƯỜNG ĐẠI HỌC Y DƯỢC (ĐẠI HỌC THÁI NGUYÊN)</item>
+        <item>TRƯỜNG ĐẠI HỌC KHOA HỌC (ĐẠI HỌC THÁI NGUYÊN)</item>
+        <item>TRƯỜNG ĐẠI HỌC Y DƯỢC BUÔN MA THUỘT</item>
+        <item>TRƯỜNG ĐẠI HỌC THĂNG LONG</item>
+        <item>TRƯỜNG ĐẠI HỌC LÂM NGHIỆP</item>
+        <item>TRƯỜNG ĐẠI HỌC NGÂN HÀNG TP. HỒ CHÍ MINH</item>
+        <item>ĐẠI HỌC RMIT VIỆT NAM</item>
+        <item>TRƯỜNG ĐẠI HỌC THỂ DỤC THỂ THAO BẮC NINH</item>
+        <item>TRƯỜNG ĐẠI HỌC VINUNI</item>
+        <item>TRƯỜNG ĐẠI HỌC XÂY DỰNG HÀ NỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC Y KHOA VINH</item>
+        <item>TRƯỜNG ĐẠI HỌC NGOẠI NGỮ, ĐẠI HỌC HUẾ</item>
+        <item>TRƯỜNG ĐẠI HỌC KINH TẾ, ĐẠI HỌC HUẾ</item>
+        <item>TRƯỜNG ĐẠI HỌC NÔNG LÂM, ĐẠI HỌC HUẾ</item>
+        <item>TRƯỜNG ĐẠI HỌC SƯ PHẠM, ĐẠI HỌC HUẾ</item>
+        <item>TRƯỜNG ĐẠI HỌC KHOA HỌC, ĐẠI HỌC HUẾ</item>
+        <item>TRƯỜNG ĐẠI HỌC Y - DƯỢC, ĐẠI HỌC HUẾ</item>
+        <item>TRƯỜNG ĐẠI HỌC TÀI CHÍNH - MARKETING - Phân hiệu Quảng Ngãi</item>
+        <item>TRƯỜNG ĐẠI HỌC QUỐC TẾ (ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH)</item>
+        <item>TRƯỜNG ĐẠI HỌC KHOA HỌC XÃ HỘI VÀ NHÂN VĂN (ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH)</item>
+        <item>TRƯỜNG ĐẠI HỌC MỸ TẠI VIỆT NAM</item>
+        <item>TRƯỜNG ĐẠI HỌC ANH QUỐC - VIỆT NAM</item>
+        <item>TRƯỜNG ĐẠI HỌC BÀ RỊA - VŨNG TÀU</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP VÀ THƯƠNG MẠI HÀ NỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC CMC</item>
+        <item>TRƯỜNG ĐẠI HỌC ĐÔNG Á</item>
+        <item>TRƯỜNG ĐẠI HỌC BÌNH DƯƠNG</item>
+        <item>TRƯỜNG ĐẠI HỌC NÔNG LÂM BẮC GIANG</item>
+        <item>TRƯỜNG ĐẠI HỌC QUỐC TẾ BẮC HÀ</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ ĐỒNG NAI</item>
+        <item>TRƯỜNG ĐẠI HỌC CỬU LONG</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ VÀ QUẢN LÝ HỮU NGHỊ</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG THƯƠNG THÀNH PHỐ HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP VINH</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ ĐÔNG Á</item>
+        <item>TRƯỜNG ĐẠI HỌC THÀNH ĐÔNG</item>
+        <item>TRƯỜNG ĐẠI HỌC ĐIỆN LỰC</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP QUẢNG NINH</item>
+        <item>TRƯỜNG ĐẠI HỌC ĐẠI NAM</item>
+        <item>TRƯỜNG ĐẠI HỌC ĐÔNG ĐÔ</item>
+        <item>TRƯỜNG ĐẠI HỌC HÀ HOA TIÊN</item>
+        <item>TRƯỜNG ĐẠI HỌC HÙNG VƯƠNG TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC KINH TẾ - KỸ THUẬT BÌNH DƯƠNG</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC DƯỢC HÀ NỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC KINH TẾ - KỸ THUẬT CÔNG NGHIỆP</item>
+        <item>TRƯỜNG ĐẠI HỌC KIỂM SÁT</item>
+        <item>TRƯỜNG ĐẠI HỌC HẢI DƯƠNG</item>
+        <item>TRƯỜNG ĐẠI HỌC KỸ THUẬT Y TẾ HẢI DƯƠNG</item>
+        <item>TRƯỜNG ĐẠI HỌC KINH TẾ CÔNG NGHIỆP LONG AN</item>
+        <item>TRƯỜNG ĐẠI HỌC LẠC HỒNG</item>
+        <item>TRƯỜNG ĐẠI HỌC LAO ĐỘNG - XÃ HỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC TÀI CHÍNH - MARKETING</item>
+        <item>TRƯỜNG ĐẠI HỌC TÀI NGUYÊN VÀ MÔI TRƯỜNG HÀ NỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC NAM CẦN THƠ</item>
+        <item>TRƯỜNG ĐẠI HỌC NGOẠI NGỮ - TIN HỌC TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC NỘI VỤ</item>
+        <item>TRƯỜNG ĐẠI HỌC PHAN CHÂU TRINH</item>
+        <item>TRƯỜNG ĐẠI HỌC PHƯƠNG ĐÔNG</item>
+        <item>TRƯỜNG ĐẠI HỌC PHẠM VĂN ĐỒNG</item>
+        <item>TRƯỜNG ĐẠI HỌC PHAN THIẾT</item>
+        <item>TRƯỜNG ĐẠI HỌC PHÚ XUÂN</item>
+        <item>TRƯỜNG ĐẠI HỌC KINH DOANH VÀ CÔNG NGHỆ HÀ NỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC QUY NHƠN</item>
+        <item>TRƯỜNG ĐẠI HỌC QUANG TRUNG</item>
+        <item>TRƯỜNG ĐẠI HỌC QUẢNG NAM</item>
+        <item>TRƯỜNG ĐẠI HỌC SÂN KHẤU - ĐIỆN ẢNH THÀNH PHỐ HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ SÀI GÒN</item>
+        <item>TRƯỜNG ĐẠI HỌC THÁI BÌNH</item>
+        <item>TRƯỜNG ĐẠI HỌC TÂY ĐÔ</item>
+        <item>TRƯỜNG ĐẠI HỌC TÀI NGUYÊN VÀ MÔI TRƯỜNG TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC TÔN ĐỨC THẮNG</item>
+        <item>TRƯỜNG ĐẠI HỌC LƯƠNG THẾ VINH</item>
+        <item>TRƯỜNG ĐẠI HỌC KINH TẾ - CÔNG NGHỆ THÁI NGUYÊN</item>
+        <item>TRƯỜNG ĐẠI HỌC VĂN HIẾN</item>
+        <item>TRƯỜNG ĐẠI HỌC VĂN LANG</item>
+        <item>TRƯỜNG ĐẠI HỌC TRƯNG VƯƠNG</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ VẠN XUÂN</item>
+        <item>TRƯỜNG ĐẠI HỌC YERSIN ĐÀ LẠT</item>
+        <item>TRƯỜNG ĐẠI HỌC QUỐC TẾ MIỀN ĐÔNG</item>
+        <item>TRƯỜNG ĐẠI HỌC VICTORIA HÒA BÌNH</item>
+        <item>TRƯỜNG ĐẠI HỌC TÀI CHÍNH - NGÂN HÀNG HÀ NỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC FPT</item>
+        <item>TRƯỜNG ĐẠI HỌC FULBRIGHT VIỆT NAM</item>
+        <item>TRƯỜNG ĐẠI HỌC GIA ĐỊNH</item>
+        <item>TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ GIAO THÔNG VẬN TẢI</item>
+        <item>TRƯỜNG ĐẠI HỌC HÀNG HẢI VIỆT NAM</item>
+        <item>TRƯỜNG ĐẠI HỌC QUỐC TẾ HỒNG BÀNG</item>
+        <item>TRƯỜNG ĐẠI HỌC HẠ LONG</item>
+        <item>TRƯỜNG ĐẠI HỌC THỦ ĐÔ HÀ NỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC QUẢN LÝ VÀ CÔNG NGHỆ HẢI PHÒNG</item>
+        <item>TRƯỜNG ĐẠI HỌC HOA SEN</item>
+        <item>TRƯỜNG ĐẠI HỌC INTRACOM</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC KỸ THUẬT - CÔNG NGHỆ CẦN THƠ</item>
+        <item>TRƯỜNG ĐẠI HỌC KHOA HỌC VÀ CÔNG NGHỆ HÀ NỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC KIẾN TRÚC HÀ NỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC KIẾN TRÚC ĐÀ NẴNG</item>
+        <item>TRƯỜNG ĐẠI HỌC KIẾN TRÚC TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC NGUYỄN HUỆ</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG ĐOÀN</item>
+        <item>TRƯỜNG ĐẠI HỌC LUẬT HÀ NỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC LUẬT TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC MỞ TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC MỎ - ĐỊA CHẤT</item>
+        <item>TRƯỜNG ĐẠI HỌC MỞ HÀ NỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ MIỀN ĐÔNG</item>
+        <item>TRƯỜNG ĐẠI HỌC MỸ THUẬT CÔNG NGHIỆP</item>
+        <item>TRƯỜNG ĐẠI HỌC MỸ THUẬT VIỆT NAM</item>
+        <item>TRƯỜNG ĐẠI HỌC MỸ THUẬT TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC XÂY DỰNG MIỀN TÂY</item>
+        <item>TRƯỜNG ĐẠI HỌC NGHỆ AN</item>
+        <item>TRƯỜNG ĐẠI HỌC HÀ NỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC NÔNG LÂM TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC NGOẠI THƯƠNG</item>
+        <item>TRƯỜNG ĐẠI HỌC NGUYỄN TẤT THÀNH</item>
+        <item>TRƯỜNG ĐẠI HỌC NGUYỄN TRÃI</item>
+        <item>ĐẠI HỌC PHENIKAA</item>
+        <item>TRƯỜNG ĐẠI HỌC DẦU KHÍ VIỆT NAM</item>
+        <item>TRƯỜNG ĐẠI HỌC SAO ĐỎ</item>
+        <item>TRƯỜNG ĐẠI HỌC SÀI GÒN</item>
+        <item>TRƯỜNG ĐẠI HỌC TƯ THỤC QUỐC TẾ SÀI GÒN</item>
+        <item>TRƯỜNG ĐẠI HỌC SÂN KHẤU - ĐIỆN ẢNH HÀ NỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT HƯNG YÊN</item>
+        <item>TRƯỜNG ĐẠI HỌC SƯ PHẠM KỸ THUẬT NAM ĐỊNH</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT VINH</item>
+        <item>TRƯỜNG ĐẠI HỌC SƯ PHẠM HÀ NỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC SƯ PHẠM TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC SƯ PHẠM HÀ NỘI 2</item>
+        <item>TRƯỜNG ĐẠI HỌC SƯ PHẠM THỂ DỤC THỂ THAO TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC VICTORIA THÁI BÌNH DƯƠNG</item>
+        <item>ĐẠI HỌC CẦN THƠ</item>
+        <item>TRƯỜNG ĐẠI HỌC THÀNH ĐÔ</item>
+        <item>TRƯỜNG ĐẠI HỌC SƯ PHẠM THỂ DỤC THỂ THAO HÀ NỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC ĐÀ LẠT</item>
+        <item>TRƯỜNG ĐẠI HỌC THỦ DẦU MỘT</item>
+        <item>TRƯỜNG ĐẠI HỌC THỂ DỤC THỂ THAO TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC VINH</item>
+        <item>TRƯỜNG ĐẠI HỌC Y KHOA TOKYO VIỆT NAM</item>
+        <item>TRƯỜNG ĐẠI HỌC HÙNG VƯƠNG</item>
+        <item>TRƯỜNG ĐẠI HỌC KIÊN GIANG</item>
+        <item>TRƯỜNG ĐẠI HỌC THUỶ LỢI</item>
+        <item>TRƯỜNG ĐẠI HỌC THƯƠNG MẠI</item>
+        <item>TRƯỜNG ĐẠI HỌC NHA TRANG</item>
+        <item>TRƯỜNG ĐẠI HỌC TÂY BẮC</item>
+        <item>TRƯỜNG ĐẠI HỌC THỂ DỤC THỂ THAO ĐÀ NẴNG</item>
+        <item>TRƯỜNG ĐẠI HỌC TÂN TẠO</item>
+        <item>TRƯỜNG ĐẠI HỌC Y KHOA PHẠM NGỌC THẠCH</item>
+        <item>TRƯỜNG ĐẠI HỌC KINH TẾ - TÀI CHÍNH TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC KINH BẮC</item>
+        <item>TRƯỜNG ĐẠI HỌC QUẢN LÝ VÀ CÔNG NGHỆ THÀNH PHỐ HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT THÀNH PHỐ HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC VIỆT ĐỨC</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP VIỆT - HUNG</item>
+        <item>TRƯỜNG ĐẠI HỌC VĂN HÓA HÀ NỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC VĂN HÓA TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT VĨNH LONG</item>
+        <item>TRƯỜNG ĐẠI HỌC VÕ TRƯỜNG TOẢN</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHIỆP VIỆT TRÌ</item>
+        <item>TRƯỜNG ĐẠI HỌC XÂY DỰNG MIỀN TRUNG</item>
+        <item>TRƯỜNG ĐẠI HỌC Y DƯỢC CẦN THƠ</item>
+        <item>TRƯỜNG ĐẠI HỌC ĐIỀU DƯỠNG NAM ĐỊNH</item>
+        <item>TRƯỜNG ĐẠI HỌC KỸ THUẬT Y - DƯỢC ĐÀ NẴNG</item>
+        <item>TRƯỜNG ĐẠI HỌC Y DƯỢC THÀNH PHỐ HỒ CHÍ MINH</item>
+        <item>TRƯỜNG ĐẠI HỌC Y HÀ NỘI</item>
+        <item>TRƯỜNG ĐẠI HỌC Y DƯỢC HẢI PHÒNG</item>
+        <item>TRƯỜNG ĐẠI HỌC Y DƯỢC THÁI BÌNH</item>
+        <item>TRƯỜNG ĐẠI HỌC Y TẾ CÔNG CỘNG</item>
+        <item>TRƯỜNG ĐẠI HỌC SƯ PHẠM (ĐẠI HỌC THÁI NGUYÊN)</item>
+        <item>TRƯỜNG ĐẠI HỌC NGHỆ THUẬT, ĐẠI HỌC HUẾ</item>
+        <item>TRƯỜNG ĐẠI HỌC AN GIANG (ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH)</item>
+        <item>TRƯỜNG ĐẠI HỌC BẠC LIÊU</item>
+        <item>TRƯỜNG ĐẠI HỌC HOA LƯ</item>
+        <item>TRƯỜNG ĐẠI HỌC ĐỒNG NAI</item>
+        <item>TRƯỜNG ĐẠI HỌC PHÚ YÊN</item>
+        <item>TRƯỜNG ĐẠI HỌC QUẢNG BÌNH</item>
+        <item>ĐẠI HỌC TRÀ VINH</item>
+        <item>TRƯỜNG ĐẠI HỌC SƯ PHẠM NGHỆ THUẬT TRUNG ƯƠNG</item>
+        <item>TRƯỜNG ĐẠI HỌC HỒNG ĐỨC</item>
+        <item>TRƯỜNG ĐẠI HỌC HÀ TĨNH</item>
+        <item>TRƯỜNG ĐẠI HỌC HẢI PHÒNG</item>
+        <item>TRƯỜNG ĐẠI HỌC TÂN TRÀO</item>
+        <item>TRƯỜNG ĐẠI HỌC TIỀN GIANG</item>
+        <item>TRƯỜNG ĐẠI HỌC TÂY NGUYÊN</item>
+        <item>TRƯỜNG ĐẠI HỌC KHÁNH HOÀ</item>
+        <item>TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN (ĐẠI HỌC QUỐC GIA HÀ NỘI)</item>
+        <item>TRƯỜNG ĐẠI HỌC Y DƯỢC (ĐẠI HỌC QUỐC GIA HÀ NỘI)</item>
+        <item>TRƯỜNG ĐẠI HỌC KỸ THUẬT CÔNG NGHIỆP (ĐẠI HỌC THÁI NGUYÊN)</item>
+        <item>TRƯỜNG ĐẠI HỌC LUẬT, ĐẠI HỌC HUẾ</item>
+        <item>TRƯỜNG ĐẠI HỌC ĐỒNG THÁP</item>
+        <item>TRƯỜNG SĨ QUAN PHÒNG HÓA</item>
+        <item>TRƯỜNG ĐẠI HỌC TRẦN QUỐC TUẤN</item>
+        <item>TRƯỜNG ĐẠI HỌC VIỆT NHẬT (ĐẠI HỌC QUỐC GIA HÀ NỘI)</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG (ĐẠI HỌC THÁI NGUYÊN)</item>
+        <item>TRƯỜNG ĐẠI HỌC BÁCH KHOA (ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH)</item>
+        <item>TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN (ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH)</item>
+        <item>TRƯỜNG ĐẠI HỌC KINH TẾ - LUẬT (ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH)</item>
+        <item>TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN (ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH)</item>
+        <item>HỌC VIỆN MÚA VIỆT NAM</item>
+        <item>HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG</item>
+        <item>HỌC VIỆN CẢNH SÁT NHÂN DÂN</item>
+        <item>HỌC VIỆN BÁO CHÍ VÀ TUYÊN TRUYỀN</item>
+        <item>HỌC VIỆN HÀNH CHÍNH VÀ QUẢN TRỊ CÔNG</item>
+        <item>HỌC VIỆN CHÍNH SÁCH VÀ PHÁT TRIỂN</item>
+        <item>HỌC VIỆN HÀNG KHÔNG VIỆT NAM</item>
+        <item>HỌC VIỆN KHOA HỌC VÀ CÔNG NGHỆ</item>
+        <item>HỌC VIỆN NGOẠI GIAO</item>
+        <item>HỌC VIỆN TÒA ÁN</item>
+        <item>HỌC VIỆN THANH THIẾU NIÊN VIỆT NAM</item>
+        <item>HỌC VIỆN ÂM NHẠC HUẾ</item>
+        <item>HỌC VIỆN CÁN BỘ TP. HỒ CHÍ MINH</item>
+        <item>HỌC VIỆN DÂN TỘC</item>
+        <item>HỌC VIỆN NÔNG NGHIỆP VIỆT NAM</item>
+        <item>HỌC VIỆN QUẢN LÝ GIÁO DỤC</item>
+        <item>HỌC VIỆN KHOA HỌC XÃ HỘI</item>
+        <item>HỌC VIỆN Y DƯỢC HỌC CỔ TRUYỀN VIỆT NAM</item>
+        <item>HỌC VIỆN NGÂN HÀNG</item>
+        <item>HỌC VIỆN ÂM NHẠC QUỐC GIA VIỆT NAM</item>
+        <item>HỌC VIỆN PHÒNG KHÔNG - KHÔNG QUÂN</item>
+        <item>HỌC VIỆN TÀI CHÍNH</item>
+        <item>HỌC VIỆN PHỤ NỮ VIỆT NAM</item>
+        <item>Viện Nghiên cứu và Đào tạo Việt - Anh (ĐẠI HỌC ĐÀ NẴNG)</item>
+        <item>Khoa Quốc tế Pháp ngữ (ĐẠI HỌC QUỐC GIA HÀ NỘI)</item>
+        <item>NHẠC VIỆN TP. HỒ CHÍ MINH</item>
+        <item>TRƯỜNG KỸ THUẬT VÀ CÔNG NGHỆ - ĐẠI HỌC HUẾ</item>
+        <item>KHOA QUỐC TẾ, ĐẠI HỌC HUẾ</item>
+        <item>Phân hiệu Đại học Thái Nguyên tại tỉnh Lào Cai</item>
+        <item>Phân hiệu Học viện Kỹ thuật mật mã tại TP. Hồ Chí Minh</item>
+        <item>HỌC VIỆN BIÊN PHÒNG</item>
+        <item>Học viện Công nghệ Bưu chính Viễn thông - Phân hiệu Thành phố Hồ Chí Minh</item>
+        <item>Học viện Hành chính Quốc gia - Cơ sở phía nam</item>
+        <item>Phân hiệu Học viện Thanh thiếu niên Việt Nam tại Thành phố Hồ Chí Minh</item>
+        <item>HỌC VIỆN QUỐC TẾ</item>
+        <item>HỌC VIỆN AN NINH NHÂN DÂN</item>
+        <item>HỌC VIỆN CHÍNH TRỊ</item>
+        <item>HỌC VIỆN CHÍNH TRỊ CÔNG AN NHÂN DÂN</item>
+        <item>HỌC VIỆN CHÍNH TRỊ KHU VỰC I</item>
+        <item>HỌC VIỆN HẬU CẦN</item>
+        <item>HỌC VIỆN LỤC QUÂN</item>
+        <item>HỌC VIỆN HẢI QUÂN</item>
+        <item>HỌC VIỆN QUỐC PHÒNG</item>
+        <item>HỌC VIỆN CHÍNH TRỊ QUỐC GIA HỒ CHÍ MINH</item>
+        <item>HỌC VIỆN KỸ THUẬT MẬT MÃ</item>
+        <item>HỌC VIỆN KỸ THUẬT QUÂN SỰ</item>
+        <item>HỌC VIỆN KHOA HỌC QUÂN SỰ</item>
+        <item>HỌC VIỆN QUÂN Y</item>
+        <item>Trường Y DƯỢC (ĐẠI HỌC ĐÀ NẴNG)</item>
+        <item>TRƯỜNG ĐẠI HỌC LUẬT (ĐẠI HỌC QUỐC GIA HÀ NỘI)</item>
+        <item>Trường Quốc tế (ĐẠI HỌC QUỐC GIA HÀ NỘI)</item>
+        <item>Phân hiệu Trường Đại học Y Hà Nội tại tỉnh Thanh Hóa</item>
+        <item>TRƯỜNG ĐẠI HỌC LUẬT TP. HỒ CHÍ MINH - PHÂN HIỆU QUẢNG TRỊ</item>
+        <item>Phân hiệu Trường Đại học Nội vụ Hà Nội tại TP. Hồ Chí Minh</item>
+        <item>Phân hiệu Trường Đại học Nội Vụ Hà Nội tại Quảng Nam</item>
+        <item>KHOA QUỐC TẾ (ĐẠI HỌC THÁI NGUYÊN)</item>
+        <item>Phân hiệu Trường Đại học FPT tại Cần Thơ</item>
+        <item>Phân hiệu Trường Đại học FPT tại Đà Nẵng</item>
+        <item>Phân hiệu Trường Đại học FPT tại tỉnh Bình Định</item>
+        <item>Phân hiệu Trường Đại học FPT tại TP. Hồ Chí Minh</item>
+        <item>Phân hiệu Trường Đại học Sư phạm Hà Nội tại tỉnh Hà Nam</item>
+        <item>Phân hiệu Đại học Kinh tế Thành phố Hồ Chí Minh tại tỉnh Vĩnh Long</item>
+        <item>Phân hiệu Trường Đại học Công nghiệp Thành phố Hồ Chí Minh tại tỉnh Quảng Ngãi</item>
+        <item>Phân hiệu Trường Đại học Sư phạm TP. Hồ Chí Minh tại tỉnh Gia Lai</item>
+        <item>Phân hiệu Trường Đại học Sư phạm TP. Hồ Chí Minh tại tỉnh Long An</item>
+        <item>Phân hiệu Trường Đại học Xây dựng miền Trung tại Đà Nẵng</item>
+        <item>Phân hiệu Trường Đại học Nông Lâm TP. Hồ Chí Minh tại Gia Lai</item>
+        <item>Phân hiệu Trường Đại học Nông Lâm TP. Hồ Chí Minh tại Ninh Thuận</item>
+        <item>Phân hiệu Trường Đại học Lâm nghiệp tại tỉnh Gia Lai</item>
+        <item>Phân hiệu Trường Đại học Lâm nghiệp tại tỉnh Đồng Nai</item>
+        <item>Phân hiệu Trường Đại học Đông Á tại tỉnh Đắk Lắk</item>
+        <item>Phân hiệu Trường Đại học Thuỷ lợi tại tỉnh Bình Dương</item>
+        <item>KHOA GIÁO DỤC THỂ CHẤT, ĐẠI HỌC HUẾ</item>
+        <item>Phân hiệu Trường Đại học Công nghệ Giao thông vận tải tại Thành phố Hà Nội</item>
+        <item>Trường Đại học Lao động - Xã hội - Cơ sở II phía Nam</item>
+        <item>Trường Đại học Lao động - Xã hội - Cơ sở Sơn Tây</item>
+        <item>Phân hiệu Trường Đại học Kiểm sát tại Thành phố Hồ Chí Minh</item>
+        <item>TRƯỜNG ĐẠI HỌC TÀI CHÍNH - MARKETING - Phân hiệu Đồng Nai</item>
+        <item>TRƯỜNG ĐẠI HỌC TÀI CHÍNH - MARKETING - Phân hiệu Huế</item>
+        <item>Trường Đại học Xây dựng Hà Nội - Phân hiệu Thành phố Hồ Chí Minh</item>
+        <item>Phân hiệu Trường Tôn Đức Thắng tại tỉnh Khánh Hòa</item>
+        <item>TRƯỜNG ĐẠI HỌC AN NINH NHÂN DÂN</item>
+        <item>TRƯỜNG ĐẠI HỌC CẢNH SÁT NHÂN DÂN</item>
+        <item>HỌC VIỆN KỸ THUẬT VÀ CÔNG NGHỆ AN NINH</item>
+        <item>TRƯỜNG ĐẠI HỌC CHÍNH TRỊ</item>
+        <item>TRƯỜNG ĐẠI HỌC PHÒNG CHÁY CHỮA CHÁY</item>
+        <item>TRƯỜNG ĐẠI HỌC VĂN HÓA - NGHỆ THUẬT QUÂN ĐỘI</item>
+        <item>Trường Đại học Văn hóa - Nghệ thuật quân đội - Cơ sở 2 ở phía Nam</item>
+        <item>Trường Đại học Phòng cháy Chữa cháy - Cơ sở Đồng Nai</item>
+        <item>TRƯỜNG DU LỊCH, ĐẠI HỌC HUẾ</item>
+        <item>Trường Khoa học liên ngành và Nghệ thuật (ĐẠI HỌC QUỐC GIA HÀ NỘI)</item>
+        <item>TRƯỜNG SĨ QUAN ĐẶC CÔNG</item>
+        <item>TRƯỜNG SĨ QUAN KHÔNG QUÂN</item>
+        <item>TRƯỜNG SĨ QUAN PHÁO BINH</item>
+        <item>TRƯỜNG ĐẠI HỌC NGÔ QUYỀN</item>
+        <item>TRƯỜNG SĨ QUAN TĂNG - THIẾT GIÁP</item>
+        <item>TRƯỜNG ĐẠI HỌC THÔNG TIN LIÊN LẠC</item>
+        <item>TRƯỜNG ĐẠI HỌC TRẦN ĐẠI NGHĨA</item>
+        <item>Viện Đào tạo và Nghiên cứu xuất sắc (ĐẠI HỌC THÁI NGUYÊN)</item>
+        <item>Phân hiệu Đại học Thái Nguyên tại tỉnh Điện Biên</item>
+        <item>Học viện Chính sách và Phát triển - Phân hiệu thành phố Đà Nẵng</item>
+        <item>Học viện Chính sách và Phát triển - Phân hiệu tỉnh Bắc Ninh</item>
+        <item>Phân hiệu Đại học Đà Nẵng tại Kon Tum</item>
+        <item>Trường Quản trị và Kinh doanh (ĐẠI HỌC QUỐC GIA HÀ NỘI)</item>
+        <item>Trường Đại học Ngoại thương - Cơ sở Quảng Ninh</item>
+        <item>Trường Đại học Ngoại thương - Cơ sở phía Nam</item>
+        <item>Phân hiệu Trường Đại học Giao thông vận tải tại TP. Hồ Chí Minh</item>
+        <item>TRƯỜNG NGOẠI NGỮ (ĐẠI HỌC THÁI NGUYÊN)</item>
+        <item>Phân hiệu Đại học Thái Nguyên tại tỉnh Hà Giang</item>
+        <item>Phân Hiệu Đại học RMIT tại Thành phố Hà nội</item>
+        <item>Phân Hiệu Trường Đại học RMIT tại Thành phố Hồ Chí Minh</item>
+        <item>Phân hiệu Đại học Huế tại Quảng Trị</item>
+        <item>Trường Đại học Công nghệ Giao thông vận tải - Trung tâm đào tạo Thái Nguyên</item>
+        <item>Học viện ngân hàng - Phân viện Bắc Ninh</item>
+        <item>Học viện ngân hàng - Cơ sở Phú Yên</item>
+        <item>Phân hiệu Học viện Tài chính tại Thành phố Hồ Chí Minh</item>
+        <item>Phân hiệu Trường Đại học Bình Dương tại Cà Mau</item>
+        <item>Phân hiệu Học viện Phụ nữ Việt Nam tại TP. Hồ Chí Minh</item>
+        <item>Phân hiệu của Đại học Quốc gia TP. Hồ Chí Minh tại Bến Tre</item>
+        <item>TRƯỜNG ĐẠI HỌC KHOA HỌC SỨC KHỎE (ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH)</item>
+        <item>Phân hiệu Trường Đại học Luật Hà Nội tại tỉnh Đắk Lắk</item>
+        <item>Trường Đại học Sao Đỏ - Phân hiệu thành phố Hà Nội</item>
     </string-array>
     <string name="auth_confirm_password_label">Xác nhận mật khẩu</string>
     <string name="auth_confirm_password_hint">Nhập lại mật khẩu</string>
