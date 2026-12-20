@@ -281,10 +281,14 @@ public final class ProfileFragment extends BaseFragment<FragmentProfileBinding> 
     }
 
     private void renderLanguageBadge() {
-        boolean isEnglish = AppPreferences.LANGUAGE_EN.equals(requireAppPreferences().getLanguageTag());
-        getBinding().tvLanguageBadge.setText(isEnglish
+        getBinding().tvLanguageBadge.setText(isEnglishInterface()
                 ? R.string.profile_language_en
                 : R.string.profile_language_vi);
+    }
+
+    private boolean isEnglishInterface() {
+        return AppPreferences.LANGUAGE_EN.equals(
+                getResources().getConfiguration().getLocales().get(0).getLanguage());
     }
 
     private void renderSettings() {
@@ -347,14 +351,11 @@ public final class ProfileFragment extends BaseFragment<FragmentProfileBinding> 
                 getString(R.string.profile_language_en)
         };
         AppPreferences preferences = requireAppPreferences();
-        int checkedIndex = AppPreferences.LANGUAGE_EN.equals(preferences.getLanguageTag()) ? 1 : 0;
+        int checkedIndex = isEnglishInterface() ? 1 : 0;
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.profile_language_picker_title)
                 .setSingleChoiceItems(labels, checkedIndex, (dialog, which) -> {
                     LocaleHelper.applyAndSaveLocale(preferences, tags[which]);
-                    if (isViewActive()) {
-                        renderLanguageBadge();
-                    }
                     dialog.dismiss();
                 })
                 .show();

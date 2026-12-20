@@ -23,7 +23,7 @@ public class LearnGraphApplication extends Application {
         super.onCreate();
         AppPreferences preferences = new AppPreferences(this);
         ThemeModeHelper.applySavedThemeMode(preferences);
-        LocaleHelper.applySavedLocale(preferences);
+        LocaleHelper.applySavedLocale(this, preferences);
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override public void onActivityResumed(Activity activity) {
                 if (activity instanceof LoginActivity || activity instanceof WelcomeActivity

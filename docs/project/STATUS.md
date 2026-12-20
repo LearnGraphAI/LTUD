@@ -23,6 +23,7 @@
 
 ## Login language switching
 
+- App startup applies the saved language or the Vietnamese default. Android 13 and later use LocaleManager during startup. The Profile badge and picker read the displayed locale. Debug assembly and JVM tests passed. Device behavior for this startup fix remains unverified.
 - Login updates its translated form inside the existing window after a locale change. The form keeps entered text and the checkbox state in memory, and the existing auth observers stay attached.
 - Debug build installed on the API 37 emulator. Four consecutive Vietnamese and English switches updated the form in the same window, and the email field accepted touch afterward.
 

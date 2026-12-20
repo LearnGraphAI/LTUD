@@ -1,5 +1,10 @@
 package com.example.ltud.core.ui;
 
+import android.app.LocaleManager;
+import android.content.Context;
+import android.os.Build;
+import android.os.LocaleList;
+
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
@@ -12,8 +17,18 @@ public final class LocaleHelper {
     private LocaleHelper() {
     }
 
-    public static void applySavedLocale(@NonNull AppPreferences preferences) {
-        applyLocale(preferences.getLanguageTag());
+    public static void applySavedLocale(
+            @NonNull Context context,
+            @NonNull AppPreferences preferences
+    ) {
+        String languageTag = preferences.getLanguageTag();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // AppCompat needs an active delegate to find LocaleManager on Android 13+.
+            context.getSystemService(LocaleManager.class)
+                    .setApplicationLocales(LocaleList.forLanguageTags(languageTag));
+        } else {
+            applyLocale(languageTag);
+        }
     }
 
     public static void applyAndSaveLocale(
@@ -25,8 +40,7 @@ public final class LocaleHelper {
         applyLocale(normalized);
     }
 
-    public static void applyLocale(@NonNull String languageTag) {
-        String normalized = AppPreferences.normalizeLanguageTag(languageTag);
-        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(normalized));
+    private static void applyLocale(@NonNull String languageTag) {
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(languageTag));
     }
 }
