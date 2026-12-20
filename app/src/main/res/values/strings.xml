@@ -199,18 +199,9 @@
         <item>Trie</item>
     </string-array>
 
-    <string name="home_path_section_title">Lộ trình Đề xuất Hôm nay</string>
-    <string name="home_path_ai_tag">Tối ưu bởi AI</string>
-    <string name="home_path_badge">Lỗ hổng trọng tâm</string>
-    <string name="home_path_duration">8 phút</string>
-    <string name="home_path_title">Vá lỗ hổng: Dijkstra &amp; Bellman-Ford</string>
-    <string name="home_path_description">Khắc phục nhược điểm cạnh trọng số âm và chu trình âm thông qua phân tích tương tác cùng Socratic AI.</string>
-    <string name="home_path_start_cta">Bắt đầu học</string>
 
     <string name="home_quick_scan_title">Quét Slide bài giảng</string>
     <string name="home_quick_scan_subtitle">Tự động tạo đồ thị tri thức &amp; tóm tắt</string>
-    <string name="home_quick_tutor_title">Hỏi AI Tutor Socratic</string>
-    <string name="home_quick_tutor_subtitle">Giải đáp 1-on-1 &amp; vá lỗ hổng theo ngữ cảnh</string>
 
     <string name="home_subjects_section_title">Môn Học Đang Theo Dõi</string>
     <string name="home_subjects_manage">Quản lý (%1$d)</string>

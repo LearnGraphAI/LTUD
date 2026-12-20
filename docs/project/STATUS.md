@@ -15,6 +15,10 @@
 - Abandoned biometric setup keys are replaced before a new enrollment attempt. Concurrent biometric restoration claims one refresh request so a duplicate prompt or tap cannot replay the rotating refresh token. A controlled-cipher duplicate-restore instrumentation case was built but has not been run on the emulator.
 - Settings reports biometric setup or secure-storage failure separately from a missing account session. Login reports invalidated biometric credentials with password re-enrollment guidance and hides an unusable fingerprint action.
 
+## Figma Screens 03
+
+- The Home dashboard removes the retired recommended path and Tutor shortcut while preserving scanner and subject navigation. Debug assembly and JVM unit tests passed.
+
 ## Subject card inline editing
 
 - Authenticated subject cards expand in place on long press. The editor supports name, code, description and `color_hex`, with Cancel and Save controls. The existing delete confirmation remains reachable from the card's delete icon.
