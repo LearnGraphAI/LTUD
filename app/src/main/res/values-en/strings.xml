@@ -22,7 +22,7 @@
     <string name="welcome_back">Back</string>
     <string name="welcome_login_action">Sign in</string>
     <string name="welcome_login">Already have an account? Sign in</string>
-    <string name="welcome_continue_guest">Get started →</string>
+    <string name="welcome_get_started">Get started →</string>
     <string name="welcome_continue_step">Continue (%1$d/%2$d) →</string>
     <string name="welcome_step_description">Step %1$d of %2$d</string>
     <string name="welcome_preview_text">text</string>
@@ -83,7 +83,6 @@
     <string name="auth_social_google_caption">Supports Google Workspace for Education (.edu / .edu.vn)</string>
     <string name="auth_create_prompt">Don\'t have an account? </string>
     <string name="auth_create_link">Create free account</string>
-    <string name="auth_guest_button">Continue as Guest</string>
 
     <string name="auth_register_badge">Learn smarter</string>
     <string name="auth_register_title">Create New Account</string>
@@ -216,23 +215,7 @@
     <string name="home_subjects_section_title">Followed Subjects</string>
     <string name="home_subjects_manage">Manage (%1$d)</string>
     <string name="home_subject_coverage_label">Knowledge coverage</string>
-    <string name="home_subject_gpa_format">GPA %1$s</string>
     <string name="home_subject_percent_format">%1$d%%</string>
-    <string-array name="home_subject_titles">
-        <item>Data Structures &amp; Algorithms</item>
-        <item>Machine Learning Foundations</item>
-        <item>Database Systems</item>
-    </string-array>
-    <string-array name="home_subject_gpas">
-        <item>3.8</item>
-        <item>3.4</item>
-        <item>4.0</item>
-    </string-array>
-    <integer-array name="home_subject_coverages">
-        <item>78</item>
-        <item>54</item>
-        <item>88</item>
-    </integer-array>
 
     <string name="home_fab_scan">Scan Slide</string>
     <string name="home_nav_home">Home</string>
@@ -637,14 +620,10 @@
     <string name="profile_language_vi">Tiếng Việt</string>
     <string name="profile_language_en">English</string>
     <string name="profile_biometric_title">Biometric login</string>
-    <string name="profile_biometric_requires_account">Please sign in with an account (not Guest mode) before enabling biometric login.</string>
+    <string name="profile_biometric_requires_account">Please sign in with an account before enabling biometric login.</string>
     <string name="profile_biometric_setup_failed">Could not set up biometrics or securely save your session. Please try again.</string>
     <string name="profile_biometric_not_enrolled">No fingerprint or face biometrics are enrolled on this device.</string>
     <string name="profile_biometric_unsupported">This device does not support biometric authentication.</string>
-    <string name="profile_guest_affiliation">Guest Mode</string>
-    <string name="profile_guest_delete_action">Delete guest profile</string>
-    <string name="profile_guest_delete_confirm">Delete the guest profile from the server and this device?</string>
-    <string name="profile_guest_delete_failed">Could not delete the guest profile. Please try again.</string>
     <string name="profile_offline_sync_title">Learning data</string>
     <string name="profile_offline_sync_status">Online</string>
     <string name="profile_offline_sync_message">Learning data is loaded from the server with a network connection.</string>
@@ -774,7 +753,7 @@
     <string name="search_action_button">Search</string>
     <string name="search_empty_prompt">Enter keywords to search across your workspace.</string>
     <string name="search_no_results">No matching results for \"%1$s\".</string>
-    <string name="search_guest_unavailable">Sign in to search your data on the server.</string>
+    <string name="search_auth_required">Sign in to search your data on the server.</string>
     <string name="search_section_subjects">Subjects</string>
     <string name="search_section_documents">Documents</string>
     <string name="search_section_concepts">Concepts</string>

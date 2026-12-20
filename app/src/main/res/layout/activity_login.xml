@@ -368,16 +368,5 @@
                 app:iconSize="10dp"
                 app:iconTint="@null" />
         </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnContinueGuest"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="@dimen/min_touch_target"
-            android:fontFamily="@font/inter_medium"
-            android:text="@string/auth_guest_button"
-            android:textAllCaps="false"
-            android:textColor="@color/auth_muted"
-            android:textSize="12sp" />
     </LinearLayout>
 </ScrollView>

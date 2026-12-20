@@ -56,4 +56,31 @@ public class ProfileDisplayHelperTest {
         assertEquals("CNTT • PTIT", ProfileDisplayHelper.formatCompactAffiliation(null, "CNTT • PTIT"));
         assertEquals("CNTT • PTIT", ProfileDisplayHelper.formatCompactAffiliation("   ", "CNTT • PTIT"));
     }
+
+    @Test
+    public void combineAffiliation_handlesBothOneAndBlankValues() {
+        assertEquals("PTIT - CNTT", ProfileDisplayHelper.combineAffiliation("  PTIT ", " CNTT  "));
+        assertEquals("PTIT", ProfileDisplayHelper.combineAffiliation("PTIT", "   "));
+        assertEquals("CNTT", ProfileDisplayHelper.combineAffiliation(null, "CNTT"));
+        assertEquals("", ProfileDisplayHelper.combineAffiliation(null, "  "));
+    }
+
+    @Test
+    public void splitAffiliation_splitsOnLastDelimiterAndNormalizesBlanks() {
+        ProfileDisplayHelper.AffiliationParts multiDash =
+                ProfileDisplayHelper.splitAffiliation("ĐH Quốc gia - TP.HCM (VNU) - CNTT");
+        assertEquals(new ProfileDisplayHelper.AffiliationParts("ĐH Quốc gia - TP.HCM (VNU)", "CNTT"), multiDash);
+        assertEquals(multiDash.hashCode(),
+                new ProfileDisplayHelper.AffiliationParts("ĐH Quốc gia - TP.HCM (VNU)", "CNTT").hashCode());
+
+        ProfileDisplayHelper.AffiliationParts single =
+                ProfileDisplayHelper.splitAffiliation("  ĐH Bách Khoa  ");
+        assertEquals(new ProfileDisplayHelper.AffiliationParts("ĐH Bách Khoa", null), single);
+
+        ProfileDisplayHelper.AffiliationParts blank = ProfileDisplayHelper.splitAffiliation("   ");
+        assertEquals(new ProfileDisplayHelper.AffiliationParts(null, null), blank);
+
+        ProfileDisplayHelper.AffiliationParts nullInput = ProfileDisplayHelper.splitAffiliation(null);
+        assertEquals(new ProfileDisplayHelper.AffiliationParts(null, null), nullInput);
+    }
 }

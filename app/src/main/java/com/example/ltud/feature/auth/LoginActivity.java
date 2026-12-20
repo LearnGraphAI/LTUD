@@ -3,32 +3,25 @@ package com.example.ltud.feature.auth;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
 import com.example.ltud.core.base.BaseActivity;
-import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.security.AuthSessionStore;
 import com.example.ltud.core.security.LocalNetworkPermissionHelper;
 import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.core.ui.PasswordVisibilityHelper;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.data.repository.AuthRepository;
-import com.example.ltud.data.repository.ProfileRepository;
 import com.example.ltud.databinding.ActivityLoginBinding;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.EnumSet;
 
 public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
-    private AppPreferences appPreferences;
-    private AuthRepository authRepository;
-    private ProfileRepository profileRepository;
     private BiometricLoginHelper biometricLoginHelper;
     private AuthActionViewModel authViewModel;
     private AuthActionObserver actionObserver;
@@ -36,8 +29,6 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
     private LocalNetworkPermissionHelper.Gate localNetworkGate;
 
     private boolean isLocalActionRunning;
-    @Nullable
-    private Runnable pendingLocalNetworkDeniedAction;
 
     @NonNull
     @Override
@@ -48,12 +39,9 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
     @Override
     protected void initViews() {
         SystemBarInsets.applyToPadding(getBinding().rootLogin);
-        appPreferences = new AppPreferences(getApplicationContext());
-        authRepository = AuthRepository.get(getApplicationContext());
-        profileRepository = new ProfileRepository(getApplicationContext());
         biometricLoginHelper = new BiometricLoginHelper(
                 new AuthSessionStore(getApplicationContext()),
-                authRepository
+                AuthRepository.get(getApplicationContext())
         );
         authViewModel = new ViewModelProvider(this).get(AuthActionViewModel.class);
         googleEduAuthManager = new GoogleEduAuthManager();
@@ -72,7 +60,6 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
         binding.btnOpenRegister.setOnClickListener(view -> openRegister());
         binding.btnSubmitLogin.setOnClickListener(view -> submitLogin());
         binding.btnBiometricAuth.setOnClickListener(view -> promptBiometricLogin());
-        binding.btnContinueGuest.setOnClickListener(view -> continueAsGuest());
         binding.cardLoginGoogle.setOnClickListener(view -> startGoogleEduSignIn());
     }
 
@@ -133,7 +120,6 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
         binding.btnSubmitLogin.setEnabled(isSubmitLoginEnabled());
         binding.btnBiometricAuth.setEnabled(otherActionsEnabled);
         binding.cardLoginGoogle.setEnabled(otherActionsEnabled);
-        binding.btnContinueGuest.setEnabled(otherActionsEnabled);
         binding.btnForgotPassword.setEnabled(otherActionsEnabled);
         binding.btnOpenRegister.setEnabled(otherActionsEnabled);
     }
@@ -160,12 +146,12 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
     }
 
     private void openForgotPassword() {
-        runNonGuestWithLocalNetwork(() -> AuthNavigator.openForgotPassword(
+        runWithLocalNetwork(() -> AuthNavigator.openForgotPassword(
                 this, FormValidator.getTrimmedText(getBinding().edtLoginEmail)));
     }
 
     private void openRegister() {
-        runNonGuestWithLocalNetwork(() -> AuthNavigator.openRegister(this));
+        runWithLocalNetwork(() -> AuthNavigator.openRegister(this));
     }
 
     private void submitLogin() {
@@ -180,7 +166,7 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
         if (!validateLoginInputs(email, password)) {
             return;
         }
-        runNonGuestWithLocalNetwork(() -> authViewModel.login(email, password));
+        runWithLocalNetwork(() -> authViewModel.login(email, password));
     }
 
     private boolean validateLoginInputs(@NonNull String email, @NonNull String password) {
@@ -208,7 +194,7 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
         biometricLoginHelper.authenticate(this, new BiometricLoginHelper.PromptListener() {
             @Override
             public void onBiometricUnlocked() {
-                runNonGuestWithLocalNetwork(LoginActivity.this::restoreBiometricSession);
+                runWithLocalNetwork(LoginActivity.this::restoreBiometricSession);
             }
 
             @Override
@@ -270,55 +256,14 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
         );
     }
 
-    private void continueAsGuest() {
-        if (isAnyActionActive() || localNetworkGate.hasPendingAction()) {
-            return;
-        }
-        beginLocalAction();
-        authRepository.signOutLocal();
-        appPreferences.selectGuest();
-        runWithLocalNetwork(
-                this::fetchGuestProfileAndNavigate,
-                () -> AuthNavigator.openMainCleared(this)
-        );
-    }
-
-    private void fetchGuestProfileAndNavigate() {
-        profileRepository.fetchGuestProfile(result -> {
-            if (!isActivityActive()) {
-                return;
-            }
-            if (!result.isSuccess()) {
-                Toast.makeText(this, R.string.profile_load_failed, Toast.LENGTH_LONG).show();
-            }
-            AuthNavigator.openMainCleared(this);
-        });
-    }
-
-    private void runNonGuestWithLocalNetwork(@NonNull Runnable onGranted) {
-        runWithLocalNetwork(onGranted, this::onNonGuestLocalNetworkDenied);
-    }
-
-    private void runWithLocalNetwork(@NonNull Runnable onGranted, @NonNull Runnable onDenied) {
+    private void runWithLocalNetwork(@NonNull Runnable onGranted) {
         if (localNetworkGate.hasPendingAction()) {
             return;
         }
-        pendingLocalNetworkDeniedAction = onDenied;
-        localNetworkGate.runWithPermission(() -> {
-            pendingLocalNetworkDeniedAction = null;
-            onGranted.run();
-        });
+        localNetworkGate.runWithPermission(onGranted);
     }
 
     private void onLocalNetworkPermissionDenied() {
-        Runnable deniedAction = pendingLocalNetworkDeniedAction;
-        pendingLocalNetworkDeniedAction = null;
-        if (deniedAction != null) {
-            deniedAction.run();
-        }
-    }
-
-    private void onNonGuestLocalNetworkDenied() {
         biometricLoginHelper.discardPendingCredential();
         Snackbar.make(
                         getBinding().rootLogin,

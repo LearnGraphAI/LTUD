@@ -13,8 +13,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Objects;
 import java.security.KeyStore;
-import java.security.MessageDigest;
-import java.security.SecureRandom;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -120,11 +118,9 @@ public final class AuthSessionStore {
 
     private final KeyValueStore store;
     private final TokenProtector protector;
-    private final SharedPreferences guestStore;
     private final BiometricVault biometricVault;
     private static TokenPair unlockedBiometricPair;
     private static TokenPair pendingBiometricPair;
-    private static final Object GUEST_LOCK = new Object();
 
     public AuthSessionStore(@NonNull Context context) {
         this(context, true);
@@ -135,70 +131,13 @@ public final class AuthSessionStore {
         store = new SharedPrefsKeyValueStore(context.getApplicationContext()
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE));
         protector = new AndroidKeystoreTokenProtector();
-        guestStore = context.getApplicationContext().getSharedPreferences(
-                "learngraph_guest_credential", Context.MODE_PRIVATE);
         biometricVault = new BiometricVault(context, manageBiometricKeystoreKey);
     }
 
     AuthSessionStore(@NonNull KeyValueStore store, @NonNull TokenProtector protector) {
         this.store = store;
         this.protector = protector;
-        guestStore = null;
         biometricVault = null;
-    }
-
-    public static final class GuestCredential {
-        @NonNull public final String id;
-        @NonNull public final String token;
-
-        private GuestCredential(String id, String token) {
-            this.id = id;
-            this.token = token;
-        }
-    }
-
-    @Nullable
-    public GuestCredential getOrCreateGuestCredential() {
-        synchronized (GUEST_LOCK) {
-            return loadOrCreateGuestCredential();
-        }
-    }
-
-    @Nullable
-    private GuestCredential loadOrCreateGuestCredential() {
-        if (guestStore == null) return null;
-        String iv = guestStore.getString("iv", null);
-        String cipher = guestStore.getString("cipher", null);
-        String token = iv == null || cipher == null ? null
-                : protector.unprotect(new ProtectedPayload(iv, cipher));
-        if (token == null) {
-            byte[] raw = new byte[32];
-            new SecureRandom().nextBytes(raw);
-            token = Base64.encodeToString(raw, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
-            ProtectedPayload encrypted = protector.protect(token);
-            if (encrypted == null || !guestStore.edit().putString("iv", encrypted.ivBase64)
-                    .putString("cipher", encrypted.cipherBase64).commit()) return null;
-        }
-        try {
-            byte[] raw = Base64.decode(token, Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
-            if (raw.length != 32) {
-                clearGuestCredential();
-                return loadOrCreateGuestCredential();
-            }
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(raw);
-            StringBuilder id = new StringBuilder("guest_v1_");
-            for (byte value : digest) id.append(String.format(java.util.Locale.ROOT, "%02x", value & 0xff));
-            return new GuestCredential(id.toString(), token);
-        } catch (Exception error) {
-            clearGuestCredential();
-            return loadOrCreateGuestCredential();
-        }
-    }
-
-    public void clearGuestCredential() {
-        synchronized (GUEST_LOCK) {
-            if (guestStore != null) guestStore.edit().clear().commit();
-        }
     }
 
     public boolean saveAuthenticatedSession(

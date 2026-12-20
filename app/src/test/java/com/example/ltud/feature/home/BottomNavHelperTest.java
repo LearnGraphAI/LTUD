@@ -26,6 +26,29 @@ public class BottomNavHelperTest {
     }
 
     @Test
+    public void resolveParentTabOrThrow_returnsMatchingTabForValidIds() {
+        assertEquals(MainTab.HOME, BottomNavHelper.resolveParentTabOrThrow(R.id.nav_home));
+        assertEquals(MainTab.SUBJECTS, BottomNavHelper.resolveParentTabOrThrow(R.id.nav_subjects));
+        assertEquals(MainTab.REVIEW, BottomNavHelper.resolveParentTabOrThrow(R.id.nav_review));
+        assertEquals(MainTab.PROFILE, BottomNavHelper.resolveParentTabOrThrow(R.id.nav_profile));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void resolveParentTabOrThrow_rejectsZeroId() {
+        BottomNavHelper.resolveParentTabOrThrow(0);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void resolveParentTabOrThrow_rejectsNegativeId() {
+        BottomNavHelper.resolveParentTabOrThrow(-1);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void resolveParentTabOrThrow_rejectsNonTabId() {
+        BottomNavHelper.resolveParentTabOrThrow(R.id.bottomNavigation);
+    }
+
+    @Test
     public void getRequestedTab_returnsZeroWhenIntentIsNull() {
         assertEquals(0, MainActivity.getRequestedTab(null));
     }

@@ -1,212 +1,255 @@
 package com.example.ltud.feature.home;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
+import android.view.LayoutInflater;
 
-import androidx.activity.EdgeToEdge;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
 import com.example.ltud.R;
+import com.example.ltud.core.base.BaseActivity;
 import com.example.ltud.core.ui.SystemBarInsets;
+import com.example.ltud.databinding.ActivityMainBinding;
 import com.example.ltud.feature.graph.KnowledgeGraphFragment;
-import com.example.ltud.feature.profile.ProfileActivity;
 import com.example.ltud.feature.review.CreateFlashcardFragment;
-import com.example.ltud.feature.review.ReviewAnalyticsFragment;
 import com.example.ltud.feature.review.SpacedRepetitionFragment;
-import com.example.ltud.feature.subjects.SubjectsFragment;
+import com.example.ltud.feature.scanner.SlideScannerActivity;
 import com.example.ltud.feature.tutor.AiTutorChatActivity;
 import com.example.ltud.feature.tutor.MicroSessionActivity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.snackbar.Snackbar;
 
-public class MainActivity extends AppCompatActivity {
+import java.util.Objects;
 
-    public interface HostAction {
-        void execute(@NonNull MainActivity host);
-    }
+/**
+ * Hosts the primary bottom-navigation tabs and dispatches top-level navigation actions.
+ */
+public final class MainActivity extends BaseActivity<ActivityMainBinding> implements MainNavigator {
 
     public static final String EXTRA_TARGET_TAB = "com.example.ltud.EXTRA_TARGET_TAB";
+    public static final int NO_TAB_ID = 0;
     private static final String STATE_SELECTED_TAB = "state_selected_tab";
 
-    private BottomNavigationView bottomNavigation;
-    private int selectedTabId = R.id.nav_home;
+    @NonNull
+    private MainTab selectedTab = MainTab.defaultTab();
     private boolean updatingSelectionProgrammatically;
+    private boolean suppressBackStackSync;
+
+    @NonNull
+    public static Intent createTabIntent(@NonNull Context context, @NonNull MainTab tab) {
+        return createTabIntent(context, Objects.requireNonNull(tab, "tab").getMenuItemId());
+    }
 
     @NonNull
     public static Intent createTabIntent(@NonNull Context context, @IdRes int tabId) {
+        Objects.requireNonNull(context, "context");
         Intent intent = new Intent(context, MainActivity.class);
         intent.putExtra(EXTRA_TARGET_TAB, tabId);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return intent;
     }
 
-    public static void withHost(@NonNull Fragment fragment, @NonNull HostAction action) {
-        if (fragment.getActivity() instanceof MainActivity) {
-            action.execute((MainActivity) fragment.getActivity());
+    public static int getRequestedTab(@Nullable Intent intent) {
+        if (intent == null) {
+            return NO_TAB_ID;
         }
+        return intent.getIntExtra(EXTRA_TARGET_TAB, NO_TAB_ID);
     }
 
-    public static void showPreviewNotice(@NonNull Fragment fragment, @NonNull View anchor) {
-        withHost(fragment, host -> host.showUiPreviewNotice(anchor));
+    @NonNull
+    @Override
+    protected ActivityMainBinding createBinding(@NonNull LayoutInflater inflater) {
+        return ActivityMainBinding.inflate(inflater);
     }
 
     @Override
-    protected void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_main);
-        View main = findViewById(R.id.main);
-        SystemBarInsets.applyToPadding(main);
+    protected void initViews() {
+        SystemBarInsets.applyToPadding(getBinding().main);
+    }
 
-        bottomNavigation = findViewById(R.id.bottomNavigation);
-        int initialRequestedTab = 0;
-        if (savedInstanceState != null) {
-            selectedTabId = savedInstanceState.getInt(STATE_SELECTED_TAB, R.id.nav_home);
-        } else {
-            initialRequestedTab = getRequestedTab(getIntent());
-            if (initialRequestedTab != 0 && initialRequestedTab != R.id.nav_profile) {
-                selectedTabId = initialRequestedTab;
-            }
-        }
+    @Override
+    protected void initListeners() {
+        BottomNavigationView bottomNav = bottomNavigation();
+        bottomNav.setOnItemSelectedListener(item -> handleTabSelected(item.getItemId()));
+        bottomNav.setOnItemReselectedListener(item -> handleTabReselected(item.getItemId()));
+        getSupportFragmentManager().addOnBackStackChangedListener(this::syncBottomNavWithVisibleFragment);
+    }
 
-        setupNavigation(savedInstanceState == null);
-        if (savedInstanceState == null && initialRequestedTab == R.id.nav_profile) {
-            openProfileSettings();
-        }
+    @Override
+    protected void loadData() {
+        restoreOrSelectInitialTab(getInitialSavedInstanceState());
     }
 
     @Override
     protected void onNewIntent(@NonNull Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        int requestedTab = getRequestedTab(intent);
-        if (requestedTab != 0 && bottomNavigation != null) {
-            selectTab(requestedTab);
-        }
-    }
-
-    public static int getRequestedTab(@Nullable Intent intent) {
-        if (intent == null) {
-            return 0;
-        }
-        return intent.getIntExtra(EXTRA_TARGET_TAB, 0);
-    }
-
-    private void setupNavigation(boolean isInitialCreate) {
-        bottomNavigation.setOnItemSelectedListener(item -> {
-            if (updatingSelectionProgrammatically) {
-                return true;
-            }
-            int itemId = item.getItemId();
-            if (itemId == R.id.nav_profile) {
-                openProfileSettings();
-                return false;
-            }
-            switchToTab(itemId);
-            return true;
-        });
-
-        bottomNavigation.setOnItemReselectedListener(item -> {
-            if (item.getItemId() == R.id.nav_profile) {
-                openProfileSettings();
-                return;
-            }
-            getSupportFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
-            switchToTab(item.getItemId());
-        });
-
-        if (isInitialCreate) {
-            selectTab(selectedTabId);
+        MainTab tab = MainTab.fromMenuId(getRequestedTab(intent));
+        if (tab != null) {
+            selectTab(tab);
         }
     }
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putInt(STATE_SELECTED_TAB, selectedTabId);
+        outState.putInt(STATE_SELECTED_TAB, selectedTab.getMenuItemId());
     }
 
-    public void selectTab(@IdRes int menuItemId) {
-        if (menuItemId == R.id.nav_profile) {
-            openProfileSettings();
+    @Override
+    public void selectTab(@NonNull MainTab tab) {
+        Objects.requireNonNull(tab, "tab");
+        syncBottomNavSelection(tab);
+        switchToTab(tab);
+    }
+
+    @Override
+    public void openKnowledgeGraph(long subjectId, @Nullable String subjectName) {
+        openSubFragment(
+                MainTab.SUBJECTS,
+                KnowledgeGraphFragment.newInstance(subjectId, subjectName)
+        );
+    }
+
+    @Override
+    public void openCreateFlashcard() {
+        openSubFragment(MainTab.REVIEW, new CreateFlashcardFragment());
+    }
+
+    @Override
+    public void openSpacedRepetition() {
+        openSubFragment(MainTab.REVIEW, new SpacedRepetitionFragment());
+    }
+
+    @Override
+    public void openSlideScanner() {
+        openActivity(SlideScannerActivity.class);
+    }
+
+    @Override
+    public void openAiTutor() {
+        openActivity(AiTutorChatActivity.class);
+    }
+
+    @Override
+    public void openMicroSession() {
+        openActivity(MicroSessionActivity.class);
+    }
+
+    private void restoreOrSelectInitialTab(@Nullable Bundle savedInstanceState) {
+        if (savedInstanceState != null) {
+            int savedTabId = savedInstanceState.getInt(
+                    STATE_SELECTED_TAB,
+                    MainTab.defaultTab().getMenuItemId()
+            );
+            syncBottomNavSelection(MainTab.resolveOrDefault(savedTabId));
             return;
         }
-        setBottomNavChecked(menuItemId);
-        switchToTab(menuItemId);
+        selectTab(MainTab.resolveOrDefault(getRequestedTab(getIntent())));
     }
 
-    private void switchToTab(@IdRes int menuItemId) {
-        selectedTabId = menuItemId;
-        FragmentManager fm = getSupportFragmentManager();
-        fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
-        fm.beginTransaction()
-                .replace(R.id.fragmentContainer, createRootTabFragment(menuItemId))
+    private boolean handleTabSelected(@IdRes int itemId) {
+        if (updatingSelectionProgrammatically) {
+            return true;
+        }
+        MainTab tab = MainTab.fromMenuId(itemId);
+        if (tab == null) {
+            return false;
+        }
+        switchToTab(tab);
+        return true;
+    }
+
+    private void handleTabReselected(@IdRes int itemId) {
+        handleTabSelected(itemId);
+    }
+
+    private void switchToTab(@NonNull MainTab tab) {
+        selectedTab = tab;
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        if (fragmentManager.getBackStackEntryCount() > 0) {
+            clearBackStackSilently(fragmentManager);
+        }
+        fragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, tab.createRootFragment())
                 .commit();
     }
 
-    @NonNull
-    private static Fragment createRootTabFragment(@IdRes int menuItemId) {
-        if (menuItemId == R.id.nav_subjects) {
-            return new SubjectsFragment();
+    private void clearBackStackSilently(@NonNull FragmentManager fragmentManager) {
+        suppressBackStackSync = true;
+        try {
+            fragmentManager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        } finally {
+            suppressBackStackSync = false;
         }
-        if (menuItemId == R.id.nav_review) {
-            return new ReviewAnalyticsFragment();
+    }
+
+    private void syncBottomNavWithVisibleFragment() {
+        if (suppressBackStackSync) {
+            return;
         }
-        return new HomeFragment();
+        MainTab visibleTab = resolveVisibleTab(getSupportFragmentManager());
+        if (visibleTab != null) {
+            syncBottomNavSelection(visibleTab);
+        }
     }
 
-    public void openProfileSettings() {
-        startActivity(new Intent(this, ProfileActivity.class));
+    @Nullable
+    private MainTab resolveVisibleTab(@NonNull FragmentManager fragmentManager) {
+        int backStackCount = fragmentManager.getBackStackEntryCount();
+        if (backStackCount > 0) {
+            String entryName = fragmentManager.getBackStackEntryAt(backStackCount - 1).getName();
+            MainTab stackedTab = MainTab.fromName(entryName);
+            if (stackedTab != null) {
+                return stackedTab;
+            }
+        }
+        Fragment current = fragmentManager.findFragmentById(R.id.fragmentContainer);
+        return MainTab.fromFragment(current);
     }
 
-    public void openKnowledgeGraph(@Nullable String subjectName) {
-        openSubFragment(R.id.nav_subjects, KnowledgeGraphFragment.newInstance(subjectName));
-    }
-
-    public void openKnowledgeGraph(long subjectId, @Nullable String subjectName) {
-        openSubFragment(R.id.nav_subjects, KnowledgeGraphFragment.newInstance(subjectId, subjectName));
-    }
-
-    public void openCreateFlashcard() {
-        openSubFragment(R.id.nav_review, new CreateFlashcardFragment());
-    }
-
-    public void openSpacedRepetition() {
-        openSubFragment(R.id.nav_review, new SpacedRepetitionFragment());
-    }
-
-    public void openAiTutor() {
-        startActivity(new Intent(this, AiTutorChatActivity.class));
-    }
-
-    public void openMicroSession() {
-        startActivity(new Intent(this, MicroSessionActivity.class));
-    }
-
-    public void showUiPreviewNotice(@NonNull View anchor) {
-        Snackbar.make(anchor, R.string.common_ui_preview_notice, Snackbar.LENGTH_SHORT).show();
-    }
-
-    private void openSubFragment(@IdRes int parentTabId, @NonNull Fragment fragment) {
-        setBottomNavChecked(parentTabId);
+    private void openSubFragment(@NonNull MainTab parentTab, @NonNull Fragment fragment) {
+        syncBottomNavSelection(parentTab);
         getSupportFragmentManager()
                 .beginTransaction()
                 .replace(R.id.fragmentContainer, fragment)
-                .addToBackStack(null)
+                .addToBackStack(parentTab.name())
                 .commit();
     }
 
-    private void setBottomNavChecked(@IdRes int menuItemId) {
-        selectedTabId = menuItemId;
+    private void syncBottomNavSelection(@NonNull MainTab tab) {
+        selectedTab = tab;
+        BottomNavigationView bottomNav = bottomNavigation();
+        int targetMenuId = tab.getMenuItemId();
+        if (bottomNav.getSelectedItemId() == targetMenuId) {
+            return;
+        }
+        selectBottomNavItemSilently(bottomNav, targetMenuId);
+    }
+
+    private void selectBottomNavItemSilently(
+            @NonNull BottomNavigationView bottomNav,
+            @IdRes int targetMenuId
+    ) {
         updatingSelectionProgrammatically = true;
-        bottomNavigation.setSelectedItemId(menuItemId);
-        updatingSelectionProgrammatically = false;
+        try {
+            bottomNav.setSelectedItemId(targetMenuId);
+        } finally {
+            updatingSelectionProgrammatically = false;
+        }
+    }
+
+    private void openActivity(@NonNull Class<? extends Activity> activityClass) {
+        startActivity(new Intent(this, activityClass));
+    }
+
+    @NonNull
+    private BottomNavigationView bottomNavigation() {
+        return getBinding().layoutBottomNav.bottomNavigation;
     }
 }

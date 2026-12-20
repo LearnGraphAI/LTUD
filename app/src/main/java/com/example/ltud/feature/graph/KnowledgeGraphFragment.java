@@ -29,7 +29,7 @@ import com.example.ltud.data.remote.dto.SubjectDto;
 import com.example.ltud.data.repository.GraphRepository;
 import com.example.ltud.data.repository.SubjectRepository;
 import com.example.ltud.feature.home.BottomNavHelper;
-import com.example.ltud.feature.home.MainActivity;
+import com.example.ltud.feature.home.MainNavigator;
 import com.example.ltud.feature.profile.ProfileAvatarStorage;
 import org.json.JSONException;
 import org.json.JSONArray;
@@ -255,9 +255,9 @@ public final class KnowledgeGraphFragment extends Fragment {
                 .getOnBackPressedDispatcher().onBackPressed());
         headerKnowledgeGraph.setOnPillClickListener(this::showSubjectPicker);
         btnAskAiTutor.setOnClickListener(v ->
-                MainActivity.withHost(this, MainActivity::openAiTutor));
+                MainNavigator.withNavigator(this, MainNavigator::openAiTutor));
         btnStudyNow.setOnClickListener(v ->
-                MainActivity.withHost(this, MainActivity::openMicroSession));
+                MainNavigator.withNavigator(this, MainNavigator::openMicroSession));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerKnowledgeGraph);
 
         graphHelper.setOnNodeSelectedListener(this::bindSelectedNode);

@@ -11,13 +11,13 @@ import com.example.ltud.R;
 import com.example.ltud.core.base.BaseFragment;
 import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.components.GlobalSearchDialog;
-import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.data.remote.dto.FlashcardDto;
 import com.example.ltud.data.repository.AuthRepository;
 import com.example.ltud.data.repository.FlashcardRepository;
 import com.example.ltud.databinding.FragmentSpacedRepetitionBinding;
 import com.example.ltud.feature.home.BottomNavHelper;
-import com.example.ltud.feature.home.MainActivity;
+import com.example.ltud.core.ui.UiPreviewNotice;
+import com.example.ltud.feature.home.MainNavigator;
 import com.example.ltud.feature.profile.ProfileAvatarStorage;
 
 import java.util.ArrayList;
@@ -26,7 +26,6 @@ import java.util.List;
 public final class SpacedRepetitionFragment extends BaseFragment<FragmentSpacedRepetitionBinding> {
 
     private AppHeaderView headerTopBar;
-    private AppPreferences appPreferences;
     private AuthRepository authRepository;
     private FlashcardRepository flashcardRepository;
     private final List<FlashcardDto> dueCards = new ArrayList<>();
@@ -45,7 +44,6 @@ public final class SpacedRepetitionFragment extends BaseFragment<FragmentSpacedR
     @Override
     protected void initViews() {
         headerTopBar = getBinding().headerTopBar;
-        appPreferences = new AppPreferences(requireContext().getApplicationContext());
         authRepository = AuthRepository.get(requireContext().getApplicationContext());
         flashcardRepository = new FlashcardRepository(requireContext().getApplicationContext());
     }
@@ -63,13 +61,13 @@ public final class SpacedRepetitionFragment extends BaseFragment<FragmentSpacedR
         ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerTopBar);
         headerTopBar.setOnActionClickListener(v -> GlobalSearchDialog.show(
                 requireContext(),
-                (subjectId, subjectName) -> MainActivity.withHost(
-                        this, host -> host.openKnowledgeGraph(subjectId, subjectName))
+                (subjectId, subjectName) -> MainNavigator.withNavigator(
+                        this, navigator -> navigator.openKnowledgeGraph(subjectId, subjectName))
         ));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
         getBinding().btnStartSpacedSession.setOnClickListener(v -> {
             if (!isRemoteSessionActive()) {
-                MainActivity.showPreviewNotice(this, v);
+                UiPreviewNotice.show(v);
                 return;
             }
             if (dueCards.isEmpty()) {
@@ -86,10 +84,7 @@ public final class SpacedRepetitionFragment extends BaseFragment<FragmentSpacedR
     }
 
     private boolean isRemoteSessionActive() {
-        return appPreferences != null
-                && authRepository != null
-                && !appPreferences.isGuestSelected()
-                && authRepository.hasSession();
+        return authRepository != null && authRepository.hasSession();
     }
 
     private void loadRemoteQueue() {

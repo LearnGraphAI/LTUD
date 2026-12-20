@@ -22,7 +22,7 @@
     <string name="welcome_back">Quay lại</string>
     <string name="welcome_login_action">Đăng nhập</string>
     <string name="welcome_login">Đã có tài khoản? Đăng nhập</string>
-    <string name="welcome_continue_guest">Bắt đầu ngay →</string>
+    <string name="welcome_get_started">Bắt đầu ngay →</string>
     <string name="welcome_continue_step">Tiếp tục (%1$d/%2$d) →</string>
     <string name="welcome_step_description">Bước %1$d trên %2$d</string>
     <string name="welcome_preview_text">text</string>
@@ -83,7 +83,6 @@
     <string name="auth_social_google_caption">Hỗ trợ tài khoản Google Giáo dục (.edu / .edu.vn)</string>
     <string name="auth_create_prompt">Chưa có tài khoản? </string>
     <string name="auth_create_link">Tạo tài khoản miễn phí</string>
-    <string name="auth_guest_button">Tiếp tục với chế độ Khách</string>
 
     <string name="auth_register_badge">Học tập thông minh hơn</string>
     <string name="auth_register_title">Tạo tài khoản mới</string>
@@ -216,23 +215,7 @@
     <string name="home_subjects_section_title">Môn Học Đang Theo Dõi</string>
     <string name="home_subjects_manage">Quản lý (%1$d)</string>
     <string name="home_subject_coverage_label">Độ phủ kiến thức</string>
-    <string name="home_subject_gpa_format">GPA %1$s</string>
     <string name="home_subject_percent_format">%1$d%%</string>
-    <string-array name="home_subject_titles">
-        <item>Cấu trúc Dữ liệu &amp; Giải thuật</item>
-        <item>Học Máy Cơ Sở (Machine Learning)</item>
-        <item>Hệ Cơ Sở Dữ Liệu</item>
-    </string-array>
-    <string-array name="home_subject_gpas">
-        <item>3.8</item>
-        <item>3.4</item>
-        <item>4.0</item>
-    </string-array>
-    <integer-array name="home_subject_coverages">
-        <item>78</item>
-        <item>54</item>
-        <item>88</item>
-    </integer-array>
 
     <string name="home_fab_scan">Quét Slide</string>
     <string name="home_nav_home">Trang chủ</string>
@@ -637,14 +620,10 @@
     <string name="profile_language_vi">Tiếng Việt</string>
     <string name="profile_language_en">English</string>
     <string name="profile_biometric_title">Đăng nhập sinh trắc học</string>
-    <string name="profile_biometric_requires_account">Vui lòng đăng nhập bằng tài khoản (không phải chế độ Khách) trước khi bật sinh trắc học.</string>
+    <string name="profile_biometric_requires_account">Vui lòng đăng nhập bằng tài khoản trước khi bật sinh trắc học.</string>
     <string name="profile_biometric_setup_failed">Không thể thiết lập sinh trắc học hoặc lưu phiên an toàn. Vui lòng thử lại.</string>
     <string name="profile_biometric_not_enrolled">Thiết bị chưa thiết lập vân tay hoặc nhận diện khuôn mặt.</string>
     <string name="profile_biometric_unsupported">Thiết bị không hỗ trợ xác thực sinh trắc học.</string>
-    <string name="profile_guest_affiliation">Chế độ Khách</string>
-    <string name="profile_guest_delete_action">Xóa hồ sơ khách</string>
-    <string name="profile_guest_delete_confirm">Xóa hồ sơ khách trên máy chủ và dữ liệu hồ sơ lưu trên thiết bị?</string>
-    <string name="profile_guest_delete_failed">Không thể xóa hồ sơ khách. Vui lòng thử lại.</string>
     <string name="profile_offline_sync_title">Dữ liệu học tập</string>
     <string name="profile_offline_sync_status">Trực tuyến</string>
     <string name="profile_offline_sync_message">Dữ liệu học tập được tải từ máy chủ khi có kết nối mạng.</string>
@@ -774,7 +753,7 @@
     <string name="search_action_button">Tìm kiếm</string>
     <string name="search_empty_prompt">Nhập từ khóa để tìm trên hệ thống.</string>
     <string name="search_no_results">Không tìm thấy kết quả cho \"%1$s\".</string>
-    <string name="search_guest_unavailable">Vui lòng đăng nhập để tìm kiếm dữ liệu trên máy chủ.</string>
+    <string name="search_auth_required">Vui lòng đăng nhập để tìm kiếm dữ liệu trên máy chủ.</string>
     <string name="search_section_subjects">Môn học</string>
     <string name="search_section_documents">Tài liệu</string>
     <string name="search_section_concepts">Khái niệm</string>

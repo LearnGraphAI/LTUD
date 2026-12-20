@@ -32,7 +32,6 @@ import androidx.fragment.app.Fragment;
 import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.components.GlobalSearchDialog;
-import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.core.ui.SimpleTextWatcher;
 import com.example.ltud.data.remote.dto.SubjectDto;
@@ -46,7 +45,8 @@ import com.example.ltud.data.repository.GraphRepository;
 import com.example.ltud.data.repository.SubjectRepository;
 import com.example.ltud.feature.auth.AuthErrorText;
 import com.example.ltud.feature.home.BottomNavHelper;
-import com.example.ltud.feature.home.MainActivity;
+import com.example.ltud.core.ui.UiPreviewNotice;
+import com.example.ltud.feature.home.MainNavigator;
 import com.example.ltud.feature.profile.ProfileAvatarStorage;
 import com.example.ltud.feature.scanner.SlideScannerActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -203,7 +203,6 @@ public final class SubjectsFragment extends Fragment {
     private int historyRequestVersion;
     private boolean sortByCoverage = false;
     private int detailTabIndex = TAB_SLIDES;
-    private AppPreferences appPreferences;
     private AuthRepository authRepository;
     private SubjectRepository subjectRepository;
     private GraphRepository graphRepository;
@@ -227,7 +226,6 @@ public final class SubjectsFragment extends Fragment {
             selectedRemoteSubjectId = savedInstanceState.getLong(STATE_SUBJECT_ID, -1);
         }
 
-        appPreferences = new AppPreferences(requireContext().getApplicationContext());
         authRepository = AuthRepository.get(requireContext().getApplicationContext());
         subjectRepository = new SubjectRepository(requireContext().getApplicationContext());
         graphRepository = new GraphRepository(requireContext().getApplicationContext());
@@ -247,10 +245,7 @@ public final class SubjectsFragment extends Fragment {
     }
 
     private boolean isRemoteSessionActive() {
-        return appPreferences != null
-                && authRepository != null
-                && !appPreferences.isGuestSelected()
-                && authRepository.hasSession();
+        return authRepository != null && authRepository.hasSession();
     }
 
     private void bindViews(@NonNull View view) {
@@ -284,8 +279,8 @@ public final class SubjectsFragment extends Fragment {
         ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerTopBar);
         headerTopBar.setOnActionClickListener(v -> GlobalSearchDialog.show(
                 requireContext(),
-                (subjectId, subjectName) -> MainActivity.withHost(
-                        this, host -> host.openKnowledgeGraph(subjectId, subjectName))
+                (subjectId, subjectName) -> MainNavigator.withNavigator(
+                        this, navigator -> navigator.openKnowledgeGraph(subjectId, subjectName))
         ));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
 
@@ -295,7 +290,7 @@ public final class SubjectsFragment extends Fragment {
             if (isRemoteSessionActive()) {
                 openCreateSubjectDialog();
             } else {
-                MainActivity.showPreviewNotice(this, v);
+                UiPreviewNotice.show(v);
             }
         });
 
@@ -1255,7 +1250,7 @@ public final class SubjectsFragment extends Fragment {
     private void openGraph() {
         String subjectName = tvSelectedSubjectName.getText().toString();
         if (selectedRemoteSubjectId > 0)
-            MainActivity.withHost(this, host -> host.openKnowledgeGraph(selectedRemoteSubjectId, subjectName));
+            MainNavigator.withNavigator(this, navigator -> navigator.openKnowledgeGraph(selectedRemoteSubjectId, subjectName));
     }
 
     @Override

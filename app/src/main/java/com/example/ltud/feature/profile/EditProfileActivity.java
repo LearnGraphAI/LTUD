@@ -5,85 +5,110 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
-import android.text.TextUtils;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 
-import android.widget.Toast;
-
 import com.example.ltud.R;
-import com.example.ltud.core.components.AppHeaderView;
+import com.example.ltud.core.base.BaseActivity;
 import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.core.ui.SimpleTextWatcher;
 import com.example.ltud.core.ui.SystemBarInsets;
-import com.example.ltud.data.repository.AuthRepository;
-import com.example.ltud.data.repository.ProfileRepository;
-import com.example.ltud.feature.auth.AuthErrorText;
-import com.example.ltud.feature.auth.AuthFormValidator;
+import com.example.ltud.data.remote.dto.UserProfileDto;
+import com.example.ltud.databinding.ActivityEditProfileBinding;
+import com.example.ltud.feature.profile.ProfileFormValidator.ValidationError;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.imageview.ShapeableImageView;
 import com.google.android.material.snackbar.Snackbar;
 
-public class EditProfileActivity extends AppCompatActivity {
+/**
+ * Allows editing profile fields, daily study goal, and staged local avatar image.
+ */
+public final class EditProfileActivity extends BaseActivity<ActivityEditProfileBinding> {
     private static final String STATE_SELECTED_GOAL = "selected_goal_minutes";
     private static final String STATE_STAGED_AVATAR_PATH = "staged_avatar_path";
+    private static final String MIME_TYPE_IMAGE = "image/*";
 
-    private View rootEditProfile;
-    private AppHeaderView headerEditProfile;
-    private View scrollEditProfile;
-    private View btnChangeAvatar;
-    private ShapeableImageView ivEditAvatar;
-    private TextView tvEditStudentMeta;
-    private EditText edtFullName;
-    private TextView tvFullNameError;
-    private EditText edtStudentEmail;
-    private View badgeEmailVerified;
-    private TextView tvStudentEmailError;
-    private EditText edtSchoolMajor;
-    private TextView tvSchoolMajorError;
     private MaterialButton[] goalButtons;
-    private MaterialButton btnSaveChanges;
-    private View btnCancelEdit;
-
     private AppPreferences appPreferences;
-    private AuthRepository authRepository;
-    private ProfileRepository profileRepository;
+    private ProfileDataSource profileDataSource;
     private int selectedGoalMinutes;
     @Nullable
     private String stagedAvatarPath;
+    private int avatarStageGeneration;
     private boolean isSavingOrStaging;
     private boolean savedSuccessfully;
+    @Nullable
     private Typeface interSemiBold;
+    @Nullable
     private Typeface interMedium;
 
     private final ActivityResultLauncher<String> pickAvatarLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(), this::onAvatarPicked);
 
+    @NonNull
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_edit_profile);
+    protected ActivityEditProfileBinding createBinding(@NonNull LayoutInflater inflater) {
+        return ActivityEditProfileBinding.inflate(inflater);
+    }
+
+    @Override
+    protected void initViews() {
+        ActivityEditProfileBinding binding = getBinding();
         appPreferences = new AppPreferences(getApplicationContext());
-        authRepository = AuthRepository.get(getApplicationContext());
-        profileRepository = new ProfileRepository(getApplicationContext());
-        initViews();
-        headerEditProfile.applyTopBarInsets();
-        SystemBarInsets.applyBottomAndImePadding(scrollEditProfile);
-        setupData(savedInstanceState);
-        setupListeners();
+        profileDataSource = DefaultProfileDataSource.create(getApplicationContext());
+        goalButtons = new MaterialButton[]{
+                binding.btnGoal15,
+                binding.btnGoal30,
+                binding.btnGoal45
+        };
+        interSemiBold = ResourcesCompat.getFont(this, R.font.inter_semibold);
+        interMedium = ResourcesCompat.getFont(this, R.font.inter_medium);
+        binding.headerEditProfile.applyTopBarInsets();
+        SystemBarInsets.applyBottomAndImePadding(binding.scrollEditProfile);
+        bindGoalButtonLabels();
+    }
+
+    @Override
+    protected void initListeners() {
+        ActivityEditProfileBinding binding = getBinding();
+        View.OnClickListener dismissListener = v -> finish();
+        binding.headerEditProfile.setOnBackClickListener(dismissListener);
+        binding.btnCancelEdit.setOnClickListener(dismissListener);
+
+        View.OnClickListener saveListener = v -> saveProfileChanges();
+        binding.headerEditProfile.setOnTextActionClickListener(saveListener);
+        binding.btnSaveChanges.setOnClickListener(saveListener);
+
+        binding.btnChangeAvatar.setOnClickListener(v -> pickAvatarLauncher.launch(MIME_TYPE_IMAGE));
+
+        int[] options = AppPreferences.DAILY_GOAL_OPTIONS;
+        for (int i = 0; i < goalButtons.length && i < options.length; i++) {
+            final int minutes = options[i];
+            goalButtons[i].setOnClickListener(v -> selectGoalMinutes(minutes));
+        }
+
+        binding.edtStudentEmail.addTextChangedListener(new SimpleTextWatcher() {
+            @Override
+            public void afterTextChanged(Editable s) {
+                updateEmailVerifiedBadge(s == null ? "" : s.toString().trim());
+            }
+        });
+    }
+
+    @Override
+    protected void loadData() {
+        restoreOrLoadFormData(getInitialSavedInstanceState());
     }
 
     @Override
@@ -95,129 +120,111 @@ public class EditProfileActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        avatarStageGeneration++;
         if (!savedSuccessfully && !isChangingConfigurations()) {
             ProfileAvatarStorage.discardStagingFileAsync(stagedAvatarPath);
         }
         super.onDestroy();
     }
 
-    private void initViews() {
-        rootEditProfile = findViewById(R.id.rootEditProfile);
-        headerEditProfile = findViewById(R.id.headerEditProfile);
-        scrollEditProfile = findViewById(R.id.scrollEditProfile);
-        btnChangeAvatar = findViewById(R.id.btnChangeAvatar);
-        ivEditAvatar = findViewById(R.id.ivEditAvatar);
-        tvEditStudentMeta = findViewById(R.id.tvEditStudentMeta);
-        edtFullName = findViewById(R.id.edtFullName);
-        tvFullNameError = findViewById(R.id.tvFullNameError);
-        edtStudentEmail = findViewById(R.id.edtStudentEmail);
-        badgeEmailVerified = findViewById(R.id.badgeEmailVerified);
-        tvStudentEmailError = findViewById(R.id.tvStudentEmailError);
-        edtSchoolMajor = findViewById(R.id.edtSchoolMajor);
-        tvSchoolMajorError = findViewById(R.id.tvSchoolMajorError);
-        goalButtons = new MaterialButton[]{
-                findViewById(R.id.btnGoal15),
-                findViewById(R.id.btnGoal30),
-                findViewById(R.id.btnGoal45)
-        };
-        btnSaveChanges = findViewById(R.id.btnSaveChanges);
-        btnCancelEdit = findViewById(R.id.btnCancelEdit);
-        interSemiBold = ResourcesCompat.getFont(this, R.font.inter_semibold);
-        interMedium = ResourcesCompat.getFont(this, R.font.inter_medium);
-    }
-
-    private void setupData(@Nullable Bundle savedInstanceState) {
+    private void bindGoalButtonLabels() {
         int[] options = AppPreferences.DAILY_GOAL_OPTIONS;
         for (int i = 0; i < goalButtons.length && i < options.length; i++) {
             goalButtons[i].setText(getString(R.string.profile_goal_minutes_format, options[i]));
         }
+    }
 
-        boolean authenticated = !appPreferences.isGuestSelected() && authRepository.hasSession();
-        edtStudentEmail.setEnabled(!authenticated && !appPreferences.isGuestSelected());
+    private void restoreOrLoadFormData(@Nullable Bundle savedInstanceState) {
+        ProfileAccountMode accountMode = profileDataSource.getAccountMode();
+        getBinding().edtStudentEmail.setEnabled(accountMode.canEditEmail());
+
         String defaultSchoolMajor = getString(R.string.profile_default_school_major);
-        String savedSchoolMajor = appPreferences.getProfileSchoolMajor(defaultSchoolMajor);
+        String savedSchoolMajor = appPreferences.getProfileSchoolMajor(
+                accountMode == ProfileAccountMode.LOCAL_ONLY ? defaultSchoolMajor : "");
+
         if (savedInstanceState == null) {
-            edtFullName.setText(
-                    appPreferences.getProfileName(getString(R.string.profile_default_name)));
-            edtStudentEmail.setText(
-                    appPreferences.getProfileEmail(getString(R.string.profile_default_email)));
-            edtSchoolMajor.setText(savedSchoolMajor);
-            if (authenticated) {
-                profileRepository.fetchProfile(result -> {
-                    if (isFinishing() || isDestroyed() || !result.isSuccess()
-                            || result.value == null) {
-                        return;
-                    }
-                    edtFullName.setText(result.value.fullName);
-                    if (result.value.email != null) {
-                        edtStudentEmail.setText(result.value.email);
-                    }
-                    String combined = combineAffiliation(
-                            result.value.university, result.value.major);
-                    edtSchoolMajor.setText(combined.isEmpty() ? defaultSchoolMajor : combined);
-                });
-            }
-            selectedGoalMinutes = appPreferences.getDailyGoalMinutes();
-            stagedAvatarPath = null;
+            populateInitialFields(accountMode, savedSchoolMajor);
         } else {
-            selectedGoalMinutes = AppPreferences.normalizeDailyGoalMinutes(
-                    savedInstanceState.getInt(STATE_SELECTED_GOAL, appPreferences.getDailyGoalMinutes()));
-            stagedAvatarPath = savedInstanceState.getString(STATE_STAGED_AVATAR_PATH);
-        }
-        if (appPreferences.isGuestSelected() && savedInstanceState == null) {
-            profileRepository.fetchGuestProfile(result -> {
-                if (isFinishing() || isDestroyed() || !result.isSuccess() || result.value == null) return;
-                edtFullName.setText(result.value.fullName);
-                String affiliation = combineAffiliation(result.value.university, result.value.major);
-                edtSchoolMajor.setText(affiliation);
-            });
+            restoreSavedState(savedInstanceState);
         }
 
         updateStudentMeta(savedSchoolMajor);
-        updateEmailVerifiedBadge(FormValidator.getTrimmedText(edtStudentEmail));
-
-        String previewAvatarPath = stagedAvatarPath != null
-                ? stagedAvatarPath
-                : appPreferences.getProfileAvatarPath();
-        ProfileAvatarStorage.bindAvatarAsync(
-                ivEditAvatar,
-                previewAvatarPath,
-                R.drawable.img_avatar_student
-        );
+        updateEmailVerifiedBadge(FormValidator.getTrimmedText(getBinding().edtStudentEmail));
+        bindAvatarPreview();
         renderGoalButtons();
     }
 
-    private void setupListeners() {
-        View.OnClickListener dismissListener = v -> finish();
-        headerEditProfile.setOnBackClickListener(dismissListener);
-        btnCancelEdit.setOnClickListener(dismissListener);
+    private void populateInitialFields(
+            @NonNull ProfileAccountMode accountMode,
+            @NonNull String savedSchoolMajor
+    ) {
+        ActivityEditProfileBinding binding = getBinding();
+        binding.edtFullName.setText(
+                appPreferences.getProfileName(getString(R.string.profile_default_name)));
+        binding.edtStudentEmail.setText(
+                appPreferences.getProfileEmail(getString(R.string.profile_default_email)));
+        binding.edtSchoolMajor.setText(savedSchoolMajor);
+        selectedGoalMinutes = appPreferences.getDailyGoalMinutes();
+        stagedAvatarPath = null;
+        fetchRemoteProfileIfNeeded(accountMode);
+    }
 
-        View.OnClickListener saveListener = v -> saveProfileChanges();
-        headerEditProfile.setOnTextActionClickListener(saveListener);
-        btnSaveChanges.setOnClickListener(saveListener);
-
-        btnChangeAvatar.setOnClickListener(v -> pickAvatarLauncher.launch("image/*"));
-
-        int[] options = AppPreferences.DAILY_GOAL_OPTIONS;
-        for (int i = 0; i < goalButtons.length && i < options.length; i++) {
-            final int minutes = options[i];
-            goalButtons[i].setOnClickListener(v -> selectGoalMinutes(minutes));
+    private void fetchRemoteProfileIfNeeded(@NonNull ProfileAccountMode accountMode) {
+        if (accountMode == ProfileAccountMode.LOCAL_ONLY) {
+            return;
         }
-
-        edtStudentEmail.addTextChangedListener(new SimpleTextWatcher() {
+        profileDataSource.fetchRemoteProfile(new ProfileDataSource.ResultCallback<UserProfileDto>() {
             @Override
-            public void afterTextChanged(Editable s) {
-                updateEmailVerifiedBadge(s == null ? "" : s.toString().trim());
+            public void onSuccess(@NonNull UserProfileDto profile) {
+                if (!isActivityActive()) {
+                    return;
+                }
+                applyRemoteProfile(profile);
+            }
+
+            @Override
+            public void onError() {
+                // Keep cached form values editable if the remote refresh fails.
             }
         });
     }
 
+    private void applyRemoteProfile(@NonNull UserProfileDto profile) {
+        ActivityEditProfileBinding binding = getBinding();
+        binding.edtFullName.setText(profile.fullName);
+        if (profile.email != null) {
+            binding.edtStudentEmail.setText(profile.email);
+        }
+        String affiliation = ProfileDisplayHelper.combineAffiliation(
+                profile.university, profile.major);
+        binding.edtSchoolMajor.setText(affiliation);
+        updateStudentMeta(affiliation);
+    }
+
+    private void restoreSavedState(@NonNull Bundle savedInstanceState) {
+        selectedGoalMinutes = AppPreferences.normalizeDailyGoalMinutes(
+                savedInstanceState.getInt(STATE_SELECTED_GOAL, appPreferences.getDailyGoalMinutes()));
+        stagedAvatarPath = savedInstanceState.getString(STATE_STAGED_AVATAR_PATH);
+    }
+
+    private void bindAvatarPreview() {
+        String previewAvatarPath = stagedAvatarPath != null
+                ? stagedAvatarPath
+                : appPreferences.getProfileAvatarPath();
+        ProfileAvatarStorage.bindAvatarAsync(
+                getBinding().ivEditAvatar,
+                previewAvatarPath,
+                R.drawable.img_avatar_student
+        );
+    }
+
     private void updateStudentMeta(@NonNull String schoolMajor) {
+        ActivityEditProfileBinding binding = getBinding();
         String defaultSchoolMajor = getString(R.string.profile_default_school_major);
         if (defaultSchoolMajor.equals(schoolMajor)) {
-            tvEditStudentMeta.setText(R.string.profile_edit_student_meta);
+            binding.tvEditStudentMeta.setText(R.string.profile_edit_student_meta);
         } else {
-            tvEditStudentMeta.setText(ProfileDisplayHelper.formatCompactAffiliation(
+            binding.tvEditStudentMeta.setText(ProfileDisplayHelper.formatCompactAffiliation(
                     schoolMajor, getString(R.string.profile_affiliation_missing)));
         }
     }
@@ -225,7 +232,7 @@ public class EditProfileActivity extends AppCompatActivity {
     private void updateEmailVerifiedBadge(@NonNull String currentEmail) {
         String defaultEmail = getString(R.string.profile_default_email);
         boolean isVerifiedSample = defaultEmail.equalsIgnoreCase(currentEmail);
-        badgeEmailVerified.setVisibility(isVerifiedSample ? View.VISIBLE : View.GONE);
+        getBinding().badgeEmailVerified.setVisibility(isVerifiedSample ? View.VISIBLE : View.GONE);
     }
 
     private void onAvatarPicked(@Nullable Uri uri) {
@@ -233,44 +240,42 @@ public class EditProfileActivity extends AppCompatActivity {
             return;
         }
         setSaveEnabled(false);
-        String previousStagedPath = stagedAvatarPath;
+        final int requestGeneration = ++avatarStageGeneration;
         ProfileAvatarStorage.stageAvatarAsync(this, uri, new ProfileAvatarStorage.Callback() {
             @Override
             public void onSuccess(@NonNull String savedPath) {
-                onAvatarStaged(savedPath, previousStagedPath);
+                onAvatarStaged(savedPath, requestGeneration);
             }
 
             @Override
             public void onError() {
-                onAvatarStageFailed();
+                onAvatarStageFailed(requestGeneration);
             }
         });
     }
 
-    private void onAvatarStaged(@NonNull String newStagedPath, @Nullable String previousStagedPath) {
-        if (isFinishing() || isDestroyed()) {
+    private void onAvatarStaged(@NonNull String newStagedPath, int requestGeneration) {
+        if (!isActivityActive() || requestGeneration != avatarStageGeneration) {
             ProfileAvatarStorage.discardStagingFileAsync(newStagedPath);
             return;
         }
-        ProfileAvatarStorage.discardStagingFileAsync(previousStagedPath);
+        ProfileAvatarStorage.discardStagingFileAsync(stagedAvatarPath);
         stagedAvatarPath = newStagedPath;
         setSaveEnabled(true);
         ProfileAvatarStorage.bindAvatarAsync(
-                ivEditAvatar,
+                getBinding().ivEditAvatar,
                 stagedAvatarPath,
                 R.drawable.img_avatar_student
         );
-        Snackbar.make(rootEditProfile, R.string.profile_edit_avatar_updated,
-                Snackbar.LENGTH_SHORT).show();
+        showSnackbar(R.string.profile_edit_avatar_updated);
     }
 
-    private void onAvatarStageFailed() {
-        if (isFinishing() || isDestroyed()) {
+    private void onAvatarStageFailed(int requestGeneration) {
+        if (!isActivityActive() || requestGeneration != avatarStageGeneration) {
             return;
         }
         setSaveEnabled(true);
-        Snackbar.make(rootEditProfile, R.string.profile_edit_avatar_error,
-                Snackbar.LENGTH_SHORT).show();
+        showSnackbar(R.string.profile_edit_avatar_error);
     }
 
     private void selectGoalMinutes(int minutes) {
@@ -301,31 +306,50 @@ public class EditProfileActivity extends AppCompatActivity {
             return;
         }
         clearErrors();
-        String fullName = FormValidator.getTrimmedText(edtFullName);
-        String email = FormValidator.getTrimmedText(edtStudentEmail);
-        String schoolMajor = FormValidator.getTrimmedText(edtSchoolMajor);
-
-        if (TextUtils.isEmpty(fullName)) {
-            showFieldError(tvFullNameError, edtFullName, R.string.auth_error_name_required);
-            return;
-        }
-        Integer emailError = AuthFormValidator.validateEmail(email);
-        if (emailError != null) {
-            showFieldError(tvStudentEmailError, edtStudentEmail, emailError);
-            return;
-        }
-        if (TextUtils.isEmpty(schoolMajor)) {
-            showFieldError(tvSchoolMajorError, edtSchoolMajor,
-                    R.string.profile_edit_error_school_required);
-            return;
-        }
-
-        if (stagedAvatarPath == null) {
-            completeProfileSave(fullName, email, schoolMajor, null);
+        ProfileEditDraft draft = readFormDraft();
+        ValidationError validationError = ProfileFormValidator.validate(draft);
+        if (validationError != null) {
+            showValidationError(validationError);
             return;
         }
 
         setSaveEnabled(false);
+        profileDataSource.saveRemoteProfile(draft, new ProfileDataSource.SaveCallback() {
+            @Override
+            public void onSuccess() {
+                if (!isActivityActive()) {
+                    return;
+                }
+                commitAvatarAndFinishSave(draft);
+            }
+
+            @Override
+            public void onError(@Nullable @StringRes Integer detailErrorResId) {
+                if (!isActivityActive()) {
+                    return;
+                }
+                setSaveEnabled(true);
+                showSaveError(detailErrorResId);
+            }
+        });
+    }
+
+    @NonNull
+    private ProfileEditDraft readFormDraft() {
+        ActivityEditProfileBinding binding = getBinding();
+        return new ProfileEditDraft(
+                FormValidator.getTrimmedText(binding.edtFullName),
+                FormValidator.getTrimmedText(binding.edtStudentEmail),
+                FormValidator.getTrimmedText(binding.edtSchoolMajor),
+                selectedGoalMinutes
+        );
+    }
+
+    private void commitAvatarAndFinishSave(@NonNull ProfileEditDraft draft) {
+        if (stagedAvatarPath == null) {
+            finishLocalProfileSave(draft, null);
+            return;
+        }
         String previousCommittedPath = appPreferences.getProfileAvatarPath();
         ProfileAvatarStorage.commitStagedAvatarAsync(
                 this,
@@ -334,129 +358,71 @@ public class EditProfileActivity extends AppCompatActivity {
                 new ProfileAvatarStorage.Callback() {
                     @Override
                     public void onSuccess(@NonNull String committedPath) {
-                        if (isFinishing() || isDestroyed()) {
+                        if (!isActivityActive()) {
                             return;
                         }
                         stagedAvatarPath = null;
-                        completeProfileSave(fullName, email, schoolMajor, committedPath);
+                        finishLocalProfileSave(draft, committedPath);
                     }
 
                     @Override
                     public void onError() {
-                        if (isFinishing() || isDestroyed()) {
+                        if (!isActivityActive()) {
                             return;
                         }
                         setSaveEnabled(true);
-                        Snackbar.make(rootEditProfile, R.string.profile_edit_avatar_error,
-                                Snackbar.LENGTH_SHORT).show();
+                        showSnackbar(R.string.profile_edit_avatar_error);
                     }
-                }
-        );
-    }
-
-    private void completeProfileSave(
-            @NonNull String fullName,
-            @NonNull String email,
-            @NonNull String schoolMajor,
-            @Nullable String committedAvatarPath
-    ) {
-        if (appPreferences.isGuestSelected()) {
-            String[] parts = splitAffiliation(schoolMajor);
-            profileRepository.updateGuestProfile(fullName, parts[0], parts[1], result -> {
-                if (isFinishing() || isDestroyed()) return;
-                if (result.isSuccess()) finishLocalProfileSave(fullName, email, schoolMajor, committedAvatarPath);
-                else {
-                    setSaveEnabled(true);
-                    Toast.makeText(this, R.string.profile_save_failed, Toast.LENGTH_LONG).show();
-                }
-            });
-            return;
-        }
-        if (!authRepository.hasSession()) {
-            finishLocalProfileSave(fullName, email, schoolMajor, committedAvatarPath);
-            return;
-        }
-        String[] parts = splitAffiliation(schoolMajor);
-        profileRepository.updateProfile(
-                fullName,
-                parts[0],
-                parts[1],
-                appPreferences.getProfileAvatarUrl(),
-                result -> {
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
-                    if (result.isSuccess()) {
-                        finishLocalProfileSave(fullName, email, schoolMajor, committedAvatarPath);
-                        return;
-                    }
-                    setSaveEnabled(true);
-                    Toast.makeText(
-                            this,
-                            getString(R.string.profile_save_failed) + " "
-                                    + getString(AuthErrorText.forResult(result)),
-                            Toast.LENGTH_LONG
-                    ).show();
                 }
         );
     }
 
     private void finishLocalProfileSave(
-            @NonNull String fullName,
-            @NonNull String email,
-            @NonNull String schoolMajor,
+            @NonNull ProfileEditDraft draft,
             @Nullable String committedAvatarPath
     ) {
-        appPreferences.saveProfile(
-                fullName,
-                email,
-                schoolMajor,
-                selectedGoalMinutes,
-                committedAvatarPath
-        );
+        profileDataSource.saveLocalProfile(draft, committedAvatarPath);
         savedSuccessfully = true;
         setResult(RESULT_OK);
         finish();
     }
 
-    @NonNull
-    private static String combineAffiliation(@Nullable String university, @Nullable String major) {
-        String uni = university == null ? "" : university.trim();
-        String maj = major == null ? "" : major.trim();
-        if (!uni.isEmpty() && !maj.isEmpty()) {
-            return uni + " - " + maj;
-        }
-        return !uni.isEmpty() ? uni : maj;
+    private void showSaveError(@Nullable @StringRes Integer detailErrorResId) {
+        String message = detailErrorResId == null
+                ? getString(R.string.profile_save_failed)
+                : getString(R.string.profile_save_failed) + " " + getString(detailErrorResId);
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
 
-    @NonNull
-    private static String[] splitAffiliation(@NonNull String combined) {
-        String trimmed = combined.trim();
-        if (trimmed.isEmpty()) {
-            return new String[]{null, null};
+    private void showValidationError(@NonNull ValidationError error) {
+        ActivityEditProfileBinding binding = getBinding();
+        switch (error.getField()) {
+            case FULL_NAME:
+                showFieldError(binding.tvFullNameError, binding.edtFullName, error.getMessageResId());
+                break;
+            case EMAIL:
+                showFieldError(
+                        binding.tvStudentEmailError, binding.edtStudentEmail, error.getMessageResId());
+                break;
+            case SCHOOL_MAJOR:
+                showFieldError(
+                        binding.tvSchoolMajorError, binding.edtSchoolMajor, error.getMessageResId());
+                break;
         }
-        int separatorIndex = trimmed.indexOf(" - ");
-        if (separatorIndex < 0) {
-            return new String[]{trimmed, null};
-        }
-        String university = trimmed.substring(0, separatorIndex).trim();
-        String major = trimmed.substring(separatorIndex + 3).trim();
-        return new String[]{
-                university.isEmpty() ? null : university,
-                major.isEmpty() ? null : major
-        };
     }
 
     private void setSaveEnabled(boolean enabled) {
         isSavingOrStaging = !enabled;
-        headerEditProfile.setTextActionEnabled(enabled);
-        btnSaveChanges.setEnabled(enabled);
+        ActivityEditProfileBinding binding = getBinding();
+        binding.headerEditProfile.setTextActionEnabled(enabled);
+        binding.btnSaveChanges.setEnabled(enabled);
     }
 
     private void clearErrors() {
-        tvFullNameError.setVisibility(View.GONE);
-        tvStudentEmailError.setVisibility(View.GONE);
-        tvSchoolMajorError.setVisibility(View.GONE);
+        ActivityEditProfileBinding binding = getBinding();
+        binding.tvFullNameError.setVisibility(View.GONE);
+        binding.tvStudentEmailError.setVisibility(View.GONE);
+        binding.tvSchoolMajorError.setVisibility(View.GONE);
     }
 
     private void showFieldError(
@@ -467,5 +433,13 @@ public class EditProfileActivity extends AppCompatActivity {
         errorView.setText(errorMessageResId);
         errorView.setVisibility(View.VISIBLE);
         inputView.requestFocus();
+    }
+
+    private void showSnackbar(@StringRes int messageResId) {
+        Snackbar.make(getBinding().rootEditProfile, messageResId, Snackbar.LENGTH_SHORT).show();
+    }
+
+    private boolean isActivityActive() {
+        return !isFinishing() && !isDestroyed();
     }
 }

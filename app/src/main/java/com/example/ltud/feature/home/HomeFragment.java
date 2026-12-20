@@ -1,243 +1,213 @@
 package com.example.ltud.feature.home;
 
-import android.content.Intent;
-import android.os.Bundle;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
-import com.example.ltud.core.components.AppHeaderView;
+import com.example.ltud.core.base.BaseFragment;
 import com.example.ltud.core.components.GlobalSearchDialog;
+import com.example.ltud.core.components.KnowledgeGraphData.GraphNode;
 import com.example.ltud.core.components.KnowledgeGraphHelper;
 import com.example.ltud.core.components.SampleKnowledgeGraphData;
-import com.example.ltud.core.preferences.AppPreferences;
-import com.example.ltud.data.remote.dto.SubjectDto;
-import com.example.ltud.data.repository.AuthRepository;
-import com.example.ltud.data.repository.SubjectRepository;
+import com.example.ltud.databinding.FragmentHomeBinding;
+import com.example.ltud.databinding.ItemHomeSubjectBinding;
 import com.example.ltud.feature.profile.ProfileAvatarStorage;
-import com.example.ltud.feature.scanner.SlideScannerActivity;
-import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 
-public final class HomeFragment extends Fragment {
+import java.util.Objects;
 
-    private View homeRoot;
-    private AppHeaderView headerHome;
-    private View btnViewGraphDetails;
-    private View btnStartPath;
-    private View cardQuickScan;
-    private View cardQuickTutor;
-    private TextView btnManageSubjects;
-    private LinearLayout layoutSubjects;
-    private TextView tvHomeGraphStatus;
-    private View btnExpandHomeGraph;
-    private View fabScanSlide;
+/**
+ * Primary dashboard tab showing the mini knowledge graph preview, quick actions, and followed subjects.
+ */
+public final class HomeFragment extends BaseFragment<FragmentHomeBinding> {
+
+    @Nullable
     private KnowledgeGraphHelper graphHelper;
-    private AppPreferences appPreferences;
-    private AuthRepository authRepository;
-    private SubjectRepository subjectRepository;
+    @Nullable
+    private HomeSubjectsLoader subjectsLoader;
+
+    private final HomeSubjectsLoader.Listener subjectsLoadListener = new HomeSubjectsLoader.Listener() {
+        @Override
+        public void onSubjectsLoaded(@NonNull HomeSubjectsSnapshot snapshot) {
+            if (isViewActive()) {
+                renderSubjectsSnapshot(snapshot);
+            }
+        }
+
+        @Override
+        public void onSubjectsLoadFailed() {
+            if (isViewActive()) {
+                showSubjectLoadError();
+            }
+        }
+    };
 
     public HomeFragment() {
-        super(R.layout.fragment_home);
+        super();
     }
 
     @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        appPreferences = new AppPreferences(requireContext().getApplicationContext());
-        authRepository = AuthRepository.get(requireContext().getApplicationContext());
-        subjectRepository = new SubjectRepository(requireContext().getApplicationContext());
-        initViews(view);
-        setupData();
-        setupListeners();
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
+        if (subjectsLoader == null) {
+            subjectsLoader = new HomeSubjectsLoader(DefaultHomeSubjectsDataSource.create(context));
+        }
     }
 
-    private void initViews(@NonNull View view) {
-        homeRoot = view.findViewById(R.id.homeRoot);
-        headerHome = view.findViewById(R.id.headerHome);
-        btnViewGraphDetails = view.findViewById(R.id.btnViewGraphDetails);
-        btnStartPath = view.findViewById(R.id.btnStartPath);
-        cardQuickScan = view.findViewById(R.id.cardQuickScan);
-        cardQuickTutor = view.findViewById(R.id.cardQuickTutor);
-        btnManageSubjects = view.findViewById(R.id.btnManageSubjects);
-        layoutSubjects = view.findViewById(R.id.layoutSubjects);
-        graphHelper = new KnowledgeGraphHelper(view.findViewById(R.id.miniGraphView));
-        tvHomeGraphStatus = view.findViewById(R.id.tvHomeGraphStatus);
-        btnExpandHomeGraph = view.findViewById(R.id.btnExpandHomeGraph);
-        fabScanSlide = view.findViewById(R.id.fabScanSlide);
+    @NonNull
+    @Override
+    protected FragmentHomeBinding createBinding(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container
+    ) {
+        return FragmentHomeBinding.inflate(inflater, container, false);
+    }
+
+    @Override
+    protected void initViews() {
+        graphHelper = new KnowledgeGraphHelper(getBinding().miniGraphView);
+    }
+
+    @Override
+    protected void initListeners() {
+        FragmentHomeBinding binding = getBinding();
+        initQuickActionListeners(binding);
+        initHeaderListeners(binding);
+        initMiniGraphListeners(binding);
+    }
+
+    @Override
+    protected void loadData() {
+        if (graphHelper != null) {
+            graphHelper.setGraphData(SampleKnowledgeGraphData.getHomeMiniGraph(requireContext()));
+        }
+        requireSubjectsLoader().loadInitial(subjectsLoadListener);
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        if (isRemoteSessionActive()) {
-            loadRemoteDashboardSubjects();
+        if (isViewActive()) {
+            requireSubjectsLoader().refreshRemoteSubjects(subjectsLoadListener);
         }
-    }
-
-    private void setupData() {
-        graphHelper.setGraphData(SampleKnowledgeGraphData.getHomeMiniGraph(requireContext()));
-        if (isRemoteSessionActive()) {
-            renderEmptyRemoteSubjects();
-            loadRemoteDashboardSubjects();
-            return;
-        }
-        renderSampleSubjects();
-    }
-
-    private boolean isRemoteSessionActive() {
-        return appPreferences != null
-                && authRepository != null
-                && !appPreferences.isGuestSelected()
-                && authRepository.hasSession();
-    }
-
-    private void renderSampleSubjects() {
-        String[] titles = getResources().getStringArray(R.array.home_subject_titles);
-        String[] gpas = getResources().getStringArray(R.array.home_subject_gpas);
-        int[] coverages = getResources().getIntArray(R.array.home_subject_coverages);
-
-        int count = Math.min(titles.length, Math.min(gpas.length, coverages.length));
-        btnManageSubjects.setText(getString(R.string.home_subjects_manage, count));
-
-        layoutSubjects.removeAllViews();
-        LayoutInflater inflater = LayoutInflater.from(requireContext());
-        for (int i = 0; i < count; i++) {
-            layoutSubjects.addView(createSubjectCard(
-                    inflater, titles[i], getString(R.string.home_subject_gpa_format, gpas[i]), coverages[i]));
-        }
-    }
-
-    private void renderEmptyRemoteSubjects() {
-        btnManageSubjects.setText(getString(R.string.home_subjects_manage, 0));
-        layoutSubjects.removeAllViews();
-    }
-
-    private void loadRemoteDashboardSubjects() {
-        if (subjectRepository == null) {
-            return;
-        }
-        subjectRepository.listSubjects(1, 5, null, "updated_at_desc", result -> {
-            if (!isAdded() || layoutSubjects == null || btnManageSubjects == null) {
-                return;
-            }
-            if (!result.isSuccess() || result.value == null) {
-                return;
-            }
-            int total = result.value.summary != null
-                    ? result.value.summary.totalSubjects
-                    : result.value.subjects.size();
-            btnManageSubjects.setText(getString(R.string.home_subjects_manage, total));
-            layoutSubjects.removeAllViews();
-            LayoutInflater inflater = LayoutInflater.from(requireContext());
-            for (SubjectDto subject : result.value.subjects) {
-                String subtitle = subject.code != null && !subject.code.trim().isEmpty()
-                        ? subject.code.trim()
-                        : getString(R.string.subject_meta_summary,
-                                subject.documentCount, subject.gapCount);
-                layoutSubjects.addView(createSubjectCard(
-                        inflater, subject.id, subject.name, subtitle, subject.coveragePercent));
-            }
-        });
-    }
-
-    @NonNull
-    private View createSubjectCard(
-            @NonNull LayoutInflater inflater,
-            @NonNull String subjectTitle,
-            @NonNull String subtitle,
-            int coverage
-    ) {
-        return createSubjectCard(inflater, -1, subjectTitle, subtitle, coverage);
-    }
-
-    @NonNull
-    private View createSubjectCard(@NonNull LayoutInflater inflater, long subjectId,
-                                   @NonNull String subjectTitle, @NonNull String subtitle,
-                                   int coverage) {
-        View itemView = inflater.inflate(R.layout.item_home_subject, layoutSubjects, false);
-        TextView tvTitle = itemView.findViewById(R.id.tvSubjectTitle);
-        TextView tvGpa = itemView.findViewById(R.id.tvSubjectGpa);
-        TextView tvPercent = itemView.findViewById(R.id.tvSubjectPercent);
-        LinearProgressIndicator progressBar = itemView.findViewById(R.id.progressSubjectCoverage);
-
-        tvTitle.setText(subjectTitle);
-        tvGpa.setText(subtitle);
-        tvPercent.setText(getString(R.string.home_subject_percent_format, coverage));
-        progressBar.setProgress(coverage);
-
-        itemView.setOnClickListener(v -> MainActivity.withHost(this, host -> {
-            if (subjectId > 0) host.openKnowledgeGraph(subjectId, subjectTitle);
-            else host.selectTab(R.id.nav_subjects);
-        }));
-        return itemView;
-    }
-
-    private void setupListeners() {
-        View.OnClickListener openScannerListener = v -> openSlideScanner();
-        fabScanSlide.setOnClickListener(openScannerListener);
-        cardQuickScan.setOnClickListener(openScannerListener);
-        cardQuickTutor.setOnClickListener(v ->
-                MainActivity.withHost(this, MainActivity::openAiTutor));
-        btnViewGraphDetails.setOnClickListener(v -> MainActivity.withHost(
-                this, host -> host.selectTab(R.id.nav_subjects)));
-        btnManageSubjects.setOnClickListener(v ->
-                MainActivity.withHost(this, host -> host.selectTab(R.id.nav_subjects)));
-        btnStartPath.setOnClickListener(v ->
-                MainActivity.withHost(this, MainActivity::openMicroSession));
-
-        ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerHome);
-        headerHome.setOnActionClickListener(v -> GlobalSearchDialog.show(
-                requireContext(),
-                (subjectId, subjectName) -> MainActivity.withHost(
-                        this, host -> host.openKnowledgeGraph(subjectId, subjectName))
-        ));
-        BottomNavHelper.bindFragmentProfileAvatar(this, headerHome);
-
-        graphHelper.setOnNodeSelectedListener(node -> {
-            if (tvHomeGraphStatus != null) {
-                tvHomeGraphStatus.setText(getString(R.string.home_graph_selected_node_format, node.label));
-            }
-        });
-        graphHelper.bindExpandButton(btnExpandHomeGraph, null);
-    }
-
-    private void openSlideScanner() {
-        startActivity(new Intent(requireContext(), SlideScannerActivity.class));
-    }
-
-    private void showInDevelopmentMessage() {
-        if (homeRoot == null) {
-            return;
-        }
-        Snackbar.make(homeRoot, R.string.home_feature_in_development, Snackbar.LENGTH_SHORT)
-                .setAnchorView(fabScanSlide)
-                .show();
     }
 
     @Override
-    public void onDestroyView() {
+    protected void releaseViews() {
+        if (subjectsLoader != null) {
+            subjectsLoader.cancelPending();
+        }
         if (graphHelper != null) {
             graphHelper.release();
             graphHelper = null;
         }
-        homeRoot = null;
-        headerHome = null;
-        btnViewGraphDetails = null;
-        btnStartPath = null;
-        cardQuickScan = null;
-        cardQuickTutor = null;
-        btnManageSubjects = null;
-        layoutSubjects = null;
-        tvHomeGraphStatus = null;
-        btnExpandHomeGraph = null;
-        fabScanSlide = null;
-        super.onDestroyView();
+    }
+
+    private void initQuickActionListeners(@NonNull FragmentHomeBinding binding) {
+        binding.fabScanSlide.setOnClickListener(v -> openSlideScanner());
+        binding.cardQuickScan.setOnClickListener(v -> openSlideScanner());
+        binding.cardQuickTutor.setOnClickListener(v ->
+                MainNavigator.withNavigator(this, MainNavigator::openAiTutor));
+        binding.btnViewGraphDetails.setOnClickListener(v -> openSubjectsTab());
+        binding.btnManageSubjects.setOnClickListener(v -> openSubjectsTab());
+        binding.btnStartPath.setOnClickListener(v ->
+                MainNavigator.withNavigator(this, MainNavigator::openMicroSession));
+    }
+
+    private void initHeaderListeners(@NonNull FragmentHomeBinding binding) {
+        ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), binding.headerHome);
+        binding.headerHome.setOnActionClickListener(v -> openGlobalSearch());
+        BottomNavHelper.bindFragmentProfileAvatar(this, binding.headerHome);
+    }
+
+    private void initMiniGraphListeners(@NonNull FragmentHomeBinding binding) {
+        if (graphHelper == null) {
+            return;
+        }
+        graphHelper.setOnNodeSelectedListener(this::onGraphNodeSelected);
+        graphHelper.bindExpandButton(binding.btnExpandHomeGraph, null);
+    }
+
+    private void openGlobalSearch() {
+        GlobalSearchDialog.show(
+                requireContext(),
+                (subjectId, subjectName) -> MainNavigator.withNavigator(
+                        this,
+                        navigator -> navigator.openKnowledgeGraph(subjectId, subjectName)
+                )
+        );
+    }
+
+    private void onGraphNodeSelected(@NonNull GraphNode node) {
+        if (isViewActive()) {
+            getBinding().tvHomeGraphStatus.setText(
+                    getString(R.string.home_graph_selected_node_format, node.label));
+        }
+    }
+
+    private void renderSubjectsSnapshot(@NonNull HomeSubjectsSnapshot snapshot) {
+        FragmentHomeBinding binding = getBinding();
+        binding.btnManageSubjects.setText(
+                getString(R.string.home_subjects_manage, snapshot.getTotalSubjectCount()));
+        binding.layoutSubjects.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        for (HomeSubjectCard card : snapshot.getCards()) {
+            binding.layoutSubjects.addView(createSubjectCardView(inflater, card));
+        }
+    }
+
+    @NonNull
+    private View createSubjectCardView(
+            @NonNull LayoutInflater inflater,
+            @NonNull HomeSubjectCard card
+    ) {
+        ItemHomeSubjectBinding itemBinding = ItemHomeSubjectBinding.inflate(
+                inflater, getBinding().layoutSubjects, false);
+        itemBinding.tvSubjectTitle.setText(card.getTitle());
+        itemBinding.tvSubjectGpa.setText(card.getSubtitle());
+        itemBinding.tvSubjectPercent.setText(
+                getString(R.string.home_subject_percent_format, card.getCoveragePercent()));
+        itemBinding.progressSubjectCoverage.setProgress(card.getCoveragePercent());
+        itemBinding.getRoot().setOnClickListener(v -> onSubjectCardClicked(card));
+        return itemBinding.getRoot();
+    }
+
+    private void onSubjectCardClicked(@NonNull HomeSubjectCard card) {
+        MainNavigator.withNavigator(this, navigator -> {
+            if (card.hasSubjectId()) {
+                navigator.openKnowledgeGraph(card.getSubjectId(), card.getTitle());
+            } else {
+                navigator.selectTab(MainTab.SUBJECTS);
+            }
+        });
+    }
+
+    private void openSlideScanner() {
+        MainNavigator.withNavigator(this, MainNavigator::openSlideScanner);
+    }
+
+    private void openSubjectsTab() {
+        MainNavigator.withNavigator(this, navigator -> navigator.selectTab(MainTab.SUBJECTS));
+    }
+
+    private void showSubjectLoadError() {
+        FragmentHomeBinding binding = getBinding();
+        Snackbar.make(binding.homeRoot, R.string.subject_load_failed, Snackbar.LENGTH_SHORT)
+                .setAnchorView(binding.fabScanSlide)
+                .show();
+    }
+
+    private boolean isViewActive() {
+        return isAdded() && hasBinding();
+    }
+
+    @NonNull
+    private HomeSubjectsLoader requireSubjectsLoader() {
+        return Objects.requireNonNull(subjectsLoader, "subjectsLoader is unavailable before onAttach");
     }
 }
