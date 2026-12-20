@@ -335,7 +335,7 @@ public final class HomeFragment extends BaseFragment<FragmentHomeBinding> {
             card.setForeground(requireContext().obtainStyledAttributes(new int[]{android.R.attr.selectableItemBackground}).getDrawable(0));
             card.setOnClickListener(v -> {
                 if ("REVIEW_FLASHCARDS".equals(item.optString("type"))) {
-                    MainNavigator.withNavigator(this, MainNavigator::openSpacedRepetition);
+                    MainNavigator.withNavigator(this, navigator -> navigator.selectTab(MainTab.REVIEW));
                 } else {
                     long subjectId = item.optLong("subject_id");
                     long nodeId = item.optLong("node_id");

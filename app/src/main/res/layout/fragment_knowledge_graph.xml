@@ -519,6 +519,14 @@
                         app:icon="@drawable/ic_sparkle_small"
                         app:iconGravity="textStart" />
                 </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGraphCards"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/min_touch_target"
+                    android:text="@string/graph_view_cards" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

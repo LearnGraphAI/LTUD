@@ -82,7 +82,7 @@
 - Auth nested user responses are validated by UserProfileDto. Subject/flashcard creation now accepts the contracted 201 CREATED code. No server-controlled timestamp is sent in requests.
 - No SQLite helper, DAO, schema, migrations, database dependencies or offline database synchronization existed in this checkout. Retired the obsolete local schema/pattern documentation; no user databases/files were deleted.
 - Keystore sessions, onboarding/theme/language/settings, account-scoped profile display cache, selected images and avatar staging remain intact.
-- Profile and review analytics load authenticated metrics from the backend. Review loads due flashcards separately from concept analytics.
+- Profile loads authenticated analytics. Review uses flashcard counts and dates from the review endpoints.
 - ADR-012 records the remote-only architecture. The Android checkout contains reference notes for backend tables. Verify deployment separately.
 
 ## Figma Screens 02
@@ -116,15 +116,15 @@
 
 Source check against Android master cdf908d, LTUD-BE 7f2c1f2 and LTUD-AI 68638ee. Backend deployment and end-to-end Android behavior remain unverified.
 
-- Android currently calls manual create, list, due and submit through FlashcardRepository. FlashcardDto does not yet expose subject_name, node_title or source_type. Review submission sends quality alone.
+- Android reads subject_name, node_title and source_type when present. Create, edit (front/back only), delete, schedule, reminder, due and rating requests use FlashcardRepository. Review submission sends quality alone.
 - The scan confirmation body matches the Flask PREVIEW contract. The worker can run after a successful commit with new nodes. The Android success handler closes review without consuming flashcard_generation.
-- ReviewAnalyticsFragment requests up to 50 due cards, previews up to three fronts and opens SpacedReviewSessionFragment. Both entry points open a full-screen session with front, answer, Hard/Medium/Easy (3/4/5) and completion states. The session reloads due cards on entry and retains progress across rotation. At the page limit the badge shows a lower bound. Profile switches use explicit day/night thumb and track tints. Profile stores its reminder toggle in AppPreferences.
-- Still pending in Android are commit-specific progress, node and job filters, AI preview and batch save, the single-card detail endpoint, edit and delete requests, review overview, event history, backend reminder settings and request IDs for safe retries. Existing due/list calls can return saved automatic cards.
+- FlashcardScheduleFragment is the Review root (05.1). It shows up to five due fronts and upcoming dates in the reminder timezone. If overview fails, /reviews/due provides a limited queue without calendar totals. Sessions load up to 50 cards and submit Hard/Medium/Easy (3/4/5). The selected preview goes first if still due. Completion returns to the schedule.
+- Profile and the reminder dialog use account settings. Android notification delivery is separate and remains pending. Other pending work includes generation progress, node/job filters, AI preview and batch save, single-card GET, history and idempotent retries.
 - See [the API handoff](API_CONTRACT.md#automatic-cards-after-graph-commit) for request shapes and status handling.
 
 ## Implemented integration boundaries
 - AuthRepository owns async auth, OTP/recovery, encrypted session restore, single-flight refresh, authorized requests and logout.
-- ProfileRepository: GET/PUT /users/me; SubjectRepository: list/detail/create/update/delete; FlashcardRepository: create/list/due/submit review; AnalyticsRepository: overview and search.
+- ProfileRepository: GET/PUT /users/me; SubjectRepository: list/detail/create/update/delete; FlashcardRepository: card CRUD, schedule, reminders, due and submit review; AnalyticsRepository: overview and search.
 - Home/Subjects/Profile/Review UI consumes those repositories. ApiClient preserves the six-field envelope, status/code errors, base path and auth headers.
 - GraphRepository wraps presign, image/PDF extraction, subject preview list and detail, graph commit/read/layout, and scan detail/delete. Scanner streams content URIs to R2 with the returned Content-Type and no JWT; review explicitly approves the extraction before commit. Subjects tabs read scans from the graph response; graph canvas maps persisted nodes and edges.
 - SubjectGraphDto retains normalized 3D positions and projects them to 2D with x′ = clamp(x + 0.15(z − 0.5)), y′ = clamp(y − 0.15(z − 0.5)); invalid/missing coordinates fall through to the existing canvas layout engine.
@@ -133,7 +133,7 @@ Source check against Android master cdf908d, LTUD-BE 7f2c1f2 and LTUD-AI 68638ee
 ## Partial or blocked functionality
 - Diagnostics, grading, tutor and study sessions need separate client verification. PDF export remains a preview action.
 - Avatar files remain local selections; no upload endpoint is defined.
-- The current queue uses `/reviews/due`. For future calendar counts and event history use `/reviews/overview` and `/reviews/history`.
+- The schedule reads /reviews/overview. Review sessions load /reviews/due. History is separate from scheduling.
 - Existing release base URL/environment, notification delivery and other UI-only actions require their own implementation/verification. Preserve existing visuals and settings; do not invent APIs.
 
 ## Updating this snapshot

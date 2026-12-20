@@ -9,6 +9,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.example.ltud.core.state.UiState;
 import com.example.ltud.data.remote.dto.FlashcardDto;
+import com.example.ltud.data.repository.AuthRepository;
 import com.example.ltud.data.repository.FlashcardRepository;
 import com.example.ltud.feature.auth.AuthErrorText;
 
@@ -34,13 +35,13 @@ public final class FlashcardCreateViewModel extends AndroidViewModel {
         return current != null && current.getStatus() == UiState.Status.LOADING;
     }
 
-    void create(long subjectId, @NonNull String front, @NonNull String back) {
+    void save(long subjectId, long cardId, @NonNull String front, @NonNull String back) {
         UiState<FlashcardDto> current = state.getValue();
         if (isSaving() || (current != null && current.getStatus() == UiState.Status.SUCCESS)) {
             return;
         }
         state.setValue(UiState.loading());
-        repository.createFlashcard(subjectId, null, front, back, DEFAULT_DIFFICULTY, false, result -> {
+        AuthRepository.Callback<FlashcardDto> callback = result -> {
             if (cleared) {
                 return;
             }
@@ -49,7 +50,12 @@ public final class FlashcardCreateViewModel extends AndroidViewModel {
                 return;
             }
             state.setValue(UiState.success(result.value));
-        });
+        };
+        if (cardId > 0) {
+            repository.updateFlashcard(cardId, front, back, callback);
+        } else {
+            repository.createFlashcard(subjectId, null, front, back, DEFAULT_DIFFICULTY, false, callback);
+        }
     }
 
     void consumeSuccess() {

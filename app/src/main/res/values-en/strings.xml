@@ -745,19 +745,6 @@
         <item quantity="one">%1$d card</item>
         <item quantity="other">%1$d cards</item>
     </plurals>
-    <string name="review_streak_title">Study streak: 14 days</string>
-    <string name="review_streak_goal">Goal: 20 days</string>
-    <string name="review_streak_subtitle">Keep it up! Complete today\'s review to maintain your streak.</string>
-    <string name="review_day_mon">Mon</string>
-    <string name="review_day_tue">Tue</string>
-    <string name="review_day_wed">Wed</string>
-    <string name="review_day_thu">Thu</string>
-    <string name="review_day_today">Today</string>
-    <string name="review_day_sat">Sat</string>
-    <string name="review_day_sun">Sun</string>
-    <string name="review_due_section_title">Due Today</string>
-    <string name="review_due_badge_count">4</string>
-    <string name="review_schedule_link">Schedule</string>
     <string name="flashcard_library_entry">Cards by subject</string>
     <string name="flashcard_library_title">Manage flashcards</string>
     <string name="flashcard_library_subject">Subject</string>
@@ -775,7 +762,6 @@
     <string name="flashcard_detail_delete">Delete</string>
     <string name="flashcard_detail_delete_title">Delete flashcard?</string>
     <string name="flashcard_detail_delete_confirm">Delete card</string>
-    <string name="flashcard_detail_delete_unavailable">Flashcards cannot be deleted in this version of the app.</string>
     <string name="flashcard_form_create">Create flashcard</string>
     <string name="flashcard_form_create_heading">Flashcard content</string>
     <string name="flashcard_form_edit">Edit</string>
@@ -789,124 +775,19 @@
     <string name="flashcard_form_save_changes">Save changes</string>
     <string name="flashcard_form_saving">Saving flashcard…</string>
     <string name="flashcard_form_created">Flashcard created</string>
-    <string name="flashcard_form_edit_unavailable">Changes cannot be saved in this version of the app. Your draft is available on this screen only.</string>
-    <string name="review_ask_ai_tutor_cta">Ask AI Tutor</string>
 
-    <string name="review_due1_code">CS202</string>
-    <string name="review_due1_cycle">• Cycle 3</string>
-    <string name="review_due1_title">Dijkstra\'s Algorithm</string>
-    <string name="review_due1_desc">Shortest path on non-negative weighted graphs</string>
-    <string name="review_due1_status">Fragile</string>
-    <string name="review_due1_time">About 5 min</string>
-    <string name="review_due1_cta">Review now</string>
 
-    <string name="review_due2_code">MATH204</string>
-    <string name="review_due2_cycle">• Cycle 1</string>
-    <string name="review_due2_title">Covariance Matrix</string>
-    <string name="review_due2_desc">Multi-dimensional linear variance relationships</string>
-    <string name="review_due2_status">Gap</string>
-    <string name="review_due2_time">About 7 min</string>
-    <string name="review_due2_cta">Fix gap</string>
 
-    <string name="review_due3_code">CS201</string>
-    <string name="review_due3_cycle">• Cycle 4</string>
-    <string name="review_due3_title">CPU Pipeline &amp; Hazards</string>
-    <string name="review_due3_desc">Resolving Data Hazards &amp; Branch Delays</string>
-    <string name="review_due3_status">Reinforced</string>
-    <string name="review_due3_next">Next review: in 14 days</string>
-    <string name="review_due3_cta">View summary</string>
 
-    <string name="review_memory_curve_title">Memory Curve</string>
-    <string name="review_memory_curve_sub">Illustrative memory curve</string>
-    <string name="review_memory_today_pct">94%</string>
-    <string name="review_stat_mastered_label">Mastered concepts</string>
-    <string name="review_stat_mastered_value">142 nodes</string>
-    <string name="review_stat_retention_label">Avg. retention</string>
-    <string name="review_stat_retention_value">84.6%</string>
 
-    <string name="review_weak_title">Urgent Knowledge Gaps</string>
-    <string name="review_weak_priority">High priority</string>
-    <string name="review_weak_test_cta">Practice quiz</string>
-    <string name="review_weak1_pct">38%</string>
-    <string name="review_weak1_title">Discrete Fourier Transform (DFT)</string>
-    <string name="review_weak1_root">Root: Complex Numbers &amp; Linear Algebra</string>
-    <string name="review_weak2_pct">52%</string>
-    <string name="review_weak2_title">Red-Black Tree</string>
-    <string name="review_weak2_root">Root: Balanced Binary Search Trees</string>
-    <string name="review_weak3_pct">61%</string>
-    <string name="review_weak3_title">Stochastic Gradient Descent (SGD)</string>
-    <string name="review_weak3_root">Root: Partial Derivatives &amp; Convexity</string>
 
-    <string name="review_export_title">Export Notes &amp; Cheat-sheet</string>
-    <string name="review_export_sub">AI summarizes formulas from your weak nodes</string>
-    <string name="review_export_cta">Download PDF Cheat-Sheet (A4)</string>
-    <string name="review_export_options_desc">Export options</string>
 
     <!-- Frame 4: Create Flashcard -->
-    <string name="flashcard_title">Create Flashcard</string>
-    <string name="flashcard_banner_title">Smart Flashcards with AI</string>
-    <string name="flashcard_banner_desc">Auto-generate Active Recall Q&amp;A pairs from scanned slides or gap nodes.</string>
-    <string name="flashcard_banner_cta">✨ Auto-generate with AI</string>
-    <string name="flashcard_section_subject">SUBJECT &amp; KNOWLEDGE NODE</string>
-    <string name="flashcard_chip_cs202">CS202 • DSA</string>
-    <string name="flashcard_chip_math204">MATH204</string>
-    <string name="flashcard_chip_cs201">CS201</string>
-    <string name="flashcard_linked_cs202">Linked node: Dijkstra\'s Algorithm (Fragile)</string>
-    <string name="flashcard_linked_math204">Linked node: Covariance Matrix (Gap)</string>
-    <string name="flashcard_linked_cs201">Linked node: CPU Pipeline &amp; Hazards (Mastered)</string>
-    <string name="flashcard_section_front">FRONT (QUESTION / PROMPT)</string>
-    <string name="flashcard_front_label">Front question</string>
-    <string name="flashcard_front_hint">Why does Dijkstra fail with negative edge weights?</string>
-    <string name="flashcard_front_helper">Tip: Keep it focused on one core idea</string>
     <string name="flashcard_front_error">Please enter the front question</string>
-    <string name="flashcard_section_back">BACK (ANSWER &amp; EXPLANATION)</string>
-    <string name="flashcard_back_label">Back answer</string>
-    <string name="flashcard_back_hint">Finalized vertices assume optimality; negative edges violate that.</string>
-    <string name="flashcard_back_helper">Include an example or formula if helpful</string>
     <string name="flashcard_back_error">Please enter the back answer</string>
-    <string name="flashcard_difficulty_label">Initial difficulty (SM-2)</string>
-    <string name="flashcard_diff_easy">Easy</string>
-    <string name="flashcard_diff_medium">Medium</string>
-    <string name="flashcard_diff_hard">Hard</string>
-    <string name="flashcard_opt_sm2_title">Add to Spaced Repetition</string>
-    <string name="flashcard_opt_sm2_sub">Automatically schedule reviews using SM-2</string>
-    <string name="flashcard_opt_reverse_title">Create reverse card</string>
-    <string name="flashcard_opt_reverse_sub">Also generate a reverse Q&amp;A card from the answer</string>
-    <string name="flashcard_btn_save_start">Save Flashcard &amp; Start Review</string>
-    <string name="flashcard_btn_save_next">Save &amp; Create Next</string>
-    <string name="flashcard_saved_next_notice">The form was reset; the card has not been saved.</string>
 
     <!-- Frame 5: Spaced Repetition -->
-    <string name="spaced_title">Spaced Repetition</string>
-    <string name="spaced_queue_title">Today\'s Review Queue</string>
-    <string name="spaced_badge_sm2">SM-2 Active</string>
     <string name="spaced_stat_due_label">Due</string>
-    <string name="spaced_stat_due_value">18 cards</string>
-    <string name="spaced_stat_learning_label">Learning</string>
-    <string name="spaced_stat_learning_value">64 cards</string>
-    <string name="spaced_stat_mastered_label">Mastered</string>
-    <string name="spaced_stat_mastered_value">142 cards</string>
-    <string name="spaced_progress_label">Today\'s progress: 6 / 18 cards reviewed (33%)</string>
-    <string name="spaced_btn_start">Start 18-card review (≈ 6 min)</string>
-    <string name="spaced_reminder_title">Smart Review Reminders</string>
-    <string name="spaced_push_title">Daily push notifications</string>
-    <string name="spaced_push_sub">Remind at 20:00 when cards approach forgetting threshold</string>
-    <string name="spaced_forgetting_title">Forgetting Curve Alerts</string>
-    <string name="spaced_forgetting_sub">Alert early when memory strength drops below 70%</string>
-    <string name="spaced_time_label">Default reminder window</string>
-    <string name="spaced_time_morning">07:30 AM</string>
-    <string name="spaced_time_noon">12:30 PM</string>
-    <string name="spaced_time_evening">08:00 PM</string>
-    <string name="spaced_schedule_title">Upcoming SM-2 Schedule</string>
-    <string name="spaced_item1_title">Covariance Matrix</string>
-    <string name="spaced_item1_sub">MATH204 • Review in 10 min (Gap)</string>
-    <string name="spaced_item1_badge">Today • 8 cards</string>
-    <string name="spaced_item2_title">Dijkstra\'s Algorithm</string>
-    <string name="spaced_item2_sub">CS202 • +1 day interval (Hard)</string>
-    <string name="spaced_item2_badge">Tomorrow • 6 cards</string>
-    <string name="spaced_item3_title">CPU Pipeline &amp; Hazards</string>
-    <string name="spaced_item3_sub">CS201 • +7 day interval (Easy)</string>
-    <string name="spaced_item3_badge">Thu • 4 cards</string>
 
     <!-- AI Tutor Chat Screen -->
     <string name="tutor_title">AI Tutor</string>
@@ -1084,10 +965,6 @@
     <!-- Profile Sync & Analytics -->
     <string name="profile_load_failed">Could not load your profile from the server.</string>
     <string name="profile_save_failed">Could not save profile updates to the server.</string>
-    <string name="analytics_retention_percent">%1$d%%</string>
-    <string name="analytics_weak_accuracy">%1$s • Accuracy %2$d%% (%3$d/%4$d)</string>
-    <string name="analytics_weak_empty">No weak concepts detected yet.</string>
-    <string name="analytics_streak_summary">%1$d-day streak • Best %2$d days</string>
 
     <!-- Subjects CRUD -->
     <string name="subject_create_title">Add new subject</string>
@@ -1125,7 +1002,6 @@
 
     <!-- Flashcards & Spaced Repetition -->
     <string name="flashcard_subject_required">Please select or create a subject first.</string>
-    <string name="flashcard_saved_next">Flashcard saved to the server.</string>
     <string name="spaced_due_empty">No flashcards due for review right now.</string>
     <string name="session_title">Flashcard review</string>
     <string name="session_done">Review complete</string>
@@ -1154,8 +1030,6 @@
         <item quantity="other">%1$d cards</item>
     </plurals>
     <string name="spaced_load_failed">Could not load due flashcards.</string>
-    <string name="spaced_due_schedule_summary">%1$d card(s) ready</string>
-    <string name="spaced_schedule_clear">All clear</string>
 
     <!-- Global Search -->
     <string name="search_dialog_title">Global Search</string>
@@ -1168,8 +1042,6 @@
     <string name="search_section_documents">Documents</string>
     <string name="search_section_concepts">Concepts</string>
     <string name="remote_data_pending">Data unavailable</string>
-    <string name="analytics_load_failed">Unable to load analytics from the server.</string>
-    <string name="analytics_due_details_notice">Open the review schedule to view due flashcards from the server.</string>
     <string name="scanner_subject_required">Choose a subject before analyzing.</string>
     <string name="scanner_choose_subject">Choose a subject</string>
     <string name="scanner_choose_file">Choose a document</string>
@@ -1271,4 +1143,32 @@
     <string name="scanner_scan_state_changed">The scan status changed. Try again with a new upload.</string>
     <string name="scanner_no_concepts">No concepts were found. Try a clearer document.</string>
     <string name="scanner_unreadable_document">The document could not be read. Try a clearer file or image.</string>
+    <string name="schedule_subtitle">Flashcards and review schedule</string>
+    <string name="schedule_sm">SM-2</string>
+    <string name="schedule_label">Schedule</string>
+    <string name="schedule_today">DUE TODAY</string>
+    <string name="schedule_reminder">Reminder</string>
+    <string name="schedule_upcoming">Upcoming reviews</string>
+    <string name="schedule_later">Later today</string>
+    <string name="schedule_tomorrow">Tomorrow</string>
+    <string name="schedule_none">No cards due in the next 7 days.</string>
+    <string name="schedule_unavailable">Upcoming reviews and reminders are unavailable.</string>
+    <string name="reminder_title">Flashcard reminder</string>
+    <string name="reminder_body">Choose a time to check your due cards.</string>
+    <string name="reminder_summary">Reminder · Daily at %1$s</string>
+    <string name="reminder_disabled">Reminders off</string>
+    <string name="reminder_off">Turn off reminders</string>
+    <string name="reminder_save">Save reminder</string>
+    <string name="subject_auto">FROM YOUR KNOWLEDGE GRAPH</string>
+    <string name="subject_explain">When you save or update the graph, new concepts are used to generate flashcards.</string>
+    <string name="subject_graph">View knowledge graph →</string>
+    <string name="subject_cards">Created flashcards</string>
+    <string name="cards_by_subject">Flashcards by subject</string>
+    <string name="graph_view_cards">View flashcards</string>
+    <string name="card_node">Node · %1$s</string>
+    <string name="card_paused">Suspended</string>
+    <string name="card_manual">Manual card</string>
+    <string name="card_deleted_warning">This permanently deletes the card and its review history. This action cannot be undone.</string>
+    <string name="subject_study_history_row">Completed study session · %1$s\n%2$d min</string>
+    <string name="subject_history_load_failed">Could not load study history (%1$s).</string>
 </resources>

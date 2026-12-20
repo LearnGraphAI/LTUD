@@ -20,6 +20,9 @@ import com.example.ltud.core.security.AuthSessionStore;
 import com.example.ltud.data.remote.ApiClient;
 import com.example.ltud.feature.auth.AuthFlowState;
 
+import com.example.ltud.data.remote.dto.ReviewOverviewDto;
+import com.example.ltud.data.remote.dto.FlashcardDto;
+
 import org.json.JSONObject;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -432,6 +435,79 @@ public class AuthRepositoryInstrumentedTest {
             assertEquals("MALFORMED_RESPONSE", result.code);
             assertNull(store.getTokenPair());
         } finally { store.clearSession(); }
+    }
+
+    @Test public void scheduleAndCardChangesUseAccountEndpoints() throws Exception {
+        TestContext context = new TestContext();
+        AuthSessionStore store = new AuthSessionStore(context);
+        AuthRepository auth = repository(context, store, connection -> {
+            String path = connection.getURL().getPath();
+            if (path.endsWith("/login")) {
+                return reply(200, "LOGIN_SUCCESS", LOGIN);
+            }
+            try {
+                JSONObject reminder = new JSONObject().put("enabled", true)
+                        .put("time", "21:00").put("timezone", "Asia/Ho_Chi_Minh");
+                JSONObject card = new JSONObject().put("id", 11).put("subject_id", 7)
+                        .put("subject_name", "Algorithms").put("node_title", "BFS")
+                        .put("source_type", "AUTO_GRAPH").put("front", "Question").put("back", "Answer")
+                        .put("last_reviewed_at", JSONObject.NULL)
+                        .put("next_review_at", "2026-01-01T00:00:00.000Z")
+                        .put("created_at", "2025-12-01T00:00:00.000Z")
+                        .put("updated_at", "2025-12-01T00:00:00.000Z");
+                if (path.endsWith("/reviews/overview")) {
+                    JSONObject day = new JSONObject().put("date", "2026-01-02").put("count", 4);
+                    return reply(200, "SUCCESS", new JSONObject().put("due_count", 8)
+                            .put("due_cards", new org.json.JSONArray().put(card)).put("later_today", 2)
+                            .put("upcoming", new org.json.JSONArray().put(day))
+                            .put("reminder", reminder).toString());
+                }
+                if (path.endsWith("/reviews/reminder")) {
+                    if ("PUT".equals(connection.getRequestMethod())) {
+                        JSONObject sent = new JSONObject(connection.written.toString("UTF-8"));
+                        assertEquals("08:00", sent.getString("time"));
+                        assertEquals("Asia/Ho_Chi_Minh", sent.getString("timezone"));
+                        assertFalse(sent.getBoolean("enabled"));
+                        return reply(200, "SUCCESS", sent.toString());
+                    }
+                    return reply(200, "SUCCESS", reminder.toString());
+                }
+                assertTrue(path.endsWith("/flashcards/11"));
+                if ("DELETE".equals(connection.getRequestMethod())) {
+                    return reply(200, "SUCCESS", new JSONObject().put("id", 11).toString());
+                }
+                assertEquals("PATCH", connection.getRequestMethod());
+                JSONObject sent = new JSONObject(connection.written.toString("UTF-8"));
+                assertEquals(2, sent.length());
+                assertEquals("New", sent.getString("front"));
+                assertEquals("Answer", sent.getString("back"));
+                return reply(200, "SUCCESS", card.put("front", "New").toString());
+            } catch (Exception error) {
+                throw new AssertionError(error);
+            }
+        });
+        try {
+            assertTrue(AuthRepositoryInstrumentedTest.<Void>await(callback ->
+                    auth.login("student@example.com", "password8", callback)).isSuccess());
+            FlashcardRepository cards = new FlashcardRepository(auth);
+            AuthRepository.Result<ReviewOverviewDto> overview = await(cards::overview);
+            assertEquals(8, overview.value.dueCount);
+            assertEquals("BFS", overview.value.dueCards.get(0).nodeTitle);
+            assertEquals(4, overview.value.upcoming.get(0).count);
+            assertEquals("2026-01-02", overview.value.upcoming.get(0).date.toString());
+            AuthRepository.Result<ReviewOverviewDto.Reminder> initial = await(cards::getReminder);
+            assertTrue(initial.value.enabled);
+            AuthRepository.Result<ReviewOverviewDto.Reminder> saved = await(callback ->
+                    cards.saveReminder(false, "08:00", initial.value.zone.getId(), callback));
+            assertFalse(saved.value.enabled);
+            AuthRepository.Result<FlashcardDto> updated = await(callback ->
+                    cards.updateFlashcard(11, "New", "Answer", callback));
+            assertEquals("New", updated.value.front);
+            AuthRepository.Result<Long> deleted = await(callback -> cards.deleteFlashcard(11, callback));
+            assertEquals(Long.valueOf(11), deleted.value);
+        } finally {
+            store.clearSession();
+        }
     }
 
     @Test public void reviewsUseServerInstantsAndRejectMissingSummaryTime() throws Exception {

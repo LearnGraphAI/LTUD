@@ -23,6 +23,15 @@
         android:paddingHorizontal="@dimen/spacing_screen"
         android:paddingTop="16dp">
 
+        <TextView
+            android:id="@+id/managementSubject"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/text_primary"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/subjectPicker"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -44,6 +53,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
+            android:id="@+id/description"
             android:text="@string/flashcard_library_description"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant" />
@@ -97,7 +107,20 @@
         android:text="@string/flashcard_library_load_more"
         android:visibility="gone" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/schedule"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="18dp"
+        android:layout_marginBottom="12dp"
+        android:minHeight="@dimen/min_touch_target"
+        android:text="@string/session_schedule"
+        android:textColor="@color/color_primary"
+        app:backgroundTint="@color/surface_pill_blue"
+        app:cornerRadius="14dp" />
+
     <LinearLayout
+        android:id="@+id/createBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/lg_surface_card"

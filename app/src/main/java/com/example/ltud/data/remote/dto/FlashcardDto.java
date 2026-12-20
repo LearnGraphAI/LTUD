@@ -20,6 +20,9 @@ public final class FlashcardDto {
     @NonNull public final String userId;
     public final long subjectId;
     @Nullable public final Long nodeId;
+    @Nullable public final String subjectName;
+    @Nullable public final String nodeTitle;
+    @Nullable public final String sourceType;
     @NonNull public final String front;
     @NonNull public final String back;
     public final int difficulty;
@@ -49,8 +52,14 @@ public final class FlashcardDto {
             @Nullable Instant lastReviewedAt,
             @NonNull Instant nextReviewAt,
             @NonNull Instant createdAt,
-            @NonNull Instant updatedAt
+            @NonNull Instant updatedAt,
+            @Nullable String subjectName,
+            @Nullable String nodeTitle,
+            @Nullable String sourceType
     ) {
+        this.subjectName = subjectName;
+        this.nodeTitle = nodeTitle;
+        this.sourceType = sourceType;
         this.id = id;
         this.userId = userId;
         this.subjectId = subjectId;
@@ -96,7 +105,10 @@ public final class FlashcardDto {
                 JsonHelper.nullableTimestamp(json, "last_reviewed_at"),
                 JsonHelper.requiredTimestamp(json, "next_review_at"),
                 JsonHelper.requiredTimestamp(json, "created_at"),
-                JsonHelper.requiredTimestamp(json, "updated_at")
+                JsonHelper.requiredTimestamp(json, "updated_at"),
+                JsonHelper.optNullableString(json, "subject_name"),
+                JsonHelper.optNullableString(json, "node_title"),
+                JsonHelper.optNullableString(json, "source_type")
         );
     }
 

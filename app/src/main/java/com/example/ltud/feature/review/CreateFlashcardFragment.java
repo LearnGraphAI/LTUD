@@ -23,7 +23,9 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 public final class CreateFlashcardFragment extends BaseFragment<FragmentCreateFlashcardBinding> {
-    static final String RESULT_CREATED = "flashcard_created";
+    static final String RESULT_EDITED = "flashcard_edited";
+    private static final String CARD_ID = "card_id";
+    static final String RESULT_CHANGED = "flashcard_created";
     private static final String SUBJECT_ID = "subject_id";
     private static final String SUBJECT_NAME = "subject_name";
     private static final String FRONT = "front";
@@ -32,7 +34,7 @@ public final class CreateFlashcardFragment extends BaseFragment<FragmentCreateFl
     private static final int FRONT_LIMIT = 2000;
     private static final int BACK_LIMIT = 5000;
 
-    @Nullable private FlashcardCreateViewModel viewModel;
+    private FlashcardCreateViewModel viewModel;
     @Nullable private OnBackPressedCallback blockBackWhileSaving;
 
     @NonNull
@@ -44,10 +46,11 @@ public final class CreateFlashcardFragment extends BaseFragment<FragmentCreateFl
     }
 
     @NonNull
-    static CreateFlashcardFragment forEdit(@NonNull String subjectName, @NonNull String front,
+    static CreateFlashcardFragment forEdit(long cardId, @NonNull String subjectName, @NonNull String front,
                                            @NonNull String back, boolean linked) {
         Bundle args = new Bundle();
         args.putString(SUBJECT_NAME, subjectName);
+        args.putLong(CARD_ID, cardId);
         args.putString(FRONT, front);
         args.putString(BACK, back);
         args.putBoolean(LINKED, linked);
@@ -76,6 +79,7 @@ public final class CreateFlashcardFragment extends BaseFragment<FragmentCreateFl
                 R.string.flashcard_form_limits, FRONT_LIMIT, BACK_LIMIT));
         String subject = args.getString(SUBJECT_NAME, "");
 
+        viewModel = new ViewModelProvider(this).get(FlashcardCreateViewModel.class);
         if (args.containsKey(FRONT)) {
             binding.headerTopBar.setTitle(R.string.flashcard_form_edit_title);
             binding.tvFlashcardFormTitle.setText(R.string.flashcard_form_edit_heading);
@@ -85,12 +89,9 @@ public final class CreateFlashcardFragment extends BaseFragment<FragmentCreateFl
             binding.edtFlashcardFront.setText(args.getString(FRONT));
             binding.edtFlashcardBack.setText(args.getString(BACK));
             binding.btnSaveFlashcard.setText(R.string.flashcard_form_save_changes);
-            binding.btnSaveFlashcard.setEnabled(false);
-            showMessage(getString(R.string.flashcard_form_edit_unavailable));
         } else {
             binding.tvFlashcardFormTitle.setText(R.string.flashcard_form_create_heading);
             binding.tvFlashcardFormContext.setText(subject);
-            viewModel = new ViewModelProvider(this).get(FlashcardCreateViewModel.class);
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
@@ -106,24 +107,20 @@ public final class CreateFlashcardFragment extends BaseFragment<FragmentCreateFl
     protected void initListeners() {
         getBinding().headerTopBar.setOnBackClickListener(view -> closeForm());
         getBinding().btnCancelFlashcard.setOnClickListener(view -> closeForm());
-        if (viewModel != null) {
-            blockBackWhileSaving = new OnBackPressedCallback(false) {
-                @Override
-                public void handleOnBackPressed() {
-                    // Keep the still-running submission on screen.
-                }
-            };
-            requireActivity().getOnBackPressedDispatcher().addCallback(
-                    getViewLifecycleOwner(), blockBackWhileSaving);
-            getBinding().btnSaveFlashcard.setOnClickListener(view -> createFlashcard());
-        }
+        blockBackWhileSaving = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                // Keep the still-running submission on screen.
+            }
+        };
+        requireActivity().getOnBackPressedDispatcher().addCallback(
+                getViewLifecycleOwner(), blockBackWhileSaving);
+        getBinding().btnSaveFlashcard.setOnClickListener(view -> saveFlashcard());
     }
 
     @Override
     protected void observeData() {
-        if (viewModel != null) {
-            viewModel.states().observe(getViewLifecycleOwner(), this::renderSubmission);
-        }
+        viewModel.states().observe(getViewLifecycleOwner(), this::renderSubmission);
     }
 
     @Override
@@ -134,8 +131,8 @@ public final class CreateFlashcardFragment extends BaseFragment<FragmentCreateFl
         }
     }
 
-    private void createFlashcard() {
-        if (viewModel == null || viewModel.isSaving()) {
+    private void saveFlashcard() {
+        if (viewModel.isSaving()) {
             return;
         }
         FragmentCreateFlashcardBinding binding = getBinding();
@@ -144,10 +141,11 @@ public final class CreateFlashcardFragment extends BaseFragment<FragmentCreateFl
         boolean validBack = validate(binding.tilFlashcardBack, binding.edtFlashcardBack,
                 R.string.flashcard_back_error, BACK_LIMIT);
         long subjectId = requireArguments().getLong(SUBJECT_ID);
-        if (subjectId <= 0) {
+        long cardId = requireArguments().getLong(CARD_ID);
+        if (subjectId <= 0 && cardId <= 0) {
             showMessage(getString(R.string.flashcard_subject_required));
         } else if (validFront && validBack) {
-            viewModel.create(subjectId, FormValidator.getTrimmedText(binding.edtFlashcardFront),
+            viewModel.save(subjectId, cardId, FormValidator.getTrimmedText(binding.edtFlashcardFront),
                     FormValidator.getTrimmedText(binding.edtFlashcardBack));
         }
     }
@@ -176,9 +174,17 @@ public final class CreateFlashcardFragment extends BaseFragment<FragmentCreateFl
             blockBackWhileSaving.setEnabled(saving);
         }
 
-        if (state.getStatus() == UiState.Status.SUCCESS && viewModel != null) {
+        if (state.getStatus() == UiState.Status.SUCCESS) {
             viewModel.consumeSuccess();
-            getParentFragmentManager().setFragmentResult(RESULT_CREATED, new Bundle());
+            Bundle result = new Bundle();
+            FlashcardDto card = state.getData();
+            if (card != null && requireArguments().containsKey(CARD_ID)) {
+                result.putString(FRONT, card.front);
+                result.putString(BACK, card.back);
+                getParentFragmentManager().setFragmentResult(RESULT_EDITED, result);
+            }
+            result.putBoolean("created", !requireArguments().containsKey(CARD_ID));
+            getParentFragmentManager().setFragmentResult(RESULT_CHANGED, result);
             getParentFragmentManager().popBackStack();
         } else if (saving) {
             showMessage(getString(R.string.flashcard_form_saving));
@@ -193,7 +199,7 @@ public final class CreateFlashcardFragment extends BaseFragment<FragmentCreateFl
     }
 
     private void closeForm() {
-        if (viewModel == null || !viewModel.isSaving()) {
+        if (!viewModel.isSaving()) {
             getParentFragmentManager().popBackStack();
         }
     }

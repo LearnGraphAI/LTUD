@@ -22,7 +22,6 @@ import com.example.ltud.feature.graph.KnowledgeGraphFragment;
 import com.example.ltud.feature.review.CreateFlashcardFragment;
 import com.example.ltud.feature.review.FlashcardDetailFragment;
 import com.example.ltud.feature.review.FlashcardLibraryFragment;
-import com.example.ltud.feature.review.SpacedRepetitionFragment;
 import com.example.ltud.feature.review.SpacedReviewSessionFragment;
 import com.example.ltud.feature.scanner.SlideScannerActivity;
 import com.example.ltud.feature.tutor.AiTutorChatActivity;
@@ -129,8 +128,13 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     }
 
     @Override
-    public void openFlashcardLibrary() {
-        openSubFragment(MainTab.REVIEW, new FlashcardLibraryFragment());
+    public void openSubjectCards(long subjectId) {
+        openSubFragment(MainTab.REVIEW, FlashcardLibraryFragment.newInstance(subjectId, false));
+    }
+
+    @Override
+    public void openFlashcardLibrary(long subjectId) {
+        openSubFragment(MainTab.REVIEW, FlashcardLibraryFragment.newInstance(subjectId, true));
     }
 
     @Override
@@ -144,22 +148,8 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     }
 
     @Override
-    public void openSpacedRepetition() {
-        openSubFragment(MainTab.REVIEW, new SpacedRepetitionFragment());
-    }
-
-    @Override
-    public void openReviewSession() {
-        openSubFragment(MainTab.REVIEW, new SpacedReviewSessionFragment());
-    }
-
-    @Override
-    public void finishReviewSession() {
-        FragmentManager manager = getSupportFragmentManager();
-        manager.popBackStackImmediate();
-        if (!(manager.findFragmentById(R.id.fragmentContainer) instanceof SpacedRepetitionFragment)) {
-            openSpacedRepetition();
-        }
+    public void openReviewSession(long firstCardId) {
+        openSubFragment(MainTab.REVIEW, SpacedReviewSessionFragment.newInstance(firstCardId));
     }
 
     @Override
@@ -208,7 +198,12 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     private void updateBottomBarVisibility() {
         Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
         getBinding().layoutBottomNav.getRoot().setVisibility(
-                current instanceof SpacedReviewSessionFragment ? View.GONE : View.VISIBLE);
+                current instanceof SpacedReviewSessionFragment
+                        || current instanceof CreateFlashcardFragment
+                        || current instanceof FlashcardDetailFragment
+                        || (current instanceof FlashcardLibraryFragment
+                            && ((FlashcardLibraryFragment) current).isManagement())
+                        ? View.GONE : View.VISIBLE);
     }
 
     private void switchToTab(@NonNull MainTab tab) {

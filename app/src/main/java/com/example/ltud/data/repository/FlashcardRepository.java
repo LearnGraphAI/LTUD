@@ -7,6 +7,8 @@ import androidx.annotation.Nullable;
 
 import com.example.ltud.data.remote.ApiResponse;
 import com.example.ltud.data.remote.dto.FlashcardDto;
+import com.example.ltud.data.remote.dto.ReviewOverviewDto;
+import com.example.ltud.data.remote.dto.ReviewOverviewDto.Reminder;
 import com.example.ltud.data.remote.dto.JsonHelper;
 
 import org.json.JSONArray;
@@ -87,12 +89,33 @@ public final class FlashcardRepository {
         }, callback);
     }
 
-    public void listFlashcards(@Nullable Long subjectId,
-                               int page,
-                               int limit,
-                               @NonNull AuthRepository.Callback<List<FlashcardDto>> callback) {
-        authRepository.executeAuthorized("GET", flashcardsPath(subjectId, page, limit), null,
-                FlashcardRepository::mapFlashcardList, callback);
+    public void updateFlashcard(long id, @NonNull String front, @NonNull String back,
+                                @NonNull AuthRepository.Callback<FlashcardDto> callback) {
+        JSONObject body = new JSONObject();
+        try {
+            body.put("front", front);
+            body.put("back", back);
+        } catch (JSONException error) {
+            callback.onResult(AuthRepository.Result.fail("INVALID_INPUT", 0, 0));
+            return;
+        }
+        authRepository.executeAuthorized("PATCH", "/flashcards/" + id, body, response -> {
+            if (!response.is(200, "SUCCESS") || response.objectData() == null) {
+                return AuthRepository.unexpected(response);
+            }
+            FlashcardDto card = FlashcardDto.fromJson(response.objectData());
+            return card.id == id ? AuthRepository.Result.ok(card) : AuthRepository.unexpected(response);
+        }, callback);
+    }
+
+    public void deleteFlashcard(long id, @NonNull AuthRepository.Callback<Long> callback) {
+        authRepository.executeAuthorized("DELETE", "/flashcards/" + id, null, response -> {
+            if (!response.is(200, "SUCCESS") || response.objectData() == null
+                    || response.objectData().getLong("id") != id) {
+                return AuthRepository.unexpected(response);
+            }
+            return AuthRepository.Result.ok(id);
+        }, callback);
     }
 
     public void listFlashcardPage(long subjectId, int page, int limit,
@@ -118,6 +141,43 @@ public final class FlashcardRepository {
             path.append("&subject_id=").append(subjectId);
         }
         return path.toString();
+    }
+
+    public void overview(@NonNull AuthRepository.Callback<ReviewOverviewDto> callback) {
+        authRepository.executeAuthorized("GET", "/reviews/overview", null, response -> {
+            if (!response.is(200, "SUCCESS") || response.objectData() == null) {
+                return AuthRepository.unexpected(response);
+            }
+            return AuthRepository.Result.ok(new ReviewOverviewDto(response.objectData()));
+        }, callback);
+    }
+
+    public void getReminder(@NonNull AuthRepository.Callback<Reminder> callback) {
+        requestReminder("GET", null, callback);
+    }
+
+    public void saveReminder(boolean enabled, @NonNull String time, @NonNull String zone,
+                             @NonNull AuthRepository.Callback<Reminder> callback) {
+        JSONObject body = new JSONObject();
+        try {
+            body.put("enabled", enabled);
+            body.put("time", time);
+            body.put("timezone", zone);
+        } catch (JSONException error) {
+            callback.onResult(AuthRepository.Result.fail("INVALID_INPUT", 0, 0));
+            return;
+        }
+        requestReminder("PUT", body, callback);
+    }
+
+    private void requestReminder(String method, @Nullable JSONObject body,
+                                 AuthRepository.Callback<Reminder> callback) {
+        authRepository.executeAuthorized(method, "/reviews/reminder", body, response -> {
+            if (!response.is(200, "SUCCESS") || response.objectData() == null) {
+                return AuthRepository.unexpected(response);
+            }
+            return AuthRepository.Result.ok(Reminder.fromJson(response.objectData()));
+        }, callback);
     }
 
     public void listDueReviews(@Nullable Long subjectId,

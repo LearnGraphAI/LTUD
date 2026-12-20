@@ -1,10 +1,12 @@
 package com.example.ltud.feature.review;
 
 import android.content.res.ColorStateList;
+import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
@@ -12,11 +14,20 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.ltud.R;
 import com.example.ltud.core.base.BaseFragment;
 import com.example.ltud.databinding.FragmentSpacedReviewSessionBinding;
-import com.example.ltud.feature.home.MainNavigator;
 import com.example.ltud.feature.review.ReviewSessionViewModel.Stage;
 
 public final class SpacedReviewSessionFragment extends BaseFragment<FragmentSpacedReviewSessionBinding> {
     private ReviewSessionViewModel model;
+    private OnBackPressedCallback answerBack;
+
+    @NonNull
+    public static SpacedReviewSessionFragment newInstance(long firstCardId) {
+        SpacedReviewSessionFragment fragment = new SpacedReviewSessionFragment();
+        Bundle args = new Bundle();
+        args.putLong(ReviewSessionViewModel.FIRST_CARD, firstCardId);
+        fragment.setArguments(args);
+        return fragment;
+    }
 
     @NonNull
     @Override
@@ -33,7 +44,14 @@ public final class SpacedReviewSessionFragment extends BaseFragment<FragmentSpac
     @Override
     protected void initListeners() {
         FragmentSpacedReviewSessionBinding binding = getBinding();
-        binding.back.setOnClickListener(v -> getParentFragmentManager().popBackStack());
+        answerBack = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                model.flip();
+            }
+        };
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), answerBack);
+        binding.back.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
         binding.front.setOnClickListener(v -> model.flip());
         binding.hard.setOnClickListener(v -> model.rate(3));
         binding.medium.setOnClickListener(v -> model.rate(4));
@@ -44,7 +62,7 @@ public final class SpacedReviewSessionFragment extends BaseFragment<FragmentSpac
                 model.load();
             } else if (stage == Stage.COMPLETE || stage == Stage.EMPTY) {
                 v.setEnabled(false);
-                MainNavigator.withNavigator(this, MainNavigator::finishReviewSession);
+                getParentFragmentManager().popBackStack();
             } else {
                 model.flip();
             }
@@ -60,6 +78,7 @@ public final class SpacedReviewSessionFragment extends BaseFragment<FragmentSpac
         FragmentSpacedReviewSessionBinding b = getBinding();
         boolean front = stage == Stage.FRONT;
         boolean answer = stage == Stage.BACK || stage == Stage.SAVING;
+        answerBack.setEnabled(answer);
         boolean done = stage == Stage.COMPLETE;
         boolean ready = front || answer || done;
         b.card.setVisibility(ready ? View.VISIBLE : View.GONE);
@@ -96,11 +115,19 @@ public final class SpacedReviewSessionFragment extends BaseFragment<FragmentSpac
             b.contentText.setText(getResources().getQuantityString(R.plurals.session_count, total, total));
             b.summary.setTextColor(green);
             b.summary.setText(summary());
-            b.hint.setText(R.string.session_next);
+            b.hint.setVisibility(View.GONE);
+            b.completionHint.setVisibility(View.VISIBLE);
         } else {
             b.subtitle.setText(getResources().getQuantityString(
                     R.plurals.session_progress, total, model.position(), total));
             b.contentText.setText(model.text());
+            if (front && model.currentCard().subjectName != null) {
+                b.summary.setVisibility(View.VISIBLE);
+                b.summary.setTextColor(requireContext().getColor(R.color.lg_text_secondary));
+                b.summary.setText(model.currentCard().nodeTitle == null ? model.currentCard().subjectName
+                        : getString(R.string.flashcard_context_format, model.currentCard().subjectName,
+                                model.currentCard().nodeTitle));
+            }
             b.hint.setText(model.errorText() != 0 ? model.errorText()
                     : front ? R.string.spaced_tap_to_reveal : R.string.session_hint);
         }

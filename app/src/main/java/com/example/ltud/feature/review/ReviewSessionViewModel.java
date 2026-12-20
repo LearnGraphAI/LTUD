@@ -5,6 +5,7 @@ import android.app.Application;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.SavedStateHandle;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.ltud.R;
@@ -12,6 +13,7 @@ import com.example.ltud.data.remote.dto.FlashcardDto;
 import com.example.ltud.data.repository.FlashcardRepository;
 import com.example.ltud.feature.auth.AuthErrorText;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -22,11 +24,15 @@ public final class ReviewSessionViewModel extends AndroidViewModel {
     private final FlashcardRepository repository;
     private List<FlashcardDto> cards = Collections.emptyList();
     private final int[] counts = new int[3];
+    static final String FIRST_CARD = "first_card";
+    private final long firstCardId;
     private int index;
     private int error;
 
-    public ReviewSessionViewModel(@NonNull Application application) {
+    public ReviewSessionViewModel(@NonNull Application application, @NonNull SavedStateHandle saved) {
         super(application);
+        Long requested = saved.get(FIRST_CARD);
+        firstCardId = requested == null ? 0 : requested;
         repository = new FlashcardRepository(application);
         load();
     }
@@ -51,6 +57,10 @@ public final class ReviewSessionViewModel extends AndroidViewModel {
         return error;
     }
 
+    FlashcardDto currentCard() {
+        return cards.get(index);
+    }
+
     String text() {
         FlashcardDto card = cards.get(index);
         return stage.getValue() == Stage.FRONT ? card.front : card.back;
@@ -61,12 +71,18 @@ public final class ReviewSessionViewModel extends AndroidViewModel {
             return;
         }
         stage.setValue(Stage.LOADING);
-        repository.listDueReviews(null, 50, result -> {
+        repository.listDueReviews(null, FlashcardScheduleViewModel.BATCH_SIZE, result -> {
             if (!result.isSuccess() || result.value == null) {
                 stage.setValue(Stage.FAILED);
                 return;
             }
-            cards = result.value;
+            cards = new ArrayList<>(result.value);
+            for (int i = 1; i < cards.size(); i++) {
+                if (cards.get(i).id == firstCardId) {
+                    cards.add(0, cards.remove(i));
+                    break;
+                }
+            }
             stage.setValue(cards.isEmpty() ? Stage.EMPTY : Stage.FRONT);
         });
     }

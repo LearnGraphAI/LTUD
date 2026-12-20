@@ -28,17 +28,15 @@ public interface MainNavigator {
         openKnowledgeGraph(subjectId, subjectName);
     }
 
-    void openFlashcardLibrary();
+    void openSubjectCards(long subjectId);
+
+    void openFlashcardLibrary(long subjectId);
 
     void openFlashcardDetail(@NonNull FlashcardDto card, @NonNull String subjectName);
 
     void openFlashcardForm(@NonNull CreateFlashcardFragment form);
 
-    void openSpacedRepetition();
-
-    void openReviewSession();
-
-    void finishReviewSession();
+    void openReviewSession(long firstCardId);
 
     void openSlideScanner();
 

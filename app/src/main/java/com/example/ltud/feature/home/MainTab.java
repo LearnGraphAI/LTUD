@@ -7,7 +7,7 @@ import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
 import com.example.ltud.feature.profile.ProfileFragment;
-import com.example.ltud.feature.review.ReviewAnalyticsFragment;
+import com.example.ltud.feature.review.FlashcardScheduleFragment;
 import com.example.ltud.feature.subjects.SubjectsFragment;
 
 import java.util.Objects;
@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 public enum MainTab {
     HOME(R.id.nav_home, HomeFragment.class, HomeFragment::new),
     SUBJECTS(R.id.nav_subjects, SubjectsFragment.class, SubjectsFragment::new),
-    REVIEW(R.id.nav_review, ReviewAnalyticsFragment.class, ReviewAnalyticsFragment::new),
+    REVIEW(R.id.nav_review, FlashcardScheduleFragment.class, FlashcardScheduleFragment::new),
     PROFILE(R.id.nav_profile, ProfileFragment.class, ProfileFragment::new);
 
     @IdRes

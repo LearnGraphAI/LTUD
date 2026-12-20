@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 public final class FlashcardLibraryViewModel extends AndroidViewModel {
-    private static final String SELECTED_SUBJECT_ID = "selected_subject_id";
+    static final String SELECTED_SUBJECT_ID = "selected_subject_id";
     private static final int SUBJECT_PAGE_SIZE = 100;
     private static final int CARD_PAGE_SIZE = 20;
 

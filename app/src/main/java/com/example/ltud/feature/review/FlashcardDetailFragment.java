@@ -15,6 +15,7 @@ import com.example.ltud.databinding.FragmentFlashcardDetailBinding;
 import com.example.ltud.feature.home.MainNavigator;
 
 public final class FlashcardDetailFragment extends BaseFragment<FragmentFlashcardDetailBinding> {
+    private static final String CARD_ID = "card_id";
     private static final String SUBJECT_NAME = "subject_name";
     private static final String LINKED = "linked";
     private static final String FRONT = "front";
@@ -24,7 +25,8 @@ public final class FlashcardDetailFragment extends BaseFragment<FragmentFlashcar
     public static FlashcardDetailFragment newInstance(@NonNull FlashcardDto card,
                                                       @NonNull String subjectName) {
         Bundle args = new Bundle();
-        // The list is the contracted read endpoint. Save only the selected card's visible content.
+        args.putLong(CARD_ID, card.id);
+        args.putString("node_title", card.nodeTitle);
         args.putString(SUBJECT_NAME, subjectName);
         args.putBoolean(LINKED, card.nodeId != null);
         args.putString(FRONT, card.front);
@@ -47,17 +49,33 @@ public final class FlashcardDetailFragment extends BaseFragment<FragmentFlashcar
         getBinding().tvFlashcardSubject.setText(args.getString(SUBJECT_NAME));
         getBinding().tvFlashcardSource.setText(args.getBoolean(LINKED)
                 ? R.string.flashcard_source_linked : R.string.flashcard_source_unlinked);
+        if (args.getString("node_title") != null) {
+            getBinding().tvFlashcardSource.setText(getString(R.string.card_node, args.getString("node_title")));
+        }
         getBinding().tvFlashcardFront.setText(args.getString(FRONT));
         getBinding().tvFlashcardBack.setText(args.getString(BACK));
     }
 
     @Override
     protected void initListeners() {
+        getParentFragmentManager().setFragmentResultListener(CreateFlashcardFragment.RESULT_EDITED,
+                getViewLifecycleOwner(), (key, result) -> {
+                    requireArguments().putString(FRONT, result.getString(FRONT));
+                    requireArguments().putString(BACK, result.getString(BACK));
+                    getBinding().tvFlashcardFront.setText(result.getString(FRONT));
+                    getBinding().tvFlashcardBack.setText(result.getString(BACK));
+                });
+        getChildFragmentManager().setFragmentResultListener(FlashcardDeleteDialog.TAG,
+                getViewLifecycleOwner(), (key, result) -> {
+                    getParentFragmentManager().setFragmentResult(CreateFlashcardFragment.RESULT_CHANGED, result);
+                    getParentFragmentManager().popBackStack();
+                });
         getBinding().headerTopBar.setOnBackClickListener(view -> getParentFragmentManager().popBackStack());
         getBinding().btnEditFlashcard.setOnClickListener(view -> openEdit());
         getBinding().btnDeleteFlashcard.setOnClickListener(view -> {
             if (getChildFragmentManager().findFragmentByTag(FlashcardDeleteDialog.TAG) == null) {
-                new FlashcardDeleteDialog().showNow(getChildFragmentManager(), FlashcardDeleteDialog.TAG);
+                FlashcardDeleteDialog.create(requireArguments().getLong(CARD_ID))
+                        .showNow(getChildFragmentManager(), FlashcardDeleteDialog.TAG);
             }
         });
     }
@@ -73,7 +91,7 @@ public final class FlashcardDetailFragment extends BaseFragment<FragmentFlashcar
     private void openEdit() {
         Bundle args = requireArguments();
         MainNavigator.withNavigator(this, navigator -> navigator.openFlashcardForm(
-                CreateFlashcardFragment.forEdit(args.getString(SUBJECT_NAME, ""),
+                CreateFlashcardFragment.forEdit(args.getLong(CARD_ID), args.getString(SUBJECT_NAME, ""),
                         args.getString(FRONT, ""), args.getString(BACK, ""), args.getBoolean(LINKED))));
     }
 }

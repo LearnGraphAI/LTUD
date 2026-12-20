@@ -746,19 +746,6 @@
         <item quantity="one">%1$d thẻ</item>
         <item quantity="other">%1$d thẻ</item>
     </plurals>
-    <string name="review_streak_title">Chuỗi học tập: 14 ngày</string>
-    <string name="review_streak_goal">Mục tiêu: 20 ngày</string>
-    <string name="review_streak_subtitle">Giữ vững phong độ! Hoàn thành ôn tập hôm nay để duy trì chuỗi.</string>
-    <string name="review_day_mon">T2</string>
-    <string name="review_day_tue">T3</string>
-    <string name="review_day_wed">T4</string>
-    <string name="review_day_thu">T5</string>
-    <string name="review_day_today">H.nay</string>
-    <string name="review_day_sat">T7</string>
-    <string name="review_day_sun">CN</string>
-    <string name="review_due_section_title">Hôm nay cần ôn</string>
-    <string name="review_due_badge_count">4</string>
-    <string name="review_schedule_link">Lịch ôn tập</string>
     <string name="flashcard_library_entry">Thẻ theo môn</string>
     <string name="flashcard_library_title">Quản lý flashcard</string>
     <string name="flashcard_library_subject">Môn học</string>
@@ -776,7 +763,6 @@
     <string name="flashcard_detail_delete">Xóa</string>
     <string name="flashcard_detail_delete_title">Xóa flashcard?</string>
     <string name="flashcard_detail_delete_confirm">Xóa thẻ</string>
-    <string name="flashcard_detail_delete_unavailable">Chưa thể xóa flashcard trong phiên bản ứng dụng này.</string>
     <string name="flashcard_form_create">Tạo flashcard</string>
     <string name="flashcard_form_create_heading">Nội dung flashcard</string>
     <string name="flashcard_form_edit">Chỉnh sửa</string>
@@ -790,124 +776,19 @@
     <string name="flashcard_form_save_changes">Lưu thay đổi</string>
     <string name="flashcard_form_saving">Đang lưu flashcard…</string>
     <string name="flashcard_form_created">Đã tạo flashcard</string>
-    <string name="flashcard_form_edit_unavailable">Chưa thể lưu thay đổi. Nội dung bạn nhập chỉ là bản nháp trên màn hình này.</string>
-    <string name="review_ask_ai_tutor_cta">Hỏi AI Tutor</string>
 
-    <string name="review_due1_code">CS202</string>
-    <string name="review_due1_cycle">• Chu kỳ lần 3</string>
-    <string name="review_due1_title">Thuật toán Dijkstra</string>
-    <string name="review_due1_desc">Tìm đường đi ngắn nhất đồ thị trọng số dương</string>
-    <string name="review_due1_status">Mong manh</string>
-    <string name="review_due1_time">Khoảng 5 phút</string>
-    <string name="review_due1_cta">Ôn tập ngay</string>
 
-    <string name="review_due2_code">MATH204</string>
-    <string name="review_due2_cycle">• Chu kỳ lần 1</string>
-    <string name="review_due2_title">Ma trận Hiệp phương sai</string>
-    <string name="review_due2_desc">Mối quan hệ biến thiên tuyến tính nhiều chiều</string>
-    <string name="review_due2_status">Lỗ hổng</string>
-    <string name="review_due2_time">Khoảng 7 phút</string>
-    <string name="review_due2_cta">Vá kiến thức</string>
 
-    <string name="review_due3_code">CS201</string>
-    <string name="review_due3_cycle">• Chu kỳ lần 4</string>
-    <string name="review_due3_title">Pipeline CPU &amp; Hazard</string>
-    <string name="review_due3_desc">Xử lý xung đột Data Hazard &amp; Branch Delay</string>
-    <string name="review_due3_status">Đã củng cố</string>
-    <string name="review_due3_next">Ôn lần tới: sau 14 ngày</string>
-    <string name="review_due3_cta">Xem lại tóm tắt</string>
 
-    <string name="review_memory_curve_title">Bản đồ ghi nhớ (Memory Curve)</string>
-    <string name="review_memory_curve_sub">Biểu đồ minh họa đường cong ghi nhớ</string>
-    <string name="review_memory_today_pct">94%</string>
-    <string name="review_stat_mastered_label">Khái niệm đã vững</string>
-    <string name="review_stat_mastered_value">142 node</string>
-    <string name="review_stat_retention_label">Độ bền trí nhớ TB</string>
-    <string name="review_stat_retention_value">84.6%</string>
 
-    <string name="review_weak_title">Lỗ hổng kiến thức cần vá gấp</string>
-    <string name="review_weak_priority">Ưu tiên cao</string>
-    <string name="review_weak_test_cta">Luyện test</string>
-    <string name="review_weak1_pct">38%</string>
-    <string name="review_weak1_title">Biến đổi Fourier Rời rạc (DFT)</string>
-    <string name="review_weak1_root">Gốc rễ: Số phức &amp; Đại số tuyến tính</string>
-    <string name="review_weak2_pct">52%</string>
-    <string name="review_weak2_title">Cây đỏ-đen (Red-Black Tree)</string>
-    <string name="review_weak2_root">Gốc rễ: Cây nhị phân tìm kiếm cân bằng</string>
-    <string name="review_weak3_pct">61%</string>
-    <string name="review_weak3_title">Gradient Descent Ngẫu nhiên (SGD)</string>
-    <string name="review_weak3_root">Gốc rễ: Đạo hàm riêng &amp; Hàm lồi</string>
 
-    <string name="review_export_title">Xuất Ghi chú &amp; Cheat-sheet</string>
-    <string name="review_export_sub">AI tự động tổng hợp công thức từ các node yếu</string>
-    <string name="review_export_cta">Tải PDF Cheat-Sheet (A4)</string>
-    <string name="review_export_options_desc">Tùy chọn xuất tài liệu</string>
 
     <!-- Frame 4: Tạo Flashcard Ôn tập -->
-    <string name="flashcard_title">Tạo Flashcard Ôn tập</string>
-    <string name="flashcard_banner_title">Tạo Flashcard thông minh với AI</string>
-    <string name="flashcard_banner_desc">Tự động sinh cặp Hỏi – Đáp chuẩn Active Recall từ slide vừa quét hoặc node Lỗ hổng.</string>
-    <string name="flashcard_banner_cta">✨ Sinh tự động từ AI</string>
-    <string name="flashcard_section_subject">MÔN HỌC &amp; NODE TRI THỨC</string>
-    <string name="flashcard_chip_cs202">CS202 • CTDL</string>
-    <string name="flashcard_chip_math204">MATH204</string>
-    <string name="flashcard_chip_cs201">CS201</string>
-    <string name="flashcard_linked_cs202">Node liên kết: Thuật toán Dijkstra (Mong manh)</string>
-    <string name="flashcard_linked_math204">Node liên kết: Ma trận Hiệp phương sai (Lỗ hổng)</string>
-    <string name="flashcard_linked_cs201">Node liên kết: Pipeline CPU &amp; Hazard (Đã củng cố)</string>
-    <string name="flashcard_section_front">MẶT TRƯỚC (CÂU HỎI / GỢI Ý)</string>
-    <string name="flashcard_front_label">Câu hỏi mặt trước</string>
-    <string name="flashcard_front_hint">Tại sao Dijkstra không chạy với trọng số âm?</string>
-    <string name="flashcard_front_helper">Gợi ý: Viết ngắn gọn 1 ý chính</string>
     <string name="flashcard_front_error">Vui lòng nhập câu hỏi mặt trước</string>
-    <string name="flashcard_section_back">MẶT SAU (ĐÁP ÁN &amp; GIẢI THÍCH)</string>
-    <string name="flashcard_back_label">Đáp án mặt sau</string>
-    <string name="flashcard_back_hint">Vì đỉnh đã chốt giả định tối ưu, cạnh âm làm sai.</string>
-    <string name="flashcard_back_helper">Có thể kèm ví dụ minh họa hoặc công thức</string>
     <string name="flashcard_back_error">Vui lòng nhập đáp án mặt sau</string>
-    <string name="flashcard_difficulty_label">Độ khó khởi tạo (SM-2)</string>
-    <string name="flashcard_diff_easy">Dễ</string>
-    <string name="flashcard_diff_medium">Trung bình</string>
-    <string name="flashcard_diff_hard">Khó</string>
-    <string name="flashcard_opt_sm2_title">Đưa vào Spaced Repetition</string>
-    <string name="flashcard_opt_sm2_sub">Tự động lên lịch nhắc ôn theo thuật toán SM-2</string>
-    <string name="flashcard_opt_reverse_title">Tạo thêm thẻ đảo chiều</string>
-    <string name="flashcard_opt_reverse_sub">Sinh thêm 1 thẻ hỏi ngược từ đáp án</string>
-    <string name="flashcard_btn_save_start">Lưu Flashcard &amp; Bắt đầu ôn</string>
-    <string name="flashcard_btn_save_next">Lưu &amp; Tạo thẻ tiếp theo</string>
-    <string name="flashcard_saved_next_notice">Biểu mẫu đã được làm mới; thẻ chưa được lưu.</string>
 
     <!-- Frame 5: Spaced Repetition & Nhắc nhở Ôn tập -->
-    <string name="spaced_title">Spaced Repetition</string>
-    <string name="spaced_queue_title">Hàng đợi ôn tập hôm nay</string>
-    <string name="spaced_badge_sm2">SM-2 Active</string>
     <string name="spaced_stat_due_label">Đến hạn</string>
-    <string name="spaced_stat_due_value">18 thẻ</string>
-    <string name="spaced_stat_learning_label">Đang nhớ</string>
-    <string name="spaced_stat_learning_value">64 thẻ</string>
-    <string name="spaced_stat_mastered_label">Thành thạo</string>
-    <string name="spaced_stat_mastered_value">142 thẻ</string>
-    <string name="spaced_progress_label">Tiến độ hôm nay: 6 / 18 thẻ đã ôn (33%)</string>
-    <string name="spaced_btn_start">Bắt đầu phiên ôn 18 thẻ (≈ 6 phút)</string>
-    <string name="spaced_reminder_title">Nhắc nhở ôn tập thông minh</string>
-    <string name="spaced_push_title">Thông báo đẩy hàng ngày</string>
-    <string name="spaced_push_sub">Nhắc lúc 20:00 khi có thẻ chạm ngưỡng quên</string>
-    <string name="spaced_forgetting_title">Cảnh báo Đường cong Quên lãng</string>
-    <string name="spaced_forgetting_sub">Báo sớm khi độ bền trí nhớ giảm dưới 70%</string>
-    <string name="spaced_time_label">Khung giờ nhắc mặc định</string>
-    <string name="spaced_time_morning">07:30 Sáng</string>
-    <string name="spaced_time_noon">12:30 Trưa</string>
-    <string name="spaced_time_evening">20:00 Tối</string>
-    <string name="spaced_schedule_title">Lịch lặp lại dự kiến (SM-2)</string>
-    <string name="spaced_item1_title">Ma trận Hiệp phương sai</string>
-    <string name="spaced_item1_sub">MATH204 • Ôn lại sau 10 phút (Lỗ hổng)</string>
-    <string name="spaced_item1_badge">Hôm nay • 8 thẻ</string>
-    <string name="spaced_item2_title">Thuật toán Dijkstra</string>
-    <string name="spaced_item2_sub">CS202 • Chu kỳ lặp +1 ngày (Mức: Khó)</string>
-    <string name="spaced_item2_badge">Ngày mai • 6 thẻ</string>
-    <string name="spaced_item3_title">Pipeline CPU &amp; Hazard</string>
-    <string name="spaced_item3_sub">CS201 • Chu kỳ lặp +7 ngày (Mức: Dễ)</string>
-    <string name="spaced_item3_badge">Thứ 5 • 4 thẻ</string>
 
     <!-- AI Tutor Chat Screen -->
     <string name="tutor_title">AI Tutor</string>
@@ -1084,10 +965,6 @@
     <!-- Profile Sync & Analytics -->
     <string name="profile_load_failed">Không thể tải hồ sơ từ máy chủ.</string>
     <string name="profile_save_failed">Không thể lưu hồ sơ lên máy chủ.</string>
-    <string name="analytics_retention_percent">%1$d%%</string>
-    <string name="analytics_weak_accuracy">%1$s • Chính xác %2$d%% (%3$d/%4$d)</string>
-    <string name="analytics_weak_empty">Chưa ghi nhận khái niệm yếu nào.</string>
-    <string name="analytics_streak_summary">Chuỗi %1$d ngày • Kỷ lục %2$d ngày</string>
 
     <!-- Subjects CRUD -->
     <string name="subject_create_title">Thêm môn học mới</string>
@@ -1125,7 +1002,6 @@
 
     <!-- Flashcards & Spaced Repetition -->
     <string name="flashcard_subject_required">Vui lòng chọn hoặc tạo môn học trước.</string>
-    <string name="flashcard_saved_next">Đã lưu flashcard mới lên máy chủ.</string>
     <string name="spaced_due_empty">Không có thẻ nào đến hạn ôn tập ngay lúc này.</string>
     <string name="session_title">Ôn flashcard</string>
     <string name="session_done">Hoàn thành phiên ôn</string>
@@ -1152,8 +1028,6 @@
         <item quantity="other">%1$d thẻ</item>
     </plurals>
     <string name="spaced_load_failed">Không thể tải hàng đợi ôn tập.</string>
-    <string name="spaced_due_schedule_summary">%1$d thẻ sẵn sàng</string>
-    <string name="spaced_schedule_clear">Đã hoàn tất</string>
 
     <!-- Global Search -->
     <string name="search_dialog_title">Tìm kiếm toàn cục</string>
@@ -1166,8 +1040,6 @@
     <string name="search_section_documents">Tài liệu</string>
     <string name="search_section_concepts">Khái niệm</string>
     <string name="remote_data_pending">Chưa có dữ liệu</string>
-    <string name="analytics_load_failed">Không thể tải thống kê từ máy chủ.</string>
-    <string name="analytics_due_details_notice">Mở lịch ôn tập để xem các thẻ đến hạn từ máy chủ.</string>
     <string name="scanner_subject_required">Chọn môn học trước khi phân tích.</string>
     <string name="scanner_choose_subject">Chọn môn học</string>
     <string name="scanner_choose_file">Chọn tài liệu</string>
@@ -1269,4 +1141,33 @@
     <string name="scanner_scan_state_changed">Trạng thái lần quét đã thay đổi. Vui lòng thử lại với tài liệu mới.</string>
     <string name="scanner_no_concepts">Không tìm thấy khái niệm trong tài liệu. Hãy thử tài liệu rõ hơn.</string>
     <string name="scanner_unreadable_document">Không thể đọc tài liệu. Hãy thử tệp hoặc ảnh rõ hơn.</string>
+    <string name="schedule_subtitle">Flashcard và lịch ôn lặp lại</string>
+    <string name="schedule_sm">SM-2</string>
+    <string name="schedule_label">Lịch ôn</string>
+    <string name="schedule_today">ĐẾN HẠN HÔM NAY</string>
+    <string name="schedule_reminder">Nhắc ôn</string>
+    <string name="schedule_upcoming">Lịch ôn sắp tới</string>
+    <string name="schedule_later">Hôm nay</string>
+    <string name="schedule_tomorrow">Ngày mai</string>
+    <string name="schedule_none">Không có thẻ đến hạn trong 7 ngày tới.</string>
+    <string name="schedule_unavailable">Chưa tải được lịch sắp tới và cài đặt nhắc ôn.</string>
+    <string name="reminder_title">Nhắc ôn flashcard</string>
+    <string name="reminder_body">Chọn giờ nhắc kiểm tra các thẻ đến hạn.</string>
+    <string name="reminder_summary">Nhắc ôn · %1$s mỗi ngày</string>
+    <string name="reminder_disabled">Đã tắt nhắc ôn</string>
+    <string name="reminder_off">Tắt nhắc ôn</string>
+    <string name="reminder_save">Lưu nhắc ôn</string>
+    <string name="subject_auto">TỰ ĐỘNG TỪ BẢN ĐỒ TRI THỨC</string>
+    <string name="subject_explain">Khi bản đồ được lưu hoặc cập nhật, các khái niệm mới sẽ được dùng để tạo flashcard.</string>
+    <string name="subject_graph">Xem Bản đồ Tri thức →</string>
+    <string name="subject_cards">Flashcard đã tạo</string>
+    <string name="cards_by_subject">Flashcard theo môn</string>
+    <string name="graph_view_cards">Xem flashcard</string>
+    <string name="card_node">Nút · %1$s</string>
+    <string name="card_paused">Tạm dừng</string>
+    <string name="card_manual">Thẻ tự tạo</string>
+    <string name="card_deleted_warning">Thẻ và lịch sử ôn của thẻ sẽ bị xóa vĩnh viễn. Bạn không thể hoàn tác thao tác này.</string>
+    <string name="reminder_morning" translatable="false">08:00</string>
+    <string name="reminder_evening" translatable="false">20:00</string>
+    <string name="reminder_night" translatable="false">21:00</string>
 </resources>

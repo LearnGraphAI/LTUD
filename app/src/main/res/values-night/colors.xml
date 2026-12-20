@@ -27,14 +27,12 @@
     <color name="lg_surface_pill_info">@color/surface_pill_blue</color>
     <color name="lg_surface_nav">#15181D</color>
     <color name="lg_subject_blue_bg">@color/surface_pill_blue</color>
-    <color name="lg_overlay_white_10">#1AFFFFFF</color>
     <color name="lg_overlay_white_20">#33FFFFFF</color>
 
     <!-- Core Text & Navigation -->
     <color name="text_primary">#F2F4F7</color>
     <color name="lg_text_secondary">#C6CCD5</color>
     <color name="lg_text_muted">#A5ADBA</color>
-    <color name="lg_cta_subtitle">@color/color_on_primary</color>
     <color name="lg_nav_icon_inactive">@color/lg_text_secondary</color>
 
     <!-- Borders & Dividers -->
@@ -50,7 +48,6 @@
     <color name="lg_fragile">#F6C573</color>
     <color name="lg_fragile_container">#382D1E</color>
     <color name="lg_fragile_text">#F8D59C</color>
-    <color name="lg_fragile_dot">@color/lg_fragile</color>
     <color name="lg_gap">#FF9A9C</color>
     <color name="subject_delete_background">#BA1A1A</color>
     <color name="lg_gap_container">#3D242B</color>
@@ -174,7 +171,6 @@
     <color name="tutor_celebration_scrim">#D9101216</color>
 
     <!-- Review -->
-    <color name="review_bar_mastered">@color/lg_mastered</color>
 
     <!-- Profile & Settings -->
     <color name="profile_background">@color/surface_default</color>

@@ -279,6 +279,8 @@ public final class KnowledgeGraphFragment extends Fragment {
         headerKnowledgeGraph.setOnPillClickListener(this::showSubjectPicker);
         btnAskAiTutor.setOnClickListener(v ->
                 MainNavigator.withNavigator(this, MainNavigator::openAiTutor));
+        requireView().findViewById(R.id.btnGraphCards).setOnClickListener(v ->
+                MainNavigator.withNavigator(this, nav -> nav.openSubjectCards(subjectId)));
         btnStudyNow.setOnClickListener(v ->
                 MainNavigator.withNavigator(this, MainNavigator::openMicroSession));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerKnowledgeGraph);

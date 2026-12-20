@@ -1,5 +1,6 @@
 package com.example.ltud.feature.review;
 
+import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -7,6 +8,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.ltud.R;
@@ -15,12 +17,28 @@ import com.example.ltud.data.remote.dto.FlashcardDto;
 import com.example.ltud.data.remote.dto.SubjectDto;
 import com.example.ltud.databinding.FragmentFlashcardLibraryBinding;
 import com.example.ltud.feature.home.MainNavigator;
+import com.example.ltud.feature.home.MainTab;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
 
 public final class FlashcardLibraryFragment extends BaseFragment<FragmentFlashcardLibraryBinding> {
+    private static final String MANAGEMENT = "management";
     private FlashcardLibraryViewModel viewModel;
+    private SubjectIntroAdapter intro;
+
+    public static FlashcardLibraryFragment newInstance(long subjectId, boolean management) {
+        Bundle args = new Bundle();
+        args.putLong(FlashcardLibraryViewModel.SELECTED_SUBJECT_ID, subjectId);
+        args.putBoolean(MANAGEMENT, management);
+        FlashcardLibraryFragment fragment = new FlashcardLibraryFragment();
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    public boolean isManagement() {
+        return requireArguments().getBoolean(MANAGEMENT);
+    }
     private FlashcardLibraryAdapter adapter;
     @Nullable private List<SubjectDto> displayedSubjects;
     @Nullable private SubjectDto selectedSubject;
@@ -35,9 +53,21 @@ public final class FlashcardLibraryFragment extends BaseFragment<FragmentFlashca
     @Override
     protected void initViews() {
         viewModel = new ViewModelProvider(this).get(FlashcardLibraryViewModel.class);
-        adapter = new FlashcardLibraryAdapter(this::openDetail);
+        adapter = new FlashcardLibraryAdapter(this::openDetail, isManagement());
+        FragmentFlashcardLibraryBinding b = getBinding();
+        b.description.setVisibility(isManagement() ? View.VISIBLE : View.GONE);
+        b.createBar.setVisibility(isManagement() ? View.VISIBLE : View.GONE);
+        b.schedule.setVisibility(isManagement() ? View.GONE : View.VISIBLE);
+        if (!isManagement()) {
+            b.headerTopBar.setTitle(R.string.cards_by_subject);
+            intro = new SubjectIntroAdapter(
+                    subject -> MainNavigator.withNavigator(this,
+                            nav -> nav.openKnowledgeGraph(subject.id, subject.name)),
+                    subject -> MainNavigator.withNavigator(this,
+                            nav -> nav.openFlashcardLibrary(subject.id)));
+        }
         getBinding().rvFlashcards.setLayoutManager(new LinearLayoutManager(requireContext()));
-        getBinding().rvFlashcards.setAdapter(adapter);
+        b.rvFlashcards.setAdapter(isManagement() ? adapter : new ConcatAdapter(intro, adapter));
     }
 
     @Override
@@ -49,14 +79,18 @@ public final class FlashcardLibraryFragment extends BaseFragment<FragmentFlashca
                 viewModel.selectSubject(displayedSubjects.get(index));
             }
         });
+        binding.schedule.setOnClickListener(v ->
+                MainNavigator.withNavigator(this, nav -> nav.selectTab(MainTab.REVIEW)));
         binding.btnCreateFlashcard.setOnClickListener(view -> openCreate());
         binding.btnRetryFlashcards.setOnClickListener(view -> viewModel.retry());
         binding.btnLoadMoreFlashcards.setOnClickListener(view -> viewModel.loadMore());
         getParentFragmentManager().setFragmentResultListener(
-                CreateFlashcardFragment.RESULT_CREATED, getViewLifecycleOwner(), (key, result) -> {
+                CreateFlashcardFragment.RESULT_CHANGED, getViewLifecycleOwner(), (key, result) -> {
                     viewModel.refreshCards();
-                    Snackbar.make(getBinding().getRoot(), R.string.flashcard_form_created,
-                            Snackbar.LENGTH_SHORT).show();
+                    if (result.getBoolean("created")) {
+                        Snackbar.make(getBinding().getRoot(), R.string.flashcard_form_created,
+                                Snackbar.LENGTH_SHORT).show();
+                    }
                 });
     }
 
@@ -68,6 +102,10 @@ public final class FlashcardLibraryFragment extends BaseFragment<FragmentFlashca
     @Override
     protected void loadData() {
         viewModel.start();
+        if (!isManagement() && viewModel.states().getValue() != null
+                && viewModel.states().getValue().phase == FlashcardLibraryViewModel.Phase.READY) {
+            viewModel.refreshCards();
+        }
     }
 
     private void render(@NonNull FlashcardLibraryViewModel.State state) {
@@ -75,6 +113,10 @@ public final class FlashcardLibraryFragment extends BaseFragment<FragmentFlashca
         selectedSubject = state.selectedSubject;
         renderSubjects(state);
         adapter.submitList(state.cards);
+        if (intro != null) {
+            intro.submitList(selectedSubject == null ? java.util.Collections.emptyList()
+                    : java.util.Collections.singletonList(state));
+        }
 
         boolean loading = state.phase == FlashcardLibraryViewModel.Phase.SUBJECTS_LOADING
                 || state.phase == FlashcardLibraryViewModel.Phase.CARDS_LOADING
@@ -110,7 +152,16 @@ public final class FlashcardLibraryFragment extends BaseFragment<FragmentFlashca
             }
             binding.subjectChoice.setSimpleItems(names);
         }
-        binding.subjectPicker.setVisibility(selectedSubject == null ? View.GONE : View.VISIBLE);
+        binding.subjectPicker.setVisibility(isManagement() || selectedSubject == null
+                || state.subjects.size() < 2 ? View.GONE : View.VISIBLE);
+        binding.managementSubject.setVisibility(isManagement() && selectedSubject != null
+                ? View.VISIBLE : View.GONE);
+        if (selectedSubject != null) {
+            binding.managementSubject.setText(selectedSubject.name);
+            if (!isManagement()) {
+                binding.headerTopBar.setSubtitle(selectedSubject.name);
+            }
+        }
         binding.subjectChoice.setText(selectedSubject == null ? "" : subjectLabel(selectedSubject), false);
     }
 
@@ -143,5 +194,6 @@ public final class FlashcardLibraryFragment extends BaseFragment<FragmentFlashca
         displayedSubjects = null;
         selectedSubject = null;
         adapter = null;
+        intro = null;
     }
 }

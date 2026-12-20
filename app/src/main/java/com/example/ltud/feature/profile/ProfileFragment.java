@@ -17,6 +17,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.widget.SwitchCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
 import com.example.ltud.core.base.BaseFragment;
@@ -24,6 +25,8 @@ import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.ui.LocaleHelper;
 import com.example.ltud.core.ui.ThemeModeHelper;
 import com.example.ltud.databinding.FragmentProfileBinding;
+import com.example.ltud.feature.review.ReviewReminderViewModel;
+import com.example.ltud.core.state.UiState;
 import com.example.ltud.feature.auth.LoginActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -44,6 +47,7 @@ public final class ProfileFragment extends BaseFragment<FragmentProfileBinding> 
 
     @Nullable
     private AppPreferences appPreferences;
+    private ReviewReminderViewModel reminders;
     @Nullable
     private ProfileDataSource profileDataSource;
     @Nullable
@@ -166,6 +170,7 @@ public final class ProfileFragment extends BaseFragment<FragmentProfileBinding> 
             return;
         }
         renderProfileHeader();
+        reminders.refresh();
         requireSyncLoader().syncOnResume(syncListener);
     }
 
@@ -184,11 +189,25 @@ public final class ProfileFragment extends BaseFragment<FragmentProfileBinding> 
 
     private void initLearningSettingListeners(@NonNull FragmentProfileBinding binding) {
         AppPreferences preferences = requireAppPreferences();
+        reminders = new ViewModelProvider(this).get(ReviewReminderViewModel.class);
+        reminders.states().observe(getViewLifecycleOwner(), state -> {
+            boolean ready = state.getData() != null;
+            binding.switchSpacedRepetition.setEnabled(ready);
+            binding.rowSpacedRepetition.setEnabled(ready);
+            if (ready) {
+                preferences.setSpacedRepetitionReminderEnabled(state.getData().enabled);
+                runWithSwitchCallbacksSuppressed(() ->
+                        binding.switchSpacedRepetition.setChecked(state.getData().enabled));
+            } else if (state.getStatus() == UiState.Status.ERROR) {
+                renderSettings();
+                Snackbar.make(binding.getRoot(), state.getErrorMessage(), Snackbar.LENGTH_SHORT).show();
+            }
+        });
         binding.rowDailyGoal.setOnClickListener(v -> showDailyGoalPicker());
         bindSwitchRow(
                 binding.rowSpacedRepetition,
                 binding.switchSpacedRepetition,
-                preferences::setSpacedRepetitionReminderEnabled
+                reminders::toggle
         );
         bindSwitchRow(
                 binding.rowSocraticAi,
