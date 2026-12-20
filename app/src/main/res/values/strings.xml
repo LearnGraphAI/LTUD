@@ -611,7 +611,7 @@
     <string name="profile_daily_goal_title">Mục tiêu hàng ngày</string>
     <string name="profile_goal_minutes_format">%1$d phút</string>
     <string name="profile_goal_picker_title">Chọn mục tiêu học mỗi ngày</string>
-    <string name="profile_spaced_repetition_title">Nhắc nhở Spaced Repetition</string>
+    <string name="profile_spaced_repetition_title">Nhắc ôn Flashcard</string>
     <string name="profile_socratic_ai_title">Trợ giảng Socratic AI</string>
     <string name="profile_section_system">HỆ THỐNG</string>
     <string name="profile_dark_mode_title">Giao diện tối (Dark Mode)</string>
