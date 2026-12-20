@@ -15,9 +15,12 @@ import androidx.fragment.app.FragmentManager;
 import com.example.ltud.R;
 import com.example.ltud.core.base.BaseActivity;
 import com.example.ltud.core.ui.SystemBarInsets;
+import com.example.ltud.data.remote.dto.FlashcardDto;
 import com.example.ltud.databinding.ActivityMainBinding;
 import com.example.ltud.feature.graph.KnowledgeGraphFragment;
 import com.example.ltud.feature.review.CreateFlashcardFragment;
+import com.example.ltud.feature.review.FlashcardDetailFragment;
+import com.example.ltud.feature.review.FlashcardLibraryFragment;
 import com.example.ltud.feature.review.SpacedRepetitionFragment;
 import com.example.ltud.feature.scanner.SlideScannerActivity;
 import com.example.ltud.feature.tutor.AiTutorChatActivity;
@@ -117,8 +120,18 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     }
 
     @Override
-    public void openCreateFlashcard() {
-        openSubFragment(MainTab.REVIEW, new CreateFlashcardFragment());
+    public void openFlashcardLibrary() {
+        openSubFragment(MainTab.REVIEW, new FlashcardLibraryFragment());
+    }
+
+    @Override
+    public void openFlashcardDetail(@NonNull FlashcardDto card, @NonNull String subjectName) {
+        openSubFragment(MainTab.REVIEW, FlashcardDetailFragment.newInstance(card, subjectName));
+    }
+
+    @Override
+    public void openFlashcardForm(@NonNull CreateFlashcardFragment form) {
+        openSubFragment(MainTab.REVIEW, form);
     }
 
     @Override

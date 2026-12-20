@@ -101,6 +101,9 @@
 ## Figma Screens 05
 
 - Review surfaces the backend due flashcard queue and starts the existing SM-2 session directly. Debug assembly and JVM unit tests passed.
+- Cards by subject opens the Section 05 Flashcard library. The library uses server pagination and shows the selected card's actual front and back. Manual creation posts through the existing repository, returns to the list, and refreshes after success.
+- The shared edit form and delete confirmation expose the available UI with persistence actions disabled. The Backend contract currently supplies no update or delete operation for flashcards.
+- Debug assembly, JVM unit tests, and Android test APK assembly passed. Device and live Backend CRUD flows were not run.
 
 ## Implemented integration boundaries
 - AuthRepository owns async auth, OTP/recovery, encrypted session restore, single-flight refresh, authorized requests and logout.

@@ -107,10 +107,17 @@ public final class SubjectDto {
     public static final class SubjectsPageDto {
         @NonNull public final List<SubjectDto> subjects;
         @Nullable public final DashboardSummaryDto summary;
+        public final boolean hasNext;
 
         public SubjectsPageDto(@NonNull List<SubjectDto> subjects, @Nullable DashboardSummaryDto summary) {
+            this(subjects, summary, false);
+        }
+
+        private SubjectsPageDto(@NonNull List<SubjectDto> subjects,
+                                @Nullable DashboardSummaryDto summary, boolean hasNext) {
             this.subjects = Collections.unmodifiableList(new ArrayList<>(subjects));
             this.summary = summary;
+            this.hasNext = hasNext;
         }
 
         @NonNull
@@ -126,7 +133,9 @@ public final class SubjectDto {
             if (meta != null && meta.optJSONObject("summary") != null) {
                 summary = DashboardSummaryDto.fromJson(meta.getJSONObject("summary"));
             }
-            return new SubjectsPageDto(items, summary);
+            JSONObject pagination = meta == null ? null : meta.optJSONObject("pagination");
+            boolean hasNext = pagination != null && pagination.optBoolean("has_next");
+            return new SubjectsPageDto(items, summary, hasNext);
         }
     }
 }

@@ -1,272 +1,205 @@
 package com.example.ltud.feature.review;
 
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.view.ViewGroup;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.widget.SwitchCompat;
-import androidx.fragment.app.Fragment;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
-import com.example.ltud.core.components.AppHeaderView;
-import com.example.ltud.core.components.GlobalSearchDialog;
+import com.example.ltud.core.base.BaseFragment;
+import com.example.ltud.core.state.UiState;
 import com.example.ltud.core.ui.FormValidator;
-import com.example.ltud.data.remote.dto.SubjectDto;
+import com.example.ltud.data.remote.dto.FlashcardDto;
 import com.example.ltud.data.repository.AuthRepository;
-import com.example.ltud.data.repository.FlashcardRepository;
-import com.example.ltud.data.repository.SubjectRepository;
-import com.example.ltud.feature.auth.AuthErrorText;
-import com.example.ltud.feature.home.BottomNavHelper;
-import com.example.ltud.core.ui.UiPreviewNotice;
-import com.example.ltud.feature.home.MainNavigator;
-import com.example.ltud.feature.profile.ProfileAvatarStorage;
-import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
-import com.google.android.material.snackbar.Snackbar;
+import com.example.ltud.databinding.FragmentCreateFlashcardBinding;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-public final class CreateFlashcardFragment extends Fragment {
+public final class CreateFlashcardFragment extends BaseFragment<FragmentCreateFlashcardBinding> {
+    static final String RESULT_CREATED = "flashcard_created";
+    private static final String SUBJECT_ID = "subject_id";
+    private static final String SUBJECT_NAME = "subject_name";
+    private static final String FRONT = "front";
+    private static final String BACK = "back";
+    private static final String LINKED = "linked";
+    private static final int FRONT_LIMIT = 2000;
+    private static final int BACK_LIMIT = 5000;
 
-    private AppHeaderView headerTopBar;
-    private TextView tvLinkedNodePill;
-    private TextInputLayout tilFront;
-    private TextInputLayout tilBack;
-    private TextInputEditText edtFront;
-    private TextInputEditText edtBack;
-    private ChipGroup chipSubjects;
-    private ChipGroup chipDifficulty;
-    private SwitchCompat switchAddToSm2;
-    private View btnAiGenerateFlashcard;
-    private View btnSaveAndStart;
-    private View btnSaveAndNext;
-    private AuthRepository authRepository;
-    private SubjectRepository subjectRepository;
-    private FlashcardRepository flashcardRepository;
-    private long selectedRemoteSubjectId = -1L;
-    private boolean savingInProgress = false;
+    @Nullable private FlashcardCreateViewModel viewModel;
+    @Nullable private OnBackPressedCallback blockBackWhileSaving;
 
-    public CreateFlashcardFragment() {
-        super(R.layout.fragment_create_flashcard);
+    @NonNull
+    static CreateFlashcardFragment forCreate(long subjectId, @NonNull String subjectName) {
+        Bundle args = new Bundle();
+        args.putLong(SUBJECT_ID, subjectId);
+        args.putString(SUBJECT_NAME, subjectName);
+        return withArguments(args);
+    }
+
+    @NonNull
+    static CreateFlashcardFragment forEdit(@NonNull String subjectName, @NonNull String front,
+                                           @NonNull String back, boolean linked) {
+        Bundle args = new Bundle();
+        args.putString(SUBJECT_NAME, subjectName);
+        args.putString(FRONT, front);
+        args.putString(BACK, back);
+        args.putBoolean(LINKED, linked);
+        return withArguments(args);
+    }
+
+    @NonNull
+    private static CreateFlashcardFragment withArguments(@NonNull Bundle args) {
+        CreateFlashcardFragment fragment = new CreateFlashcardFragment();
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    @NonNull
+    @Override
+    protected FragmentCreateFlashcardBinding createBinding(@NonNull LayoutInflater inflater,
+                                                          @Nullable ViewGroup container) {
+        return FragmentCreateFlashcardBinding.inflate(inflater, container, false);
     }
 
     @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        authRepository = AuthRepository.get(requireContext().getApplicationContext());
-        subjectRepository = new SubjectRepository(requireContext().getApplicationContext());
-        flashcardRepository = new FlashcardRepository(requireContext().getApplicationContext());
-        initViews(view);
-        setupListeners();
-        if (isRemoteSessionActive()) {
-            loadRemoteSubjects();
+    protected void initViews() {
+        FragmentCreateFlashcardBinding binding = getBinding();
+        Bundle args = requireArguments();
+        binding.tvFlashcardFormLimit.setText(getString(
+                R.string.flashcard_form_limits, FRONT_LIMIT, BACK_LIMIT));
+        String subject = args.getString(SUBJECT_NAME, "");
+
+        if (args.containsKey(FRONT)) {
+            binding.headerTopBar.setTitle(R.string.flashcard_form_edit_title);
+            binding.tvFlashcardFormTitle.setText(R.string.flashcard_form_edit_heading);
+            binding.tvFlashcardFormContext.setText(getString(R.string.flashcard_context_format, subject,
+                    getString(args.getBoolean(LINKED)
+                            ? R.string.flashcard_source_linked : R.string.flashcard_source_unlinked)));
+            binding.edtFlashcardFront.setText(args.getString(FRONT));
+            binding.edtFlashcardBack.setText(args.getString(BACK));
+            binding.btnSaveFlashcard.setText(R.string.flashcard_form_save_changes);
+            binding.btnSaveFlashcard.setEnabled(false);
+            showMessage(getString(R.string.flashcard_form_edit_unavailable));
+        } else {
+            binding.tvFlashcardFormTitle.setText(R.string.flashcard_form_create_heading);
+            binding.tvFlashcardFormContext.setText(subject);
+            viewModel = new ViewModelProvider(this).get(FlashcardCreateViewModel.class);
         }
-    }
 
-    private boolean isRemoteSessionActive() {
-        return authRepository != null && authRepository.hasSession();
-    }
-
-    private void initViews(@NonNull View view) {
-        headerTopBar = view.findViewById(R.id.headerTopBar);
-        tvLinkedNodePill = view.findViewById(R.id.tvLinkedNodePill);
-        tilFront = view.findViewById(R.id.tilFlashcardFront);
-        tilBack = view.findViewById(R.id.tilFlashcardBack);
-        edtFront = view.findViewById(R.id.edtFlashcardFront);
-        edtBack = view.findViewById(R.id.edtFlashcardBack);
-        chipSubjects = view.findViewById(R.id.chipGroupSubjects);
-        chipDifficulty = view.findViewById(R.id.chipGroupDifficulty);
-        switchAddToSm2 = view.findViewById(R.id.switchAddToSm2);
-        btnAiGenerateFlashcard = view.findViewById(R.id.btnAiGenerateFlashcard);
-        btnSaveAndStart = view.findViewById(R.id.btnSaveAndStart);
-        btnSaveAndNext = view.findViewById(R.id.btnSaveAndNext);
-    }
-
-    private void setupListeners() {
-        chipSubjects.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) {
-                return;
-            }
-            int id = checkedIds.get(0);
-            if (id == R.id.chipSubjectMath204) {
-                tvLinkedNodePill.setText(R.string.flashcard_linked_math204);
-            } else if (id == R.id.chipSubjectCs201) {
-                tvLinkedNodePill.setText(R.string.flashcard_linked_cs201);
-            } else {
-                tvLinkedNodePill.setText(R.string.flashcard_linked_cs202);
-            }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, insets) -> {
+            int keyboard = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            int navigation = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+            // MainActivity already adds system-bar padding around the fragment host.
+            view.setPadding(0, 0, 0, Math.max(0, keyboard - navigation));
+            return insets;
         });
-
-        ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerTopBar);
-        headerTopBar.setOnActionClickListener(v -> GlobalSearchDialog.show(
-                requireContext(),
-                (subjectId, subjectName) -> MainNavigator.withNavigator(
-                        this, navigator -> navigator.openKnowledgeGraph(subjectId, subjectName))
-        ));
-        BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
-        btnAiGenerateFlashcard.setOnClickListener(UiPreviewNotice::show);
-
-        btnSaveAndStart.setOnClickListener(v -> {
-            if (!validateInputs()) {
-                return;
-            }
-            if (isRemoteSessionActive()) {
-                submitRemoteFlashcard(v, true);
-                return;
-            }
-            MainNavigator.withNavigator(this, MainNavigator::openSpacedRepetition);
-        });
-
-        btnSaveAndNext.setOnClickListener(v -> {
-            if (!validateInputs()) {
-                return;
-            }
-            if (isRemoteSessionActive()) {
-                submitRemoteFlashcard(v, false);
-                return;
-            }
-            edtFront.setText("");
-            edtBack.setText("");
-            Snackbar.make(v, R.string.flashcard_saved_next_notice, Snackbar.LENGTH_SHORT).show();
-        });
-    }
-
-    private void loadRemoteSubjects() {
-        if (subjectRepository == null) {
-            return;
-        }
-        subjectRepository.listSubjects(1, 30, null, "updated_at_desc", result -> {
-            if (!isAdded() || chipSubjects == null) {
-                return;
-            }
-            if (!result.isSuccess() || result.value == null || result.value.subjects.isEmpty()) {
-                selectedRemoteSubjectId = -1L;
-                return;
-            }
-            chipSubjects.removeAllViews();
-            boolean first = true;
-            for (SubjectDto subject : result.value.subjects) {
-                Chip chip = new Chip(requireContext());
-                int chipViewId = View.generateViewId();
-                chip.setId(chipViewId);
-                chip.setText(subject.name);
-                chip.setCheckable(true);
-                chip.setTag(subject);
-                chipSubjects.addView(chip);
-                if (first) {
-                    chipSubjects.check(chipViewId);
-                    selectedRemoteSubjectId = subject.id;
-                    tvLinkedNodePill.setText(subject.name);
-                    first = false;
-                }
-            }
-            chipSubjects.setOnCheckedStateChangeListener((group, checkedIds) -> {
-                if (checkedIds.isEmpty()) {
-                    return;
-                }
-                View checked = group.findViewById(checkedIds.get(0));
-                if (checked != null && checked.getTag() instanceof SubjectDto) {
-                    SubjectDto selected = (SubjectDto) checked.getTag();
-                    selectedRemoteSubjectId = selected.id;
-                    tvLinkedNodePill.setText(selected.name);
-                }
-            });
-        });
-    }
-
-    private void submitRemoteFlashcard(@NonNull View anchor, boolean startSessionAfterSave) {
-        if (savingInProgress) {
-            return;
-        }
-        if (selectedRemoteSubjectId <= 0) {
-            Toast.makeText(requireContext(), R.string.flashcard_subject_required,
-                    Toast.LENGTH_SHORT).show();
-            return;
-        }
-        String front = FormValidator.getTrimmedText(edtFront);
-        String back = FormValidator.getTrimmedText(edtBack);
-        int difficulty = resolveSelectedDifficulty();
-        boolean isSuspended = switchAddToSm2 != null && !switchAddToSm2.isChecked();
-
-        setSaveButtonsEnabled(false);
-        flashcardRepository.createFlashcard(
-                selectedRemoteSubjectId,
-                null,
-                front,
-                back,
-                difficulty,
-                isSuspended,
-                result -> {
-                    if (!isAdded()) {
-                        return;
-                    }
-                    setSaveButtonsEnabled(true);
-                    if (!result.isSuccess()) {
-                        Toast.makeText(requireContext(), AuthErrorText.forResult(result),
-                                Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    edtFront.setText("");
-                    edtBack.setText("");
-                    if (startSessionAfterSave) {
-                        MainNavigator.withNavigator(this, MainNavigator::openSpacedRepetition);
-                    } else {
-                        Snackbar.make(anchor, R.string.flashcard_saved_next, Snackbar.LENGTH_SHORT)
-                                .show();
-                    }
-                }
-        );
-    }
-
-    private int resolveSelectedDifficulty() {
-        if (chipDifficulty == null) {
-            return 2;
-        }
-        int checkedId = chipDifficulty.getCheckedChipId();
-        if (checkedId == R.id.chipDiffEasy) {
-            return 1;
-        }
-        if (checkedId == R.id.chipDiffHard) {
-            return 3;
-        }
-        return 2;
-    }
-
-    private void setSaveButtonsEnabled(boolean enabled) {
-        savingInProgress = !enabled;
-        if (btnSaveAndStart != null) {
-            btnSaveAndStart.setEnabled(enabled);
-        }
-        if (btnSaveAndNext != null) {
-            btnSaveAndNext.setEnabled(enabled);
-        }
-    }
-
-    private boolean validateInputs() {
-        boolean isFrontValid = FormValidator.validateRequired(
-                tilFront, edtFront, R.string.flashcard_front_error);
-        boolean isBackValid = FormValidator.validateRequired(
-                tilBack, edtBack, R.string.flashcard_back_error);
-        return isFrontValid && isBackValid;
     }
 
     @Override
-    public void onDestroyView() {
-        headerTopBar = null;
-        tvLinkedNodePill = null;
-        tilFront = null;
-        tilBack = null;
-        edtFront = null;
-        edtBack = null;
-        chipSubjects = null;
-        chipDifficulty = null;
-        switchAddToSm2 = null;
-        btnAiGenerateFlashcard = null;
-        btnSaveAndStart = null;
-        btnSaveAndNext = null;
-        super.onDestroyView();
+    protected void initListeners() {
+        getBinding().headerTopBar.setOnBackClickListener(view -> closeForm());
+        getBinding().btnCancelFlashcard.setOnClickListener(view -> closeForm());
+        if (viewModel != null) {
+            blockBackWhileSaving = new OnBackPressedCallback(false) {
+                @Override
+                public void handleOnBackPressed() {
+                    // Keep the still-running submission on screen.
+                }
+            };
+            requireActivity().getOnBackPressedDispatcher().addCallback(
+                    getViewLifecycleOwner(), blockBackWhileSaving);
+            getBinding().btnSaveFlashcard.setOnClickListener(view -> createFlashcard());
+        }
+    }
+
+    @Override
+    protected void observeData() {
+        if (viewModel != null) {
+            viewModel.states().observe(getViewLifecycleOwner(), this::renderSubmission);
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (!AuthRepository.get(requireContext()).hasSession()) {
+            getParentFragmentManager().popBackStack();
+        }
+    }
+
+    private void createFlashcard() {
+        if (viewModel == null || viewModel.isSaving()) {
+            return;
+        }
+        FragmentCreateFlashcardBinding binding = getBinding();
+        boolean validFront = validate(binding.tilFlashcardFront, binding.edtFlashcardFront,
+                R.string.flashcard_front_error, FRONT_LIMIT);
+        boolean validBack = validate(binding.tilFlashcardBack, binding.edtFlashcardBack,
+                R.string.flashcard_back_error, BACK_LIMIT);
+        long subjectId = requireArguments().getLong(SUBJECT_ID);
+        if (subjectId <= 0) {
+            showMessage(getString(R.string.flashcard_subject_required));
+        } else if (validFront && validBack) {
+            viewModel.create(subjectId, FormValidator.getTrimmedText(binding.edtFlashcardFront),
+                    FormValidator.getTrimmedText(binding.edtFlashcardBack));
+        }
+    }
+
+    private boolean validate(@NonNull TextInputLayout layout, @NonNull TextInputEditText input,
+                             int requiredError, int maxCharacters) {
+        if (!FormValidator.validateRequired(layout, input, requiredError)) {
+            return false;
+        }
+        String value = FormValidator.getTrimmedText(input);
+        if (value.codePointCount(0, value.length()) > maxCharacters) {
+            layout.setError(getString(R.string.flashcard_form_length_error, maxCharacters));
+            return false;
+        }
+        return true;
+    }
+
+    private void renderSubmission(@NonNull UiState<FlashcardDto> state) {
+        FragmentCreateFlashcardBinding binding = getBinding();
+        boolean saving = state.getStatus() == UiState.Status.LOADING;
+        binding.btnSaveFlashcard.setEnabled(!saving);
+        binding.btnCancelFlashcard.setEnabled(!saving);
+        binding.edtFlashcardFront.setEnabled(!saving);
+        binding.edtFlashcardBack.setEnabled(!saving);
+        if (blockBackWhileSaving != null) {
+            blockBackWhileSaving.setEnabled(saving);
+        }
+
+        if (state.getStatus() == UiState.Status.SUCCESS && viewModel != null) {
+            viewModel.consumeSuccess();
+            getParentFragmentManager().setFragmentResult(RESULT_CREATED, new Bundle());
+            getParentFragmentManager().popBackStack();
+        } else if (saving) {
+            showMessage(getString(R.string.flashcard_form_saving));
+        } else {
+            showMessage(state.getErrorMessage());
+        }
+    }
+
+    private void showMessage(@Nullable String message) {
+        getBinding().tvFlashcardFormState.setText(message);
+        getBinding().tvFlashcardFormState.setVisibility(message == null ? View.GONE : View.VISIBLE);
+    }
+
+    private void closeForm() {
+        if (viewModel == null || !viewModel.isSaving()) {
+            getParentFragmentManager().popBackStack();
+        }
+    }
+
+    @Override
+    protected void releaseViews() {
+        blockBackWhileSaving = null;
     }
 }
