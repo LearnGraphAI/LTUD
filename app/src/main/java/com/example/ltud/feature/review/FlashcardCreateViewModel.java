@@ -14,8 +14,6 @@ import com.example.ltud.data.repository.FlashcardRepository;
 import com.example.ltud.feature.auth.AuthErrorText;
 
 public final class FlashcardCreateViewModel extends AndroidViewModel {
-    private static final int DEFAULT_DIFFICULTY = 2;
-
     private final FlashcardRepository repository;
     private final MutableLiveData<UiState<FlashcardDto>> state =
             new MutableLiveData<>(UiState.idle());
@@ -54,7 +52,7 @@ public final class FlashcardCreateViewModel extends AndroidViewModel {
         if (cardId > 0) {
             repository.updateFlashcard(cardId, front, back, callback);
         } else {
-            repository.createFlashcard(subjectId, null, front, back, DEFAULT_DIFFICULTY, false, callback);
+            repository.createFlashcard(subjectId, front, back, callback);
         }
     }
 

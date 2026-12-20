@@ -60,6 +60,8 @@ public class ApiTimestampInstrumentedTest {
     @Test public void flashcardsAndSearchDocumentsPreserveInstantsAndNulls() throws Exception {
         JSONObject card = new JSONObject().put("id", 1).put("subject_id", 2)
                 .put("front", "Question").put("back", "Answer")
+                .put("user_id", "student").put("difficulty", 1).put("is_suspended", false)
+                .put("interval_days", 0).put("repetitions", 0).put("lapses", 0).put("ease_factor", 2.5)
                 .put("last_reviewed_at", JSONObject.NULL).put("next_review_at", TIME)
                 .put("created_at", TIME).put("updated_at", TIME);
         FlashcardDto parsed = FlashcardDto.fromJson(card);
@@ -74,6 +76,8 @@ public class ApiTimestampInstrumentedTest {
             assertThrows(JSONException.class, () -> FlashcardDto.fromJson(card));
             card.put(field, TIME);
         }
+        card.remove("difficulty");
+        assertThrows(JSONException.class, () -> FlashcardDto.fromJson(card));
         JSONObject document = new JSONObject().put("id", 4).put("created_at", TIME);
         JSONObject search = new JSONObject().put("documents", new JSONArray().put(document));
         assertEquals(Instant.parse(TIME), GlobalSearchResultDto.fromJson(search).documents.get(0).createdAt);

@@ -89,6 +89,7 @@ public class BackendDtoAndProfileCacheInstrumentedTest {
                 .put("subject_id", 7L)
                 .put("front", "What is a mutex?")
                 .put("back", "Mutual exclusion lock")
+                .put("user_id", "student").put("lapses", 0)
                 .put("difficulty", 2)
                 .put("is_suspended", false)
                 .put("repetitions", 3)

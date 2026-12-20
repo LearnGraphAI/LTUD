@@ -59,20 +59,14 @@ public final class FlashcardRepository {
     }
 
     public void createFlashcard(long subjectId,
-                                @Nullable Long nodeId,
                                 @NonNull String front,
                                 @NonNull String back,
-                                int difficulty,
-                                boolean isSuspended,
                                 @NonNull AuthRepository.Callback<FlashcardDto> callback) {
         JSONObject payload = new JSONObject();
         try {
             payload.put("subject_id", subjectId);
-            payload.put("node_id", nodeId != null ? nodeId : JSONObject.NULL);
             payload.put("front", front.trim());
             payload.put("back", back.trim());
-            payload.put("difficulty", Math.max(1, Math.min(3, difficulty)));
-            payload.put("is_suspended", isSuspended);
         } catch (JSONException error) {
             callback.onResult(AuthRepository.Result.fail("INVALID_INPUT", 0, 0));
             return;
@@ -214,13 +208,17 @@ public final class FlashcardRepository {
                     }
                     FlashcardDto flashcard = FlashcardDto.fromJson(data.getJSONObject("flashcard"));
                     JSONObject review = data.getJSONObject("review");
+                    int savedQuality = review.getInt("quality");
+                    if (savedQuality != payload.getInt("quality")) {
+                        return AuthRepository.Result.fail("UNEXPECTED_RESPONSE", response.status, 0);
+                    }
                     return AuthRepository.Result.ok(new ReviewOutcome(
                             flashcard,
-                            review.optInt("quality", quality),
-                            review.optInt("previous_interval_days", 0),
-                            review.optInt("new_interval_days", flashcard.intervalDays),
-                            review.optDouble("ease_factor", flashcard.easeFactor),
-                            review.optInt("repetitions", flashcard.repetitions),
+                            savedQuality,
+                            review.getInt("previous_interval_days"),
+                            review.getInt("new_interval_days"),
+                            review.getDouble("ease_factor"),
+                            review.getInt("repetitions"),
                             JsonHelper.requiredTimestamp(review, "next_review_at")
                     ));
                 }, callback);

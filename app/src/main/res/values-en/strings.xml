@@ -1008,7 +1008,7 @@
     <string name="session_type">Flashcards</string>
     <string name="session_front">FRONT</string>
     <string name="session_back">BACK</string>
-    <string name="session_reviewed">REVIEWED TODAY</string>
+    <string name="session_reviewed">REVIEWED THIS SESSION</string>
     <string name="spaced_tap_to_reveal">Recall the answer before flipping the card.</string>
     <string name="spaced_show_answer">Flip card</string>
     <string name="session_prompt">How well did you remember?</string>

@@ -449,6 +449,9 @@ public class AuthRepositoryInstrumentedTest {
                 JSONObject reminder = new JSONObject().put("enabled", true)
                         .put("time", "21:00").put("timezone", "Asia/Ho_Chi_Minh");
                 JSONObject card = new JSONObject().put("id", 11).put("subject_id", 7)
+                        .put("user_id", "student").put("difficulty", 3).put("is_suspended", false)
+                        .put("ease_factor", 2.6).put("lapses", 1)
+                        .put("interval_days", 0).put("repetitions", 0)
                         .put("subject_name", "Algorithms").put("node_title", "BFS")
                         .put("source_type", "AUTO_GRAPH").put("front", "Question").put("back", "Answer")
                         .put("last_reviewed_at", JSONObject.NULL)
@@ -520,6 +523,8 @@ public class AuthRepositoryInstrumentedTest {
             }
             try {
                 JSONObject card = new JSONObject().put("id", 11).put("subject_id", 7)
+                        .put("user_id", "student").put("difficulty", 3).put("is_suspended", false)
+                        .put("ease_factor", 2.6).put("lapses", 1)
                         .put("front", "Question").put("back", "Answer")
                         .put("last_reviewed_at", "2023-11-14T22:13:20.000Z")
                         .put("next_review_at", "2023-12-05T22:13:20.123Z")
@@ -529,7 +534,14 @@ public class AuthRepositoryInstrumentedTest {
                 String path = connection.getURL().getPath();
                 if (path.endsWith("/due")) return reply(200, "SUCCESS",
                         new org.json.JSONArray().put(card).toString());
-                if (path.endsWith("/flashcards")) return reply(201, "CREATED", card.toString());
+                if (path.endsWith("/flashcards")) {
+                    JSONObject body = new JSONObject(connection.written.toString("UTF-8"));
+                    assertEquals(3, body.length());
+                    assertEquals(7, body.getInt("subject_id"));
+                    assertEquals("Question", body.getString("front"));
+                    assertEquals("Answer", body.getString("back"));
+                    return reply(201, "CREATED", card.toString());
+                }
                 JSONObject sent = new JSONObject(connection.written.toString("UTF-8"));
                 assertEquals(1, sent.length());
                 assertEquals(5, sent.getInt("quality"));
@@ -548,8 +560,9 @@ public class AuthRepositoryInstrumentedTest {
                     repository.login("student@example.com", "password8", callback)).isSuccess());
             FlashcardRepository cards = new FlashcardRepository(repository);
             AuthRepository.Result<com.example.ltud.data.remote.dto.FlashcardDto> created =
-                    await(callback -> cards.createFlashcard(7, null, "Question", "Answer", 2, false, callback));
+                    await(callback -> cards.createFlashcard(7, "Question", "Answer", callback));
             assertTrue(created.isSuccess());
+            assertEquals(3, created.value.difficulty);
             AuthRepository.Result<java.util.List<com.example.ltud.data.remote.dto.FlashcardDto>> due =
                     await(callback -> cards.listDueReviews(null, 20, callback));
             assertEquals(1, due.value.size());
