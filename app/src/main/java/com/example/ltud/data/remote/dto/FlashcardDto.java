@@ -108,4 +108,20 @@ public final class FlashcardDto {
         }
         return Collections.unmodifiableList(result);
     }
+
+    public static final class Page {
+        @NonNull public final List<FlashcardDto> cards;
+        public final boolean hasNext;
+
+        private Page(@NonNull List<FlashcardDto> cards, boolean hasNext) {
+            this.cards = cards;
+            this.hasNext = hasNext;
+        }
+
+        @NonNull
+        public static Page fromResponse(@NonNull JSONArray data, @NonNull JSONObject meta)
+                throws JSONException {
+            return new Page(listFromJson(data), meta.getJSONObject("pagination").getBoolean("has_next"));
+        }
+    }
 }

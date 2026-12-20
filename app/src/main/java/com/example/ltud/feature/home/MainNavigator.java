@@ -5,6 +5,9 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 
+import com.example.ltud.data.remote.dto.FlashcardDto;
+import com.example.ltud.feature.review.CreateFlashcardFragment;
+
 import java.util.Objects;
 
 /**
@@ -25,7 +28,11 @@ public interface MainNavigator {
         openKnowledgeGraph(subjectId, subjectName);
     }
 
-    void openCreateFlashcard();
+    void openFlashcardLibrary();
+
+    void openFlashcardDetail(@NonNull FlashcardDto card, @NonNull String subjectName);
+
+    void openFlashcardForm(@NonNull CreateFlashcardFragment form);
 
     void openSpacedRepetition();
 

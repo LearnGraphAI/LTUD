@@ -89,14 +89,14 @@
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnQuickCreateFlashcard"
+                    android:id="@+id/btnOpenFlashcardLibrary"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:minHeight="@dimen/min_touch_target"
-                    android:text="@string/review_create_flashcard_cta" />
+                    android:text="@string/flashcard_library_entry" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnOpenSchedule"

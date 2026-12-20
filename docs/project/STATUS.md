@@ -95,6 +95,9 @@
 ## Figma Screens 05
 
 - Review surfaces the backend due flashcard queue and starts the existing SM-2 session directly. Debug assembly and JVM unit tests passed.
+- Cards by subject opens the Section 05 Flashcard library. The library uses server pagination and shows the selected card's actual front and back. Manual creation posts through the existing repository, returns to the list, and refreshes after success.
+- The shared edit form and delete confirmation expose the available UI with persistence actions disabled. The Backend contract now documents update and delete. Their Android integration remains pending.
+- Debug assembly, JVM unit tests, and Android test APK assembly passed. Device and live Backend CRUD flows were not run.
 
 ## Flashcard integration
 
@@ -103,7 +106,7 @@ Source check against Android master cdf908d, LTUD-BE 7f2c1f2 and LTUD-AI 68638ee
 - Android currently calls manual create, list, due and submit through FlashcardRepository. FlashcardDto does not yet expose subject_name, node_title or source_type. Review submission sends quality alone.
 - The scan confirmation body matches the Flask PREVIEW contract. The worker can run after a successful commit with new nodes. The Android success handler closes review without consuming flashcard_generation.
 - ReviewAnalyticsFragment requests up to 50 due cards, previews up to three fronts and opens SpacedReviewSessionDialog. At the page limit the badge shows a lower bound. Profile stores its reminder toggle in AppPreferences.
-- Still pending in Android are commit-specific progress, node and job filters, AI preview and batch save, single-card detail, edit and delete, review overview, event history, backend reminder settings and request IDs for safe retries. Existing due/list calls can return saved automatic cards.
+- Still pending in Android are commit-specific progress, node and job filters, AI preview and batch save, the single-card detail endpoint, edit and delete requests, review overview, event history, backend reminder settings and request IDs for safe retries. Existing due/list calls can return saved automatic cards.
 - See [the API handoff](API_CONTRACT.md#automatic-cards-after-graph-commit) for request shapes and status handling.
 
 ## Implemented integration boundaries

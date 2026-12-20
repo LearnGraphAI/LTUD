@@ -88,8 +88,8 @@ public final class ReviewAnalyticsFragment extends Fragment {
 
     private void setupListeners(@NonNull View view) {
         view.findViewById(R.id.btnOpenSchedule).setOnClickListener(v -> openSpacedRepetition());
-        view.findViewById(R.id.btnQuickCreateFlashcard).setOnClickListener(v ->
-                MainNavigator.withNavigator(this, MainNavigator::openCreateFlashcard));
+        view.findViewById(R.id.btnOpenFlashcardLibrary).setOnClickListener(v ->
+                MainNavigator.withNavigator(this, MainNavigator::openFlashcardLibrary));
         btnStartReview.setOnClickListener(v -> startDueReview());
         view.findViewById(R.id.btnExportPdf).setOnClickListener(UiPreviewNotice::show);
         view.findViewById(R.id.btnExportOptions).setOnClickListener(UiPreviewNotice::show);
