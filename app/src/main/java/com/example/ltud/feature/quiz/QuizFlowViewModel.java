@@ -1,100 +1,139 @@
 package com.example.ltud.feature.quiz;
 
+import android.app.Application;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.ViewModel;
 
 import com.example.ltud.core.state.UiState;
-import com.example.ltud.feature.quiz.data.LocalSampleQuizDataSource;
-import com.example.ltud.feature.quiz.data.QuizDataSource;
-import com.example.ltud.feature.quiz.model.QuizAttempt;
-import com.example.ltud.feature.quiz.model.QuizGenerationRequest;
-import com.example.ltud.feature.quiz.model.QuizItem;
+import com.example.ltud.data.remote.dto.QuizDtos;
+import com.example.ltud.data.remote.dto.SubjectDto;
+import com.example.ltud.data.remote.dto.SubjectGraphDto;
+import com.example.ltud.data.repository.AuthRepository;
+import com.example.ltud.data.repository.GraphRepository;
+import com.example.ltud.data.repository.QuizRepository;
+import com.example.ltud.data.repository.SubjectRepository;
 import com.example.ltud.feature.quiz.model.QuizLibraryStatus;
-import com.example.ltud.feature.quiz.model.QuizQuestionAnswer;
 
-import java.util.ArrayList;
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
 /**
- * Shared ViewModel for the Quiz AI flow hosted in QuizHostActivity.
+ * Shared ViewModel coordinating QuizRepository, SubjectRepository, and GraphRepository for Quiz AI.
  */
-public final class QuizFlowViewModel extends ViewModel {
+public final class QuizFlowViewModel extends AndroidViewModel {
 
     @NonNull
-    private final QuizDataSource dataSource;
-    private final MutableLiveData<UiState<List<QuizItem>>> libraryState =
+    private final QuizRepository quizRepository;
+    @NonNull
+    private final SubjectRepository subjectRepository;
+    @NonNull
+    private final GraphRepository graphRepository;
+
+    private final MutableLiveData<UiState<List<SubjectDto>>> subjectsState =
             new MutableLiveData<>(UiState.idle());
-    private final MutableLiveData<UiState<QuizItem>> createState =
+    private final MutableLiveData<UiState<List<QuizDtos.LibraryEntryDto>>> libraryState =
             new MutableLiveData<>(UiState.idle());
-    private final MutableLiveData<Boolean> attemptLaunchInFlight = new MutableLiveData<>(false);
+    private final MutableLiveData<UiState<SubjectGraphDto>> graphState =
+            new MutableLiveData<>(UiState.idle());
+    private final MutableLiveData<UiState<QuizDtos.QuizDetailDto>> createState =
+            new MutableLiveData<>(UiState.idle());
 
     @Nullable
-    private String subjectFilter;
+    private Long subjectFilterId;
     @Nullable
     private QuizLibraryStatus statusFilter;
-    @NonNull
-    private List<QuizItem> allQuizzes = Collections.emptyList();
+    @Nullable
+    private QuizDtos.QuizDetailDto cachedDetail;
+    private boolean actionInFlight;
 
-    public QuizFlowViewModel() {
-        this(LocalSampleQuizDataSource.getInstance());
+    public QuizFlowViewModel(@NonNull Application application) {
+        super(application);
+        this.quizRepository = new QuizRepository(application);
+        this.subjectRepository = new SubjectRepository(application);
+        this.graphRepository = new GraphRepository(application);
     }
 
-    public QuizFlowViewModel(@NonNull QuizDataSource dataSource) {
-        this.dataSource = Objects.requireNonNull(dataSource, "dataSource");
+    @NonNull
+    public LiveData<UiState<List<SubjectDto>>> getSubjectsState() {
+        return subjectsState;
     }
 
     @NonNull
-    public LiveData<UiState<List<QuizItem>>> getLibraryState() {
+    public LiveData<UiState<List<QuizDtos.LibraryEntryDto>>> getLibraryState() {
         return libraryState;
     }
 
     @NonNull
-    public LiveData<UiState<QuizItem>> getCreateState() {
-        return createState;
+    public LiveData<UiState<SubjectGraphDto>> getGraphState() {
+        return graphState;
     }
 
     @NonNull
-    public LiveData<Boolean> isAttemptLaunchInFlight() {
-        return attemptLaunchInFlight;
+    public LiveData<UiState<QuizDtos.QuizDetailDto>> getCreateState() {
+        return createState;
     }
 
     @Nullable
-    public String getSubjectFilter() {
-        return subjectFilter;
+    public QuizDtos.QuizDetailDto getCachedDetail(@NonNull String quizId) {
+        return cachedDetail != null && cachedDetail.quizId.equals(quizId) ? cachedDetail : null;
     }
 
-    @Nullable
-    public QuizLibraryStatus getStatusFilter() {
-        return statusFilter;
-    }
-
-    public void setSubjectFilter(@Nullable String subjectCode) {
-        this.subjectFilter = subjectCode;
-        publishFilteredLibrary();
+    public void setSubjectFilterId(@Nullable Long subjectId) {
+        this.subjectFilterId = subjectId;
+        loadLibrary();
     }
 
     public void setStatusFilter(@Nullable QuizLibraryStatus status) {
         this.statusFilter = status;
-        publishFilteredLibrary();
+        loadLibrary();
+    }
+
+    public void loadSubjects() {
+        subjectsState.setValue(UiState.loading());
+        subjectRepository.listSubjects(1, 100, null, "updated_at_desc", result -> {
+            if (result.isSuccess() && result.value != null) {
+                List<SubjectDto> list = result.value.subjects;
+                subjectsState.setValue(list.isEmpty() ? UiState.empty() : UiState.success(list));
+            } else {
+                subjectsState.setValue(UiState.error(QuizErrorMapper.message(getApplication(), result)));
+            }
+        });
     }
 
     public void loadLibrary() {
         libraryState.setValue(UiState.loading());
-        dataSource.loadLibrary(new QuizDataSource.Callback<List<QuizItem>>() {
-            @Override
-            public void onSuccess(@NonNull List<QuizItem> data) {
-                allQuizzes = new ArrayList<>(data);
-                publishFilteredLibrary();
+        String statusWire = statusFilter == null ? null : statusFilter.name();
+        quizRepository.listQuizzes(subjectFilterId, statusWire, 1, 50, result -> {
+            if (result.isSuccess() && result.value != null) {
+                List<QuizDtos.LibraryEntryDto> items = result.value.items;
+                libraryState.setValue(items.isEmpty() ? UiState.empty() : UiState.success(items));
+            } else {
+                libraryState.setValue(UiState.error(QuizErrorMapper.message(getApplication(), result)));
             }
+        });
+    }
 
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                libraryState.setValue(UiState.error(errorMessage));
+    public void loadSubjectGraph(long subjectId) {
+        graphState.setValue(UiState.loading());
+        graphRepository.graph(subjectId, result -> {
+            if (result.isSuccess() && result.value != null) {
+                try {
+                    SubjectGraphDto dto = SubjectGraphDto.fromJson(result.value);
+                    graphState.setValue(UiState.success(dto));
+                } catch (JSONException error) {
+                    graphState.setValue(UiState.error(
+                            QuizErrorMapper.message(getApplication(), AuthRepository.Result.fail("MALFORMED_RESPONSE", 200, 0))));
+                }
+            } else {
+                graphState.setValue(UiState.error(QuizErrorMapper.message(getApplication(), result)));
             }
         });
     }
@@ -103,139 +142,134 @@ public final class QuizFlowViewModel extends ViewModel {
         createState.setValue(UiState.idle());
     }
 
-    public void generateQuiz(@NonNull QuizGenerationRequest request) {
-        UiState<QuizItem> current = createState.getValue();
+    public void createQuiz(
+            long subjectId,
+            @NonNull String sourceType,
+            @Nullable Long scanId,
+            @Nullable List<Long> nodeIds,
+            int questionCount,
+            int difficulty,
+            @NonNull List<String> questionTypes
+    ) {
+        UiState<QuizDtos.QuizDetailDto> current = createState.getValue();
         if (current != null && current.getStatus() == UiState.Status.LOADING) {
             return;
         }
         createState.setValue(UiState.loading());
-        dataSource.createQuiz(request, new QuizDataSource.Callback<QuizItem>() {
-            @Override
-            public void onSuccess(@NonNull QuizItem data) {
-                createState.setValue(UiState.success(data));
-                loadLibrary();
-            }
-
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                createState.setValue(UiState.error(errorMessage));
-            }
-        });
+        quizRepository.createQuiz(subjectId, sourceType, scanId, nodeIds, questionCount, difficulty, questionTypes,
+                result -> {
+                    if (result.isSuccess() && result.value != null) {
+                        cachedDetail = result.value;
+                        createState.setValue(UiState.success(result.value));
+                        loadLibrary();
+                    } else {
+                        createState.setValue(UiState.error(QuizErrorMapper.message(getApplication(), result)));
+                    }
+                });
     }
 
-    public void renameQuiz(@NonNull String quizId, @NonNull String newTitle, @NonNull Runnable onSuccess) {
-        dataSource.renameQuiz(quizId, newTitle, new QuizDataSource.Callback<QuizItem>() {
-            @Override
-            public void onSuccess(@NonNull QuizItem data) {
-                loadLibrary();
-                onSuccess.run();
-            }
-
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                libraryState.setValue(UiState.error(errorMessage));
-            }
-        });
-    }
-
-    public void deleteQuiz(@NonNull String quizId, @NonNull Runnable onSuccess) {
-        dataSource.deleteQuiz(quizId, new QuizDataSource.Callback<Void>() {
-            @Override
-            public void onSuccess(@NonNull Void data) {
-                loadLibrary();
-                onSuccess.run();
-            }
-
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                libraryState.setValue(UiState.error(errorMessage));
-            }
-        });
-    }
-
-    public void loadQuiz(@NonNull String quizId, @NonNull QuizDataSource.Callback<QuizItem> callback) {
-        dataSource.getQuiz(quizId, callback);
-    }
-
-    public void startOrResumeAttempt(
+    public void getQuizDetail(
+            long subjectId,
             @NonNull String quizId,
-            boolean forceNewAttempt,
-            @NonNull QuizDataSource.Callback<QuizAttempt> callback
+            @NonNull AuthRepository.Callback<QuizDtos.QuizDetailDto> callback
     ) {
-        if (Boolean.TRUE.equals(attemptLaunchInFlight.getValue())) {
-            return;
-        }
-        attemptLaunchInFlight.setValue(true);
-        dataSource.startOrResumeAttempt(quizId, forceNewAttempt, new QuizDataSource.Callback<QuizAttempt>() {
-            @Override
-            public void onSuccess(@NonNull QuizAttempt data) {
-                attemptLaunchInFlight.setValue(false);
-                loadLibrary();
-                callback.onSuccess(data);
+        quizRepository.getQuizDetail(subjectId, quizId, result -> {
+            if (result.isSuccess() && result.value != null) {
+                cachedDetail = result.value;
             }
-
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                attemptLaunchInFlight.setValue(false);
-                callback.onError(errorMessage);
-            }
+            callback.onResult(result);
         });
     }
 
-    public void submitMcqAnswer(
+    public void getSessionDetail(
+            long subjectId,
             @NonNull String quizId,
-            @NonNull String attemptId,
-            @NonNull String questionId,
-            int selectedOptionIndex,
-            @NonNull QuizDataSource.Callback<QuizQuestionAnswer> callback
+            long sessionId,
+            @NonNull AuthRepository.Callback<QuizDtos.QuizDetailDto> callback
     ) {
-        dataSource.submitMcqAnswer(quizId, attemptId, questionId, selectedOptionIndex, callback);
-    }
-
-    public void submitEssayAnswer(
-            @NonNull String quizId,
-            @NonNull String attemptId,
-            @NonNull String questionId,
-            @NonNull String answerText,
-            @NonNull QuizDataSource.Callback<QuizQuestionAnswer> callback
-    ) {
-        dataSource.submitEssayAnswer(quizId, attemptId, questionId, answerText, callback);
-    }
-
-    public void completeAttempt(
-            @NonNull String quizId,
-            @NonNull String attemptId,
-            @NonNull QuizDataSource.Callback<QuizAttempt> callback
-    ) {
-        dataSource.completeAttempt(quizId, attemptId, new QuizDataSource.Callback<QuizAttempt>() {
-            @Override
-            public void onSuccess(@NonNull QuizAttempt data) {
-                loadLibrary();
-                callback.onSuccess(data);
+        quizRepository.getSessionDetail(subjectId, quizId, sessionId, result -> {
+            if (result.isSuccess() && result.value != null) {
+                cachedDetail = result.value;
             }
-
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                callback.onError(errorMessage);
-            }
+            callback.onResult(result);
         });
     }
 
-    private void publishFilteredLibrary() {
-        List<QuizItem> filtered = new ArrayList<>();
-        for (QuizItem item : allQuizzes) {
-            if (subjectFilter != null && !subjectFilter.equals(item.getSubjectCode())) {
-                continue;
+    public void startOrResumeSession(
+            long subjectId,
+            @NonNull String quizId,
+            @NonNull AuthRepository.Callback<QuizDtos.QuizDetailDto> callback
+    ) {
+        if (actionInFlight) return;
+        actionInFlight = true;
+        quizRepository.startOrResumeSession(subjectId, quizId, result -> {
+            actionInFlight = false;
+            if (result.isSuccess() && result.value != null) {
+                cachedDetail = result.value;
+                loadLibrary();
             }
-            if (statusFilter != null && statusFilter != item.getLibraryStatus()) {
-                continue;
+            callback.onResult(result);
+        });
+    }
+
+    public void listSessions(
+            long subjectId,
+            @NonNull String quizId,
+            @NonNull AuthRepository.Callback<QuizDtos.SessionHistoryPageDto> callback
+    ) {
+        quizRepository.listSessions(subjectId, quizId, 1, 50, callback);
+    }
+
+    public void submitAnswer(
+            long subjectId,
+            @NonNull String quizId,
+            long sessionId,
+            long questionId,
+            @NonNull String userAnswer,
+            @NonNull AuthRepository.Callback<QuizDtos.SubmitAnswerResultDto> callback
+    ) {
+        quizRepository.submitAnswer(subjectId, quizId, sessionId, questionId, userAnswer, callback);
+    }
+
+    public void completeSession(
+            long subjectId,
+            @NonNull String quizId,
+            long sessionId,
+            @NonNull AuthRepository.Callback<QuizDtos.QuizDetailDto> callback
+    ) {
+        quizRepository.completeSession(subjectId, quizId, sessionId, result -> {
+            if (result.isSuccess() && result.value != null) {
+                cachedDetail = result.value;
+                loadLibrary();
             }
-            filtered.add(item);
-        }
-        if (filtered.isEmpty()) {
-            libraryState.setValue(UiState.empty());
-        } else {
-            libraryState.setValue(UiState.success(Collections.unmodifiableList(filtered)));
-        }
+            callback.onResult(result);
+        });
+    }
+
+    public void renameQuiz(
+            long subjectId,
+            @NonNull String quizId,
+            @NonNull String title,
+            @NonNull AuthRepository.Callback<QuizDtos.QuizInfoDto> callback
+    ) {
+        quizRepository.renameQuiz(subjectId, quizId, title, result -> {
+            if (result.isSuccess()) {
+                loadLibrary();
+            }
+            callback.onResult(result);
+        });
+    }
+
+    public void deleteQuiz(
+            long subjectId,
+            @NonNull String quizId,
+            @NonNull AuthRepository.Callback<QuizDtos.QuizInfoDto> callback
+    ) {
+        quizRepository.deleteQuiz(subjectId, quizId, result -> {
+            if (result.isSuccess()) {
+                loadLibrary();
+            }
+            callback.onResult(result);
+        });
     }
 }

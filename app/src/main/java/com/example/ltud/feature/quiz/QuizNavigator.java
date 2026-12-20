@@ -21,19 +21,17 @@ public interface QuizNavigator {
 
     void openLibrary();
 
-    void openCreate(@Nullable QuizSourceType preselectedSource);
+    void openCreate(@Nullable QuizSourceType preselectedSource, long preselectedSubjectId);
 
-    void openReady(@NonNull String quizId);
+    void openReady(long subjectId, @NonNull String quizId);
 
-    void openSession(@NonNull String quizId, @NonNull String attemptId);
+    void openSession(long subjectId, @NonNull String quizId, long sessionId);
 
-    void openResult(@NonNull String quizId, @Nullable String attemptId);
+    void openResult(long subjectId, @NonNull String quizId, long sessionId);
 
-    void openKnowledgeGraph();
+    void openKnowledgeGraph(long subjectId, @Nullable String subjectName);
 
     void openFlashcards();
-
-    void openAiTutor();
 
     static void withNavigator(@NonNull Fragment fragment, @NonNull Action action) {
         Objects.requireNonNull(fragment, "fragment");

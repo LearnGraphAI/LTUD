@@ -50,6 +50,7 @@ public final class KnowledgeGraphFragment extends Fragment {
     private static final String ARG_FOCUSED_NODE_ID = "arg_focused_node_id";
     private static final String STATE_SUBJECT_ID = "state_subject_id";
     private static final String STATE_SUBJECT_NAME = "state_subject_name";
+    private static final String STATE_SELECTED_NODE_ID = "state_selected_node_id";
     private static final String DEFAULT_FOCUSED_NODE_ID = "n-dp";
 
     private AppHeaderView headerKnowledgeGraph;
@@ -70,9 +71,11 @@ public final class KnowledgeGraphFragment extends Fragment {
     private View filterGap;
     private View filterFragile;
     private View filterMastered;
+    private View btnStudyNow;
     private GraphRepository graphs;
     private SubjectRepository subjects;
     private long subjectId;
+    private long selectedNodeId = -1L;
     private int graphRequestVersion;
     private int subjectListRequestVersion;
 
@@ -108,8 +111,10 @@ public final class KnowledgeGraphFragment extends Fragment {
         graphs = new GraphRepository(requireContext());
         subjects = new SubjectRepository(requireContext());
         subjectId = getArguments() == null ? -1 : getArguments().getLong(ARG_SUBJECT_ID, -1);
+        selectedNodeId = getArguments() == null ? -1L : getArguments().getLong(ARG_FOCUSED_NODE_ID, -1L);
         if (savedInstanceState != null) {
             subjectId = savedInstanceState.getLong(STATE_SUBJECT_ID, subjectId);
+            selectedNodeId = savedInstanceState.getLong(STATE_SELECTED_NODE_ID, selectedNodeId);
             String selectedName = savedInstanceState.getString(STATE_SUBJECT_NAME);
             if (selectedName != null) headerKnowledgeGraph.setPillText(selectedName);
         }
@@ -136,6 +141,7 @@ public final class KnowledgeGraphFragment extends Fragment {
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putLong(STATE_SUBJECT_ID, subjectId);
+        outState.putLong(STATE_SELECTED_NODE_ID, selectedNodeId);
         if (headerKnowledgeGraph != null) {
             outState.putString(STATE_SUBJECT_NAME, headerKnowledgeGraph.getPillText().toString());
         }
@@ -259,6 +265,7 @@ public final class KnowledgeGraphFragment extends Fragment {
         filterGap = view.findViewById(R.id.filterGap);
         filterFragile = view.findViewById(R.id.filterFragile);
         filterMastered = view.findViewById(R.id.filterMastered);
+        btnStudyNow = view.findViewById(R.id.btnStudyNow);
     }
 
     private void setupListeners() {
@@ -274,6 +281,10 @@ public final class KnowledgeGraphFragment extends Fragment {
         headerKnowledgeGraph.setOnPillClickListener(this::showSubjectPicker);
         requireView().findViewById(R.id.btnGraphCards).setOnClickListener(v ->
                 MainNavigator.withNavigator(this, nav -> nav.openSubjectCards(subjectId)));
+        btnStudyNow.setOnClickListener(v -> {
+            long targetNodeId = resolveSelectedNodeId();
+            MainNavigator.withNavigator(this, nav -> nav.openQuizForConcept(subjectId, targetNodeId));
+        });
         BottomNavHelper.bindFragmentProfileAvatar(this, headerKnowledgeGraph);
 
         graphHelper.setOnNodeSelectedListener(this::bindSelectedNode);
@@ -341,6 +352,7 @@ public final class KnowledgeGraphFragment extends Fragment {
                 popup.dismiss();
                 if (subject.id == subjectId) return;
                 subjectId = subject.id;
+                selectedNodeId = -1L;
                 headerKnowledgeGraph.setPillText(subject.name);
                 currentGraphData = new KnowledgeGraphData.GraphData(
                         Collections.emptyList(), Collections.emptyList());
@@ -377,10 +389,30 @@ public final class KnowledgeGraphFragment extends Fragment {
     }
 
     private void bindSelectedNode(@NonNull KnowledgeGraphData.GraphNode node) {
+        selectedNodeId = parsePositiveId(node.id);
         tvSelectedNodeTitle.setText(node.label);
         tvSelectedNodeMeta.setText(node.meta);
         tvDiagnosticSummary.setText(getString(R.string.graph_diag_node_format, node.label));
         applyNodeSeverityBadge(node.status);
+    }
+
+    private long resolveSelectedNodeId() {
+        if (selectedNodeId > 0) {
+            return selectedNodeId;
+        }
+        return graphCanvas == null ? -1L : parsePositiveId(graphCanvas.getFocusedNodeId());
+    }
+
+    private static long parsePositiveId(@Nullable String rawId) {
+        if (rawId == null || rawId.trim().isEmpty()) {
+            return -1L;
+        }
+        try {
+            long parsed = Long.parseLong(rawId.trim());
+            return parsed > 0 ? parsed : -1L;
+        } catch (NumberFormatException ignored) {
+            return -1L;
+        }
     }
 
     private void applyNodeSeverityBadge(int status) {
@@ -468,6 +500,7 @@ public final class KnowledgeGraphFragment extends Fragment {
         filterGap = null;
         filterFragile = null;
         filterMastered = null;
+        btnStudyNow = null;
         super.onDestroyView();
     }
 }

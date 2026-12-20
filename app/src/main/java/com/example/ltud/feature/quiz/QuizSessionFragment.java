@@ -1,6 +1,7 @@
 package com.example.ltud.feature.quiz;
 
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,36 +17,31 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.ltud.R;
 import com.example.ltud.core.base.BaseFragment;
 import com.example.ltud.core.ui.SimpleTextWatcher;
+import com.example.ltud.data.remote.dto.QuizDtos;
 import com.example.ltud.databinding.FragmentQuizSessionBinding;
-import com.example.ltud.feature.quiz.data.QuizDataSource;
-import com.example.ltud.feature.quiz.model.QuizAttempt;
-import com.example.ltud.feature.quiz.model.QuizItem;
-import com.example.ltud.feature.quiz.model.QuizQuestion;
-import com.example.ltud.feature.quiz.model.QuizQuestionAnswer;
-import com.example.ltud.feature.quiz.model.QuizQuestionType;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
 
 /**
- * 06.Q1 & 06.Q2 — Quiz taking screen supporting MCQ and AI-graded Essay questions.
+ * 06.Q1 & 06.Q2 — Quiz taking screen backed by GET/POST .../sessions/{sessionId} & /answers.
  */
 public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionBinding> {
 
+    private static final String ARG_SUBJECT_ID = "arg_subject_id";
     private static final String ARG_QUIZ_ID = "arg_quiz_id";
-    private static final String ARG_ATTEMPT_ID = "arg_attempt_id";
+    private static final String ARG_SESSION_ID = "arg_session_id";
     private static final String STATE_QUESTION_INDEX = "state_q_index";
     private static final String STATE_SELECTED_OPTION = "state_selected_opt";
     private static final String STATE_ESSAY_DRAFT = "state_essay_draft";
 
     private QuizFlowViewModel viewModel;
+    private long subjectId;
     private String quizId;
-    private String attemptId;
+    private long sessionId;
     @Nullable
-    private QuizItem quiz;
-    @Nullable
-    private QuizAttempt attempt;
+    private QuizDtos.QuizDetailDto detail;
     private int currentQuestionIndex = -1;
     private int selectedOptionIndex = -1;
     @NonNull
@@ -55,11 +51,12 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
     private boolean suppressEssayWatcher;
 
     @NonNull
-    public static QuizSessionFragment newInstance(@NonNull String quizId, @NonNull String attemptId) {
+    public static QuizSessionFragment newInstance(long subjectId, @NonNull String quizId, long sessionId) {
         QuizSessionFragment fragment = new QuizSessionFragment();
         Bundle args = new Bundle();
+        args.putLong(ARG_SUBJECT_ID, subjectId);
         args.putString(ARG_QUIZ_ID, quizId);
-        args.putString(ARG_ATTEMPT_ID, attemptId);
+        args.putLong(ARG_SESSION_ID, sessionId);
         fragment.setArguments(args);
         return fragment;
     }
@@ -71,24 +68,6 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
             @Nullable ViewGroup container
     ) {
         return FragmentQuizSessionBinding.inflate(inflater, container, false);
-    }
-
-    @Override
-    protected void initViews() {
-        viewModel = new ViewModelProvider(requireActivity()).get(QuizFlowViewModel.class);
-        quizId = requireArguments().getString(ARG_QUIZ_ID, "");
-        attemptId = requireArguments().getString(ARG_ATTEMPT_ID, "");
-
-        Bundle saved = getArguments() != null ? null : null;
-        requireActivity().getOnBackPressedDispatcher().addCallback(
-                getViewLifecycleOwner(),
-                new OnBackPressedCallback(true) {
-                    @Override
-                    public void handleOnBackPressed() {
-                        confirmExit();
-                    }
-                }
-        );
     }
 
     @Override
@@ -107,6 +86,24 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
         outState.putInt(STATE_QUESTION_INDEX, currentQuestionIndex);
         outState.putInt(STATE_SELECTED_OPTION, selectedOptionIndex);
         outState.putString(STATE_ESSAY_DRAFT, essayDraft);
+    }
+
+    @Override
+    protected void initViews() {
+        viewModel = new ViewModelProvider(requireActivity()).get(QuizFlowViewModel.class);
+        subjectId = requireArguments().getLong(ARG_SUBJECT_ID, 0L);
+        quizId = requireArguments().getString(ARG_QUIZ_ID, "");
+        sessionId = requireArguments().getLong(ARG_SESSION_ID, 0L);
+
+        requireActivity().getOnBackPressedDispatcher().addCallback(
+                getViewLifecycleOwner(),
+                new OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        confirmExit();
+                    }
+                }
+        );
     }
 
     @Override
@@ -129,99 +126,94 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
 
     @Override
     protected void loadData() {
-        refreshQuizAndAttempt();
+        QuizDtos.QuizDetailDto cached = viewModel.getCachedDetail(quizId);
+        if (cached != null && cached.session != null && cached.session.sessionId == sessionId) {
+            detail = cached;
+            if (currentQuestionIndex < 0 || currentQuestionIndex >= cached.questions.size()) {
+                currentQuestionIndex = cached.getFirstUnansweredIndex();
+            }
+            renderCurrentQuestion();
+            return;
+        }
+        refreshSessionDetail();
     }
 
-    private void refreshQuizAndAttempt() {
-        viewModel.loadQuiz(quizId, new QuizDataSource.Callback<QuizItem>() {
-            @Override
-            public void onSuccess(@NonNull QuizItem data) {
-                if (!hasBinding()) return;
-                quiz = data;
-                attempt = data.findAttemptById(attemptId);
-                if (attempt == null) {
-                    attempt = data.getActiveAttempt();
-                }
-                if (attempt == null) {
-                    QuizNavigator.withNavigator(QuizSessionFragment.this, QuizNavigator::openLibrary);
-                    return;
-                }
-                if (currentQuestionIndex < 0 || currentQuestionIndex >= data.getQuestions().size()) {
-                    currentQuestionIndex = attempt.getFirstUnansweredIndex(data.getQuestions());
-                }
-                renderCurrentQuestion();
+    private void refreshSessionDetail() {
+        viewModel.getSessionDetail(subjectId, quizId, sessionId, result -> {
+            if (!hasBinding()) return;
+            if (!result.isSuccess() || result.value == null) {
+                Snackbar.make(getBinding().getRoot(),
+                        QuizErrorMapper.message(requireContext(), result), Snackbar.LENGTH_SHORT).show();
+                return;
             }
-
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                if (!hasBinding()) return;
-                Snackbar.make(getBinding().getRoot(), errorMessage, Snackbar.LENGTH_SHORT).show();
+            detail = result.value;
+            if (currentQuestionIndex < 0 || currentQuestionIndex >= detail.questions.size()) {
+                currentQuestionIndex = detail.getFirstUnansweredIndex();
             }
+            renderCurrentQuestion();
         });
     }
 
     private void renderCurrentQuestion() {
-        if (!hasBinding() || quiz == null || attempt == null) return;
-        List<QuizQuestion> questions = quiz.getQuestions();
-        if (questions.isEmpty()) return;
-
-        QuizQuestion q = questions.get(currentQuestionIndex);
-        QuizQuestionAnswer answer = attempt.getAnswer(q.getId());
-        boolean graded = answer != null && answer.isGraded();
+        if (!hasBinding() || detail == null || detail.questions.isEmpty()) return;
+        List<QuizDtos.PracticeQuestionDto> questions = detail.questions;
+        QuizDtos.PracticeQuestionDto q = questions.get(currentQuestionIndex);
+        boolean graded = q.attempt != null;
 
         FragmentQuizSessionBinding b = getBinding();
-        b.tvAttemptBadge.setText(getString(R.string.quiz_session_attempt_badge, attempt.getAttemptNumber()));
+        int attemptNum = detail.session != null ? detail.session.number : 1;
+        b.tvAttemptBadge.setText(getString(R.string.quiz_session_attempt_badge, attemptNum));
         b.tvQuestionCounter.setText(getString(
                 R.string.quiz_session_question_counter,
                 currentQuestionIndex + 1,
                 questions.size()
         ));
 
-        int answered = attempt.getAnsweredCount();
+        int answered = detail.getAnsweredCount();
         b.progressSession.setMax(questions.size());
         b.progressSession.setProgress(answered);
         b.tvSavedProgress.setVisibility(hasSavedThisSession ? View.VISIBLE : View.GONE);
 
-        renderQuestionPills(questions, attempt);
+        renderQuestionPills(questions);
 
-        if (q.getDocumentTitle() != null && !q.getDocumentTitle().isEmpty()) {
+        if (!q.sourceDocuments.isEmpty()) {
             b.tvContextChip.setText(getString(
-                    R.string.quiz_session_context_doc, q.getConceptTitle(), q.getDocumentTitle()));
+                    R.string.quiz_session_context_doc, q.nodeTitle, q.sourceDocuments.get(0).title));
         } else {
             b.tvContextChip.setText(getString(
-                    R.string.quiz_session_context_only, q.getConceptTitle()));
+                    R.string.quiz_session_context_only, q.nodeTitle));
         }
 
-        b.tvQuestionStem.setText(q.getStem());
+        b.tvQuestionStem.setText(q.questionText);
         b.cardGradeError.setVisibility(View.GONE);
 
-        if (q.getType() == QuizQuestionType.MULTIPLE_CHOICE) {
+        if (q.isMcq()) {
             b.tvQuestionTypeTag.setText(R.string.quiz_session_tag_mcq);
             b.layoutMcqContainer.setVisibility(View.VISIBLE);
             b.layoutEssayContainer.setVisibility(View.GONE);
-            renderMcq(q, answer, graded);
+            renderMcq(q, graded);
         } else {
             b.tvQuestionTypeTag.setText(R.string.quiz_session_tag_essay);
             b.layoutMcqContainer.setVisibility(View.GONE);
             b.layoutEssayContainer.setVisibility(View.VISIBLE);
-            renderEssay(q, answer, graded);
+            renderEssay(q, graded);
         }
 
         b.btnPrevQuestion.setEnabled(currentQuestionIndex > 0 && !isSubmitting);
         updatePrimaryButtonState();
     }
 
-    private void renderQuestionPills(@NonNull List<QuizQuestion> questions, @NonNull QuizAttempt curAttempt) {
+    private void renderQuestionPills(@NonNull List<QuizDtos.PracticeQuestionDto> questions) {
         FragmentQuizSessionBinding b = getBinding();
         b.layoutQuestionPills.removeAllViews();
-        int padH = Math.round(10 * getResources().getDisplayMetrics().density);
-        int padV = Math.round(5 * getResources().getDisplayMetrics().density);
-        int marginEnd = Math.round(6 * getResources().getDisplayMetrics().density);
+        float density = getResources().getDisplayMetrics().density;
+        int padH = Math.round(10 * density);
+        int padV = Math.round(5 * density);
+        int marginEnd = Math.round(6 * density);
 
         for (int i = 0; i < questions.size(); i++) {
-            QuizQuestion q = questions.get(i);
-            QuizQuestionAnswer ans = curAttempt.getAnswer(q.getId());
-            boolean graded = ans != null && ans.isGraded();
+            QuizDtos.PracticeQuestionDto q = questions.get(i);
+            boolean graded = q.attempt != null;
             boolean isCurrent = i == currentQuestionIndex;
 
             TextView pill = new TextView(requireContext());
@@ -237,7 +229,7 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
                 pill.setBackgroundResource(R.drawable.bg_pill_primary);
                 pill.setTextColor(ContextCompat.getColor(requireContext(), R.color.color_on_primary));
                 pill.setText(String.valueOf(i + 1));
-            } else if (graded && ans.getScoreOutOf100() > 0) {
+            } else if (graded && q.attempt.score > 0) {
                 pill.setBackgroundResource(R.drawable.bg_badge_emerald_outlined);
                 pill.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_emerald_text));
                 pill.setText(i + 1 + "✓");
@@ -254,18 +246,16 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
         }
     }
 
-    private void renderMcq(
-            @NonNull QuizQuestion q,
-            @Nullable QuizQuestionAnswer answer,
-            boolean graded
-    ) {
+    private void renderMcq(@NonNull QuizDtos.PracticeQuestionDto q, boolean graded) {
         FragmentQuizSessionBinding b = getBinding();
         b.layoutMcqOptions.removeAllViews();
-        int selected = graded ? answer.getSelectedOptionIndex() : selectedOptionIndex;
-        int marginBottom = Math.round(8 * getResources().getDisplayMetrics().density);
-        int pad = Math.round(12 * getResources().getDisplayMetrics().density);
+        int selected = graded ? letterToIndex(q.attempt.userAnswer) : selectedOptionIndex;
+        int correctIdx = graded && q.correctAnswer != null ? letterToIndex(q.correctAnswer) : -1;
+        float density = getResources().getDisplayMetrics().density;
+        int marginBottom = Math.round(8 * density);
+        int pad = Math.round(12 * density);
 
-        List<String> options = q.getOptions();
+        List<String> options = q.options;
         for (int i = 0; i < options.size(); i++) {
             final int optionIdx = i;
             MaterialCardView card = new MaterialCardView(requireContext());
@@ -273,11 +263,11 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.bottomMargin = marginBottom;
             card.setLayoutParams(lp);
-            card.setRadius(12 * getResources().getDisplayMetrics().density);
+            card.setRadius(12 * density);
             card.setCardElevation(0f);
 
             boolean isSelected = selected == i;
-            boolean isCorrectOption = i == q.getCorrectOptionIndex();
+            boolean isCorrectOption = i == correctIdx;
             int bgColor = R.color.lg_surface_card;
             int strokeColor = R.color.lg_border_subtle;
             int strokeWidth = 1;
@@ -304,7 +294,7 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
 
             TextView tv = new TextView(requireContext());
             tv.setPadding(pad, pad, pad, pad);
-            tv.setText(options.get(i));
+            tv.setText(formatOptionLabel(i, options.get(i)));
             tv.setTextSize(13f);
             tv.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
             card.addView(tv);
@@ -312,7 +302,7 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
             if (!graded && !isSubmitting) {
                 card.setOnClickListener(v -> {
                     selectedOptionIndex = optionIdx;
-                    renderMcq(q, null, false);
+                    renderMcq(q, false);
                     updatePrimaryButtonState();
                 });
             }
@@ -321,7 +311,7 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
 
         if (graded) {
             b.cardMcqFeedback.setVisibility(View.VISIBLE);
-            boolean correct = answer.getScoreOutOf100() == 100;
+            boolean correct = q.attempt.isCorrect;
             b.cardMcqFeedback.setCardBackgroundColor(ContextCompat.getColor(
                     requireContext(), correct ? R.color.status_emerald_bg : R.color.status_rose_bg));
             b.cardMcqFeedback.setStrokeColor(ContextCompat.getColor(
@@ -329,62 +319,72 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
             b.tvMcqFeedbackHeader.setTextColor(ContextCompat.getColor(
                     requireContext(), correct ? R.color.status_emerald_text : R.color.status_rose_text));
 
-            String chosenLetter = optionLetter(answer.getSelectedOptionIndex());
-            String correctLetter = optionLetter(q.getCorrectOptionIndex());
+            String chosenLetter = q.attempt.userAnswer;
+            String correctLetter = q.correctAnswer != null ? q.correctAnswer : "?";
             b.tvMcqFeedbackHeader.setText(getString(
                     correct ? R.string.quiz_session_mcq_correct : R.string.quiz_session_mcq_wrong,
                     chosenLetter,
                     correctLetter
             ));
-            b.tvMcqFeedbackBody.setText(getString(
-                    R.string.quiz_session_explanation_prefix, q.getExplanation()));
+            String exp = q.explanation != null ? q.explanation : q.attempt.aiFeedback;
+            b.tvMcqFeedbackBody.setText(getString(R.string.quiz_session_explanation_prefix, exp));
         } else {
             b.cardMcqFeedback.setVisibility(View.GONE);
         }
     }
 
-    private void renderEssay(
-            @NonNull QuizQuestion q,
-            @Nullable QuizQuestionAnswer answer,
-            boolean graded
-    ) {
+    private void renderEssay(@NonNull QuizDtos.PracticeQuestionDto q, boolean graded) {
         FragmentQuizSessionBinding b = getBinding();
         suppressEssayWatcher = true;
-        b.edtEssayAnswer.setText(graded ? (answer.getEssayAnswer() != null ? answer.getEssayAnswer() : "") : essayDraft);
+        b.edtEssayAnswer.setText(graded ? q.attempt.userAnswer : essayDraft);
         suppressEssayWatcher = false;
         b.edtEssayAnswer.setEnabled(!graded && !isSubmitting);
 
         if (graded) {
             b.cardEssayFeedback.setVisibility(View.VISIBLE);
-            b.tvEssayScoreBadge.setText(getString(R.string.quiz_session_ai_score_badge, answer.getScoreOutOf100()));
-            b.tvEssayCorrectParts.setText(getString(
-                    R.string.quiz_session_ai_correct_parts,
-                    answer.getCorrectParts() != null ? answer.getCorrectParts() : ""
-            ));
-            if (answer.getMissingParts() != null && !answer.getMissingParts().isEmpty()) {
+            b.tvEssayScoreBadge.setText(getString(R.string.quiz_session_ai_score_badge, q.attempt.score));
+
+            String strengthsText = !q.attempt.strengths.isEmpty()
+                    ? TextUtils.join(" ", q.attempt.strengths)
+                    : q.attempt.aiFeedback;
+            if (!strengthsText.isEmpty()) {
+                b.tvEssayCorrectParts.setVisibility(View.VISIBLE);
+                b.tvEssayCorrectParts.setText(getString(R.string.quiz_session_ai_correct_parts, strengthsText));
+            } else {
+                b.tvEssayCorrectParts.setVisibility(View.GONE);
+            }
+
+            if (!q.attempt.missingPoints.isEmpty()) {
                 b.tvEssayMissingParts.setVisibility(View.VISIBLE);
                 b.tvEssayMissingParts.setText(getString(
-                        R.string.quiz_session_ai_missing_parts, answer.getMissingParts()));
+                        R.string.quiz_session_ai_missing_parts,
+                        TextUtils.join(" ", q.attempt.missingPoints)
+                ));
             } else {
                 b.tvEssayMissingParts.setVisibility(View.GONE);
             }
-            b.tvEssayReference.setText(getString(
-                    R.string.quiz_session_ai_reference, q.getReferenceAnswer()));
+
+            String ref = q.correctAnswer != null ? q.correctAnswer : "";
+            if (!ref.isEmpty()) {
+                b.tvEssayReference.setVisibility(View.VISIBLE);
+                b.tvEssayReference.setText(getString(R.string.quiz_session_ai_reference, ref));
+            } else {
+                b.tvEssayReference.setVisibility(View.GONE);
+            }
         } else {
             b.cardEssayFeedback.setVisibility(View.GONE);
         }
     }
 
     private void updatePrimaryButtonState() {
-        if (!hasBinding() || quiz == null || attempt == null) return;
+        if (!hasBinding() || detail == null || detail.questions.isEmpty()) return;
         FragmentQuizSessionBinding b = getBinding();
-        QuizQuestion q = quiz.getQuestions().get(currentQuestionIndex);
-        QuizQuestionAnswer answer = attempt.getAnswer(q.getId());
-        boolean graded = answer != null && answer.isGraded();
+        QuizDtos.PracticeQuestionDto q = detail.questions.get(currentQuestionIndex);
+        boolean graded = q.attempt != null;
 
         if (isSubmitting) {
             b.btnSessionPrimary.setEnabled(false);
-            b.btnSessionPrimary.setText(q.getType() == QuizQuestionType.MULTIPLE_CHOICE
+            b.btnSessionPrimary.setText(q.isMcq()
                     ? R.string.quiz_session_checking_mcq
                     : R.string.quiz_session_grading_essay);
             return;
@@ -392,15 +392,13 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
 
         if (graded) {
             b.btnSessionPrimary.setEnabled(true);
-            if (attempt.areAllQuestionsGraded(quiz.getQuestions())) {
-                b.btnSessionPrimary.setText(R.string.quiz_session_view_result);
-            } else {
-                b.btnSessionPrimary.setText(R.string.quiz_session_next);
-            }
+            b.btnSessionPrimary.setText(detail.areAllQuestionsAnswered()
+                    ? R.string.quiz_session_view_result
+                    : R.string.quiz_session_next);
             return;
         }
 
-        if (q.getType() == QuizQuestionType.MULTIPLE_CHOICE) {
+        if (q.isMcq()) {
             b.btnSessionPrimary.setText(R.string.quiz_session_check_mcq);
             b.btnSessionPrimary.setEnabled(selectedOptionIndex >= 0);
         } else {
@@ -410,17 +408,13 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
     }
 
     private void handlePrimaryAction() {
-        if (quiz == null || attempt == null || isSubmitting) return;
-        QuizQuestion q = quiz.getQuestions().get(currentQuestionIndex);
-        QuizQuestionAnswer answer = attempt.getAnswer(q.getId());
-        boolean graded = answer != null && answer.isGraded();
-
-        if (!graded) {
+        if (detail == null || isSubmitting) return;
+        QuizDtos.PracticeQuestionDto q = detail.questions.get(currentQuestionIndex);
+        if (q.attempt == null) {
             submitCurrentQuestion();
             return;
         }
-
-        if (attempt.areAllQuestionsGraded(quiz.getQuestions())) {
+        if (detail.areAllQuestionsAnswered()) {
             completeAndOpenResult();
         } else {
             moveNext();
@@ -428,38 +422,29 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
     }
 
     private void submitCurrentQuestion() {
-        if (quiz == null || attempt == null || isSubmitting) return;
-        QuizQuestion q = quiz.getQuestions().get(currentQuestionIndex);
+        if (detail == null || isSubmitting) return;
+        QuizDtos.PracticeQuestionDto q = detail.questions.get(currentQuestionIndex);
+        String userAnswer = q.isMcq() ? optionLetter(selectedOptionIndex) : essayDraft.trim();
+        if (userAnswer.isEmpty()) return;
+
         isSubmitting = true;
         getBinding().cardGradeError.setVisibility(View.GONE);
         updatePrimaryButtonState();
 
-        QuizDataSource.Callback<QuizQuestionAnswer> callback = new QuizDataSource.Callback<QuizQuestionAnswer>() {
-            @Override
-            public void onSuccess(@NonNull QuizQuestionAnswer data) {
-                if (!hasBinding()) return;
-                isSubmitting = false;
+        viewModel.submitAnswer(subjectId, quizId, sessionId, q.questionId, userAnswer, result -> {
+            if (!hasBinding()) return;
+            isSubmitting = false;
+            if (result.isSuccess()) {
                 hasSavedThisSession = true;
                 selectedOptionIndex = -1;
                 essayDraft = "";
-                refreshQuizAndAttempt();
-            }
-
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                if (!hasBinding()) return;
-                isSubmitting = false;
+                refreshSessionDetail();
+            } else {
                 getBinding().cardGradeError.setVisibility(View.VISIBLE);
-                getBinding().tvGradeError.setText(R.string.quiz_session_grade_error);
+                getBinding().tvGradeError.setText(QuizErrorMapper.message(requireContext(), result));
                 updatePrimaryButtonState();
             }
-        };
-
-        if (q.getType() == QuizQuestionType.MULTIPLE_CHOICE) {
-            viewModel.submitMcqAnswer(quizId, attemptId, q.getId(), selectedOptionIndex, callback);
-        } else {
-            viewModel.submitEssayAnswer(quizId, attemptId, q.getId(), essayDraft, callback);
-        }
+        });
     }
 
     private void movePrevious() {
@@ -472,8 +457,8 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
     }
 
     private void moveNext() {
-        if (quiz == null) return;
-        if (currentQuestionIndex < quiz.getQuestions().size() - 1) {
+        if (detail == null) return;
+        if (currentQuestionIndex < detail.questions.size() - 1) {
             currentQuestionIndex++;
             selectedOptionIndex = -1;
             essayDraft = "";
@@ -485,21 +470,16 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
         if (isSubmitting) return;
         isSubmitting = true;
         updatePrimaryButtonState();
-        viewModel.completeAttempt(quizId, attemptId, new QuizDataSource.Callback<QuizAttempt>() {
-            @Override
-            public void onSuccess(@NonNull QuizAttempt data) {
-                if (!hasBinding()) return;
-                isSubmitting = false;
+        viewModel.completeSession(subjectId, quizId, sessionId, result -> {
+            if (!hasBinding()) return;
+            isSubmitting = false;
+            if (result.isSuccess()) {
                 QuizNavigator.withNavigator(QuizSessionFragment.this,
-                        nav -> nav.openResult(quizId, data.getId()));
-            }
-
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                if (!hasBinding()) return;
-                isSubmitting = false;
+                        nav -> nav.openResult(subjectId, quizId, sessionId));
+            } else {
                 updatePrimaryButtonState();
-                Snackbar.make(getBinding().getRoot(), errorMessage, Snackbar.LENGTH_SHORT).show();
+                Snackbar.make(getBinding().getRoot(),
+                        QuizErrorMapper.message(requireContext(), result), Snackbar.LENGTH_SHORT).show();
             }
         });
     }
@@ -515,9 +495,27 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
 
     @NonNull
     private static String optionLetter(int index) {
-        if (index >= 0 && index < 26) {
+        if (index >= 0 && index < 4) {
             return String.valueOf((char) ('A' + index));
         }
-        return "?";
+        return "";
+    }
+
+    private static int letterToIndex(@NonNull String letter) {
+        String trimmed = letter.trim().toUpperCase();
+        if (trimmed.length() == 1 && trimmed.charAt(0) >= 'A' && trimmed.charAt(0) <= 'D') {
+            return trimmed.charAt(0) - 'A';
+        }
+        return -1;
+    }
+
+    @NonNull
+    private static String formatOptionLabel(int index, @NonNull String raw) {
+        String prefix = optionLetter(index) + ".";
+        String trimmed = raw.trim();
+        if (trimmed.startsWith(prefix) || trimmed.startsWith(optionLetter(index) + ")")) {
+            return trimmed;
+        }
+        return prefix + " " + trimmed;
     }
 }

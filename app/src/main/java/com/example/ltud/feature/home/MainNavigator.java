@@ -51,6 +51,10 @@ public interface MainNavigator {
 
     void openQuizAi();
 
+    default void openQuizForConcept(long subjectId, long nodeId) {
+        openQuizAi();
+    }
+
     static void withNavigator(@NonNull Fragment fragment, @NonNull Action action) {
         Objects.requireNonNull(fragment, "fragment");
         Objects.requireNonNull(action, "action");

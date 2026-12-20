@@ -16,7 +16,6 @@ import com.example.ltud.databinding.ActivityQuizHostBinding;
 import com.example.ltud.feature.home.MainActivity;
 import com.example.ltud.feature.home.MainTab;
 import com.example.ltud.feature.quiz.model.QuizSourceType;
-import com.example.ltud.feature.tutor.AiTutorChatActivity;
 
 /**
  * Host Activity for the 6-screen Quiz AI flow (06.Q, 06.T1, 06.T2, 06.Q1/Q2, 06.Q3).
@@ -24,6 +23,8 @@ import com.example.ltud.feature.tutor.AiTutorChatActivity;
 public final class QuizHostActivity extends BaseActivity<ActivityQuizHostBinding> implements QuizNavigator {
 
     public static final String EXTRA_PRESELECTED_SOURCE = "com.example.ltud.EXTRA_QUIZ_SOURCE";
+    public static final String EXTRA_PRESELECTED_SUBJECT_ID = "com.example.ltud.EXTRA_QUIZ_SUBJECT_ID";
+    public static final String EXTRA_PRESELECTED_NODE_ID = "com.example.ltud.EXTRA_QUIZ_NODE_ID";
 
     @NonNull
     public static Intent createIntent(@NonNull Context context) {
@@ -31,9 +32,21 @@ public final class QuizHostActivity extends BaseActivity<ActivityQuizHostBinding
     }
 
     @NonNull
-    public static Intent createWeakPracticeIntent(@NonNull Context context) {
+    public static Intent createWeakPracticeIntent(@NonNull Context context, long subjectId) {
         Intent intent = new Intent(context, QuizHostActivity.class);
         intent.putExtra(EXTRA_PRESELECTED_SOURCE, QuizSourceType.WEAK_CONCEPTS.name());
+        intent.putExtra(EXTRA_PRESELECTED_SUBJECT_ID, subjectId);
+        return intent;
+    }
+
+    @NonNull
+    public static Intent createConceptPracticeIntent(@NonNull Context context, long subjectId, long nodeId) {
+        Intent intent = new Intent(context, QuizHostActivity.class);
+        intent.putExtra(EXTRA_PRESELECTED_SOURCE, QuizSourceType.KNOWLEDGE_GRAPH.name());
+        intent.putExtra(EXTRA_PRESELECTED_SUBJECT_ID, subjectId);
+        if (nodeId > 0) {
+            intent.putExtra(EXTRA_PRESELECTED_NODE_ID, nodeId);
+        }
         return intent;
     }
 
@@ -54,9 +67,14 @@ public final class QuizHostActivity extends BaseActivity<ActivityQuizHostBinding
             return;
         }
         String preselected = getIntent().getStringExtra(EXTRA_PRESELECTED_SOURCE);
+        long subjectId = getIntent().getLongExtra(EXTRA_PRESELECTED_SUBJECT_ID, 0L);
+        long nodeId = getIntent().getLongExtra(EXTRA_PRESELECTED_NODE_ID, 0L);
         if (QuizSourceType.WEAK_CONCEPTS.name().equals(preselected)) {
             showRoot(QuizLibraryFragment.newInstance());
-            openCreate(QuizSourceType.WEAK_CONCEPTS);
+            openCreate(QuizSourceType.WEAK_CONCEPTS, subjectId);
+        } else if (QuizSourceType.KNOWLEDGE_GRAPH.name().equals(preselected)) {
+            showRoot(QuizLibraryFragment.newInstance());
+            pushFragment(QuizCreateFragment.newInstance(QuizSourceType.KNOWLEDGE_GRAPH, subjectId, nodeId));
         } else {
             showRoot(QuizLibraryFragment.newInstance());
         }
@@ -73,27 +91,27 @@ public final class QuizHostActivity extends BaseActivity<ActivityQuizHostBinding
     }
 
     @Override
-    public void openCreate(@Nullable QuizSourceType preselectedSource) {
-        pushFragment(QuizCreateFragment.newInstance(preselectedSource));
+    public void openCreate(@Nullable QuizSourceType preselectedSource, long preselectedSubjectId) {
+        pushFragment(QuizCreateFragment.newInstance(preselectedSource, preselectedSubjectId));
     }
 
     @Override
-    public void openReady(@NonNull String quizId) {
-        pushFragment(QuizReadyFragment.newInstance(quizId));
+    public void openReady(long subjectId, @NonNull String quizId) {
+        pushFragment(QuizReadyFragment.newInstance(subjectId, quizId));
     }
 
     @Override
-    public void openSession(@NonNull String quizId, @NonNull String attemptId) {
-        pushFragment(QuizSessionFragment.newInstance(quizId, attemptId));
+    public void openSession(long subjectId, @NonNull String quizId, long sessionId) {
+        pushFragment(QuizSessionFragment.newInstance(subjectId, quizId, sessionId));
     }
 
     @Override
-    public void openResult(@NonNull String quizId, @Nullable String attemptId) {
-        pushFragment(QuizResultFragment.newInstance(quizId, attemptId));
+    public void openResult(long subjectId, @NonNull String quizId, long sessionId) {
+        pushFragment(QuizResultFragment.newInstance(subjectId, quizId, sessionId));
     }
 
     @Override
-    public void openKnowledgeGraph() {
+    public void openKnowledgeGraph(long subjectId, @Nullable String subjectName) {
         startActivity(MainActivity.createTabIntent(this, MainTab.SUBJECTS));
         finish();
     }
@@ -102,11 +120,6 @@ public final class QuizHostActivity extends BaseActivity<ActivityQuizHostBinding
     public void openFlashcards() {
         startActivity(MainActivity.createTabIntent(this, MainTab.REVIEW));
         finish();
-    }
-
-    @Override
-    public void openAiTutor() {
-        startActivity(new Intent(this, AiTutorChatActivity.class));
     }
 
     private void showRoot(@NonNull Fragment fragment) {

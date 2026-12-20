@@ -103,7 +103,7 @@
 
 ## Document and graph integration
 
-- SlideScannerActivity presigns, uploads and extracts images or PDFs. It opens ExtractionReviewActivity using subject and scan IDs. The review screen fetches the saved preview, validates the IDs and displays concepts, edges and source text.
+- SlideScannerActivity presigns, uploads and extracts images or PDFs. On OCR_UNAVAILABLE it displays a localized error and enables Retry for a fresh upload of the selected document. It opens ExtractionReviewActivity using subject and scan IDs. The review screen fetches the saved preview, validates the IDs and displays concepts, edges and source text.
 - SubjectsFragment loads active previews separately from completed scans. A preview row reopens the same server draft. Back leaves the draft available until expiry. Explicit discard deletes the scan after confirmation.
 - Confirm sends only `{"scan_id":7}` to `POST /subjects/{subject_id}/graph/commit`. The backend merges its saved preview. The screen handles unavailable or expired drafts. Local node edits are outside this contract.
 - Completed scans use bounded image or PDF thumbnails and a signed URL for document detail. The graph uses server positions with a layout fallback. The Home mini graph loads the prioritized subject from the authenticated home endpoint.
@@ -160,15 +160,18 @@ Source check against Android master cdf908d, LTUD-BE 7f2c1f2 and LTUD-AI 68638ee
 
 ## Implemented integration boundaries
 - AuthRepository owns async auth, OTP/recovery, encrypted session restore, single-flight refresh, authorized requests and logout.
-- ProfileRepository: GET/PUT /users/me; SubjectRepository: list/detail/create/update/delete; FlashcardRepository: card CRUD, schedule, reminders, due and submit review; AnalyticsRepository: overview and search.
+- ProfileRepository: GET/PUT /users/me; SubjectRepository: list/detail/create/update/delete; FlashcardRepository: card CRUD, schedule, reminders, due and submit review; AnalyticsRepository: overview and search; QuizRepository: practice quiz library, AI generation, detail/rename/delete, session start/resume/history/detail, answer grading, and session completion.
 - Home/Subjects/Profile/Review UI consumes those repositories. ApiClient preserves the six-field envelope, status/code errors, base path and auth headers.
-- GraphRepository wraps presign, image/PDF extraction, subject preview list and detail, graph commit/read/layout, and scan detail/delete. Scanner streams content URIs to R2 with the returned Content-Type and no JWT; review explicitly approves the extraction before commit. Subjects tabs read scans from the graph response; graph canvas maps persisted nodes and edges.
+- GraphRepository wraps presign, image/PDF extraction, subject preview list and detail, graph commit/read/layout, and scan detail/delete. Extraction read timeouts are 330 seconds for images and 630 seconds for PDFs, 30 seconds above the backend defaults. Scanner streams content URIs to R2 with the returned Content-Type and no JWT. Review explicitly approves the extraction before commit. Subjects tabs read scans from the graph response. The graph canvas maps persisted nodes and edges.
 - SubjectGraphDto retains normalized 3D positions and projects them to 2D with x′ = clamp(x + 0.15(z − 0.5)), y′ = clamp(y − 0.15(z − 0.5)); invalid/missing coordinates fall through to the existing canvas layout engine.
 - Backend owns scheduling, due selection, analytics and UTC-day streaks. Numeric TTL seconds, review interval days, durations, IDs, counters and monotonic deadlines remain numeric.
 
 ## Partial or blocked functionality
 - Diagnostics and grading need separate client verification. PDF export remains a preview action.
-- Quiz AI (`feature/quiz/*`) implements all 6 Figma `06. Quiz AI · Bản mới (v2)` screens (`QuizLibraryFragment`, `QuizCreateFragment`, `QuizReadyFragment`, `QuizSessionFragment`, `QuizResultFragment`) with `QuizScoreCalculator` and `LocalSampleQuizDataSource` (in-memory sample store with local preview banner); remote persistence awaits Quiz AI endpoints in `API_CONTRACT.md`. `:app:assembleDebug` and `:app:testDebugUnitTest` (including `QuizScoreCalculatorTest` and `LocalSampleQuizDataSourceTest`) passed; device/emulator UI flows were not run.
+- Quiz AI (`feature/quiz/*`) is integrated with `QuizRepository` and `QuizDtos` against the 10 Practice Quizzes endpoints in `API_CONTRACT.md`, replacing the previous in-memory sample store (`LocalSampleQuizDataSource`). On branch `feature/quiz-ai`:
+  - `:app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest --offline` passed (`BUILD SUCCESSFUL`, including `QuizScoreCalculatorTest`).
+  - On `Pixel_8a` emulator (API 37) connected to live `LTUD-BE` (`5000`), `LTUD-AI` (`5001`, `gpt-4.1-mini`), and isolated PostgreSQL 17 database `learngraph_e2e_quiz` (`0015_quiz_feedback`): `QuizDtosTest` passed (`3/3`), full 10-endpoint `QuizRepository` E2E passed (`login`, `listSubjects`, `graph`, `listQuizzes`, `createQuiz` 5-question `CONCEPT`, `getQuizDetail`, `renameQuiz`, `startOrResumeSession`, `submitAnswer` for `MCQ` + AI-graded `SOCRATIC_OPEN`, `completeSession`, `listSessions`, `getSessionDetail`, and `deleteQuiz`), and live UI smoke verified `QuizLibraryFragment`, `QuizCreateFragment`, and `QuizResultFragment` rendering live backend data (`TestRunner: 1 tests, 0 failed, 0 ignored`).
+  - Note: local `learngraph_db` remains at Alembic `0009_root_cause` and requires `flask --app run.py db upgrade` before manual testing against `learngraph_db`.
 - Avatar files remain local selections; no upload endpoint is defined.
 - The schedule reads /reviews/overview. Review sessions load /reviews/due. History is separate from scheduling.
 - Existing release base URL/environment, notification delivery and other UI-only actions require their own implementation/verification. Preserve existing visuals and settings; do not invent APIs.

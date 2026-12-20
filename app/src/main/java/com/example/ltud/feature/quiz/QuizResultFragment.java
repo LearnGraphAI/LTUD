@@ -12,51 +12,49 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
 import com.example.ltud.core.base.BaseFragment;
+import com.example.ltud.data.remote.dto.QuizDtos;
 import com.example.ltud.databinding.FragmentQuizResultBinding;
 import com.example.ltud.databinding.ItemQuizHistoryRowBinding;
 import com.example.ltud.databinding.ItemQuizMasteryRowBinding;
 import com.example.ltud.databinding.ItemQuizReviewRowBinding;
-import com.example.ltud.feature.quiz.data.QuizDataSource;
 import com.example.ltud.feature.quiz.data.QuizScoreCalculator;
-import com.example.ltud.feature.quiz.model.QuizAttempt;
-import com.example.ltud.feature.quiz.model.QuizConceptMastery;
-import com.example.ltud.feature.quiz.model.QuizItem;
-import com.example.ltud.feature.quiz.model.QuizQuestion;
-import com.example.ltud.feature.quiz.model.QuizQuestionAnswer;
-import com.example.ltud.feature.quiz.model.QuizQuestionType;
 import com.example.ltud.feature.quiz.model.QuizSourceType;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * 06.Q3 — Quiz results, attempt history, answer review, and knowledge mastery screen.
+ * 06.Q3 — Quiz results, session history, answer review, and mastery snapshot screen.
  */
 public final class QuizResultFragment extends BaseFragment<FragmentQuizResultBinding> {
 
+    private static final String ARG_SUBJECT_ID = "arg_subject_id";
     private static final String ARG_QUIZ_ID = "arg_quiz_id";
-    private static final String ARG_ATTEMPT_ID = "arg_attempt_id";
+    private static final String ARG_SESSION_ID = "arg_session_id";
 
     private QuizFlowViewModel viewModel;
+    private long subjectId;
     private String quizId;
+    private long viewedSessionId;
     @Nullable
-    private String viewedAttemptId;
-    @Nullable
-    private QuizItem quiz;
+    private QuizDtos.QuizDetailDto currentDetail;
+    @NonNull
+    private List<QuizDtos.SessionSummaryDto> allSessions = Collections.emptyList();
     private boolean showAllHistory;
     private boolean filterNeedsReviewOnly;
 
     @NonNull
-    public static QuizResultFragment newInstance(@NonNull String quizId, @Nullable String attemptId) {
+    public static QuizResultFragment newInstance(long subjectId, @NonNull String quizId, long sessionId) {
         QuizResultFragment fragment = new QuizResultFragment();
         Bundle args = new Bundle();
+        args.putLong(ARG_SUBJECT_ID, subjectId);
         args.putString(ARG_QUIZ_ID, quizId);
-        if (attemptId != null) {
-            args.putString(ARG_ATTEMPT_ID, attemptId);
-        }
+        args.putLong(ARG_SESSION_ID, sessionId);
         fragment.setArguments(args);
         return fragment;
     }
@@ -73,8 +71,9 @@ public final class QuizResultFragment extends BaseFragment<FragmentQuizResultBin
     @Override
     protected void initViews() {
         viewModel = new ViewModelProvider(requireActivity()).get(QuizFlowViewModel.class);
+        subjectId = requireArguments().getLong(ARG_SUBJECT_ID, 0L);
         quizId = requireArguments().getString(ARG_QUIZ_ID, "");
-        viewedAttemptId = requireArguments().getString(ARG_ATTEMPT_ID);
+        viewedSessionId = requireArguments().getLong(ARG_SESSION_ID, 0L);
     }
 
     @Override
@@ -86,141 +85,160 @@ public final class QuizResultFragment extends BaseFragment<FragmentQuizResultBin
                 QuizNavigator.withNavigator(this, QuizNavigator::openLibrary));
         b.btnToggleAllHistory.setOnClickListener(v -> {
             showAllHistory = !showAllHistory;
-            renderAll();
+            renderHistoryList();
         });
         b.chipGroupReviewFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) return;
             filterNeedsReviewOnly = checkedIds.get(0) == R.id.chipReviewNeedsReview;
             renderReviewAnswers();
         });
-        b.btnNextGraph.setOnClickListener(v ->
-                QuizNavigator.withNavigator(this, QuizNavigator::openKnowledgeGraph));
+        b.btnNextGraph.setOnClickListener(v -> {
+            String name = currentDetail != null ? currentDetail.subjectName : null;
+            QuizNavigator.withNavigator(this, nav -> nav.openKnowledgeGraph(subjectId, name));
+        });
         b.btnNextFlashcard.setOnClickListener(v ->
                 QuizNavigator.withNavigator(this, QuizNavigator::openFlashcards));
-        b.btnNextTutor.setOnClickListener(v ->
-                QuizNavigator.withNavigator(this, QuizNavigator::openAiTutor));
         b.btnNextWeak.setOnClickListener(v ->
-                QuizNavigator.withNavigator(this, nav -> nav.openCreate(QuizSourceType.WEAK_CONCEPTS)));
+                QuizNavigator.withNavigator(this,
+                        nav -> nav.openCreate(QuizSourceType.WEAK_CONCEPTS, subjectId)));
     }
 
     @Override
     protected void loadData() {
-        viewModel.loadQuiz(quizId, new QuizDataSource.Callback<QuizItem>() {
-            @Override
-            public void onSuccess(@NonNull QuizItem data) {
-                if (!hasBinding()) return;
-                quiz = data;
-                if (viewedAttemptId == null) {
-                    QuizAttempt latest = data.getLatestCompletedAttempt();
-                    viewedAttemptId = latest != null ? latest.getId() : null;
+        loadSessionDetail(viewedSessionId, false);
+        loadSessionsHistory();
+    }
+
+    private void loadSessionDetail(long targetSessionId, boolean resetFilter) {
+        viewModel.getSessionDetail(subjectId, quizId, targetSessionId, result -> {
+            if (!hasBinding()) return;
+            if (result.isSuccess() && result.value != null) {
+                currentDetail = result.value;
+                viewedSessionId = targetSessionId;
+                if (resetFilter) {
+                    filterNeedsReviewOnly = false;
+                    getBinding().chipReviewAll.setChecked(true);
                 }
                 renderAll();
-            }
-
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                if (!hasBinding()) return;
-                Snackbar.make(getBinding().getRoot(), errorMessage, Snackbar.LENGTH_SHORT).show();
+            } else {
+                // Keep currently viewed result on error and offer retry.
+                Snackbar.make(getBinding().getRoot(),
+                        R.string.quiz_result_history_error, Snackbar.LENGTH_LONG)
+                        .setAction(R.string.quiz_retry_action,
+                                v -> loadSessionDetail(targetSessionId, resetFilter))
+                        .show();
             }
         });
     }
 
-    @Nullable
-    private QuizAttempt resolveViewedAttempt() {
-        if (quiz == null) return null;
-        if (viewedAttemptId != null) {
-            QuizAttempt found = quiz.findAttemptById(viewedAttemptId);
-            if (found != null && !found.isInProgress()) {
-                return found;
+    private void loadSessionsHistory() {
+        viewModel.listSessions(subjectId, quizId, result -> {
+            if (!hasBinding()) return;
+            if (result.isSuccess() && result.value != null) {
+                allSessions = result.value.sessions;
+                renderHistoryAndBottomAction();
             }
-        }
-        return quiz.getLatestCompletedAttempt();
+        });
     }
 
     private void renderAll() {
-        if (!hasBinding() || quiz == null) return;
-        QuizAttempt viewed = resolveViewedAttempt();
-        if (viewed == null) {
-            QuizNavigator.withNavigator(this, QuizNavigator::openLibrary);
-            return;
-        }
-        viewedAttemptId = viewed.getId();
+        if (!hasBinding() || currentDetail == null) return;
+        QuizDtos.QuizDetailDto d = currentDetail;
+        QuizDtos.SessionSummaryDto session = d.session;
+        if (session == null) return;
 
         FragmentQuizResultBinding b = getBinding();
         Locale locale = getResources().getConfiguration().getLocales().get(0);
-        List<QuizQuestion> questions = quiz.getQuestions();
 
-        b.headerTopBar.setPillText(getString(R.string.quiz_session_attempt_badge, viewed.getAttemptNumber()));
-        b.tvHeroTitle.setText(getString(
-                R.string.quiz_result_hero_title, quiz.getTitle(), viewed.getAttemptNumber()));
+        b.headerTopBar.setPillText(getString(R.string.quiz_session_attempt_badge, session.number));
+        b.tvHeroTitle.setText(getString(R.string.quiz_result_hero_title, d.title, session.number));
 
-        String formattedDate = viewed.getCompletedAt() != null
+        String formattedDate = session.completedAt != null
                 ? DateTimeFormatter.ofPattern("dd/MM · HH:mm", locale)
                         .withZone(ZoneId.systemDefault())
-                        .format(viewed.getCompletedAt())
+                        .format(session.completedAt)
                 : "—";
         b.tvHeroDate.setText(getString(R.string.quiz_result_completed_at, formattedDate));
 
-        double score = QuizScoreCalculator.scoreOutOf10(viewed, questions);
+        double score = session.score != null
+                ? session.score
+                : QuizScoreCalculator.scoreOutOf10(d.questions);
         b.tvHeroScore.setText(getString(
                 R.string.quiz_result_score_out_of_10,
                 QuizScoreCalculator.formatScore(score, locale)
         ));
 
-        int full = QuizScoreCalculator.fullCorrectCount(viewed, questions);
-        int partial = QuizScoreCalculator.partialCorrectCount(viewed, questions);
-        int wrong = QuizScoreCalculator.wrongCount(viewed, questions);
-        b.tvStatFull.setText("✓ " + full);
-        b.tvStatPartial.setText("◐ " + partial);
-        b.tvStatWrong.setText("✕ " + wrong);
+        int wrongAndUnanswered = d.totals.incorrect + d.totals.unanswered;
+        b.tvStatFull.setText("✓ " + d.totals.correct);
+        b.tvStatPartial.setText("◐ " + d.totals.partial);
+        b.tvStatWrong.setText("✕ " + wrongAndUnanswered);
 
-        int totalPts = QuizScoreCalculator.totalPoints(viewed, questions);
-        int maxPts = QuizScoreCalculator.maxPoints(questions);
+        int totalPts = QuizScoreCalculator.totalPoints(d.questions);
+        int maxPts = QuizScoreCalculator.maxPoints(d.questions);
         b.tvPointsCaption.setText(getString(
                 R.string.quiz_result_points_caption,
                 QuizScoreCalculator.formatInteger(totalPts, locale),
                 QuizScoreCalculator.formatInteger(maxPts, locale)
         ));
 
-        QuizAttempt active = quiz.getActiveAttempt();
-        if (active != null) {
+        renderHistoryAndBottomAction();
+        renderReviewAnswers();
+        renderMasteryRows(d);
+    }
+
+    private void renderHistoryAndBottomAction() {
+        if (!hasBinding() || currentDetail == null) return;
+        renderHistoryList();
+        FragmentQuizResultBinding b = getBinding();
+
+        QuizDtos.SessionSummaryDto openSession = null;
+        int completedCount = 0;
+        for (QuizDtos.SessionSummaryDto s : allSessions) {
+            if (!s.isCompleted() && openSession == null) {
+                openSession = s;
+            } else if (s.isCompleted()) {
+                completedCount++;
+            }
+        }
+
+        if (openSession != null) {
+            final long resumeSessionId = openSession.sessionId;
             b.cardActiveRetryBanner.setVisibility(View.VISIBLE);
             b.tvActiveRetryTitle.setText(getString(
                     R.string.quiz_result_active_retry_title,
-                    active.getAttemptNumber(),
-                    active.getAnsweredCount(),
-                    questions.size()
+                    openSession.number,
+                    currentDetail.getAnsweredCount(),
+                    currentDetail.questionCount
             ));
             b.btnResultPrimary.setText(getString(
-                    R.string.quiz_action_continue_attempt, active.getAttemptNumber()));
+                    R.string.quiz_action_continue_attempt, openSession.number));
             b.btnResultPrimary.setOnClickListener(v ->
                     QuizNavigator.withNavigator(this,
-                            nav -> nav.openSession(quiz.getId(), active.getId())));
+                            nav -> nav.openSession(subjectId, quizId, resumeSessionId)));
         } else {
             b.cardActiveRetryBanner.setVisibility(View.GONE);
+            int nextNum = (allSessions.isEmpty() ? 1 : allSessions.get(0).number + 1);
+            int prevCount = completedCount > 0 ? completedCount : 1;
             b.btnResultPrimary.setText(R.string.quiz_action_retry_quiz);
-            b.btnResultPrimary.setOnClickListener(v -> {
-                int nextNum = quiz.getNextAttemptNumber();
-                int completedCount = quiz.getCompletedAttemptsNewestFirst().size();
-                QuizDialogs.showRetryDialog(
-                        requireContext(),
-                        nextNum,
-                        questions.size(),
-                        completedCount,
-                        this::startRetryAttempt
-                );
-            });
+            b.btnResultPrimary.setOnClickListener(v -> QuizDialogs.showRetryDialog(
+                    requireContext(),
+                    nextNum,
+                    currentDetail.questionCount,
+                    prevCount,
+                    this::startRetryAttempt
+            ));
         }
-
-        renderHistoryList(viewed, locale);
-        renderReviewAnswers();
-        renderMasteryRows(viewed);
     }
 
-    private void renderHistoryList(@NonNull QuizAttempt viewed, @NonNull Locale locale) {
-        if (quiz == null) return;
+    private void renderHistoryList() {
+        if (!hasBinding() || currentDetail == null) return;
         FragmentQuizResultBinding b = getBinding();
-        List<QuizAttempt> completed = quiz.getCompletedAttemptsNewestFirst();
+        Locale locale = getResources().getConfiguration().getLocales().get(0);
+
+        List<QuizDtos.SessionSummaryDto> completed = new ArrayList<>();
+        for (QuizDtos.SessionSummaryDto s : allSessions) {
+            if (s.isCompleted()) completed.add(s);
+        }
         b.tvHistoryCount.setText(getString(R.string.quiz_result_history_count, completed.size()));
         b.layoutHistoryRows.removeAllViews();
 
@@ -229,8 +247,8 @@ public final class QuizResultFragment extends BaseFragment<FragmentQuizResultBin
                 .withZone(ZoneId.systemDefault());
 
         for (int i = 0; i < limit; i++) {
-            QuizAttempt att = completed.get(i);
-            boolean isViewing = att.getId().equals(viewed.getId());
+            QuizDtos.SessionSummaryDto s = completed.get(i);
+            boolean isViewing = s.sessionId == viewedSessionId;
             ItemQuizHistoryRowBinding row = ItemQuizHistoryRowBinding.inflate(
                     getLayoutInflater(), b.layoutHistoryRows, true);
 
@@ -239,13 +257,13 @@ public final class QuizResultFragment extends BaseFragment<FragmentQuizResultBin
             row.cardHistoryRow.setStrokeColor(ContextCompat.getColor(
                     requireContext(), isViewing ? R.color.color_primary : R.color.lg_border_subtle));
 
-            String attLabel = getString(R.string.quiz_session_attempt_badge, att.getAttemptNumber());
+            String attLabel = getString(R.string.quiz_session_attempt_badge, s.number);
             row.tvHistoryAttempt.setText(isViewing ? "✓ " + attLabel : attLabel);
             row.tvHistoryAttempt.setTextColor(ContextCompat.getColor(
                     requireContext(), isViewing ? R.color.color_primary : R.color.text_primary));
-            row.tvHistoryDate.setText(att.getCompletedAt() != null ? fmt.format(att.getCompletedAt()) : "—");
+            row.tvHistoryDate.setText(s.completedAt != null ? fmt.format(s.completedAt) : "—");
 
-            double attScore = QuizScoreCalculator.scoreOutOf10(att, quiz.getQuestions());
+            double attScore = s.score != null ? s.score : 0.0;
             row.tvHistoryScore.setText(QuizScoreCalculator.formatScore(attScore, locale) + "/10");
 
             if (isViewing) {
@@ -256,7 +274,7 @@ public final class QuizResultFragment extends BaseFragment<FragmentQuizResultBin
                 row.tvHistoryBadge.setText(R.string.quiz_result_history_view);
                 row.tvHistoryBadge.setBackgroundResource(R.drawable.bg_rounded_6_chip);
                 row.tvHistoryBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_text_secondary));
-                row.cardHistoryRow.setOnClickListener(v -> switchViewedAttempt(att.getId()));
+                row.cardHistoryRow.setOnClickListener(v -> loadSessionDetail(s.sessionId, true));
             }
         }
 
@@ -270,23 +288,13 @@ public final class QuizResultFragment extends BaseFragment<FragmentQuizResultBin
         }
     }
 
-    private void switchViewedAttempt(@NonNull String attemptId) {
-        viewedAttemptId = attemptId;
-        filterNeedsReviewOnly = false;
-        getBinding().chipReviewAll.setChecked(true);
-        renderAll();
-    }
-
     private void renderReviewAnswers() {
-        if (!hasBinding() || quiz == null) return;
-        QuizAttempt viewed = resolveViewedAttempt();
-        if (viewed == null) return;
-
+        if (!hasBinding() || currentDetail == null) return;
         FragmentQuizResultBinding b = getBinding();
-        List<QuizQuestion> questions = quiz.getQuestions();
+        List<QuizDtos.PracticeQuestionDto> questions = currentDetail.questions;
         int needsReviewCount = 0;
-        for (QuizQuestion q : questions) {
-            if (QuizScoreCalculator.isNeedsReview(viewed.getAnswer(q.getId()))) {
+        for (QuizDtos.PracticeQuestionDto q : questions) {
+            if (QuizScoreCalculator.isNeedsReview(q.attempt)) {
                 needsReviewCount++;
             }
         }
@@ -295,107 +303,93 @@ public final class QuizResultFragment extends BaseFragment<FragmentQuizResultBin
 
         b.layoutReviewRows.removeAllViews();
         for (int i = 0; i < questions.size(); i++) {
-            QuizQuestion q = questions.get(i);
-            QuizQuestionAnswer ans = viewed.getAnswer(q.getId());
-            boolean needsReview = QuizScoreCalculator.isNeedsReview(ans);
-            if (filterNeedsReviewOnly && !needsReview) {
-                continue;
-            }
+            QuizDtos.PracticeQuestionDto q = questions.get(i);
+            boolean needsReview = QuizScoreCalculator.isNeedsReview(q.attempt);
+            if (filterNeedsReviewOnly && !needsReview) continue;
 
             ItemQuizReviewRowBinding row = ItemQuizReviewRowBinding.inflate(
                     getLayoutInflater(), b.layoutReviewRows, true);
 
-            int score = ans != null ? ans.getScoreOutOf100() : 0;
+            int score = q.attempt != null ? q.attempt.score : 0;
+            int order = i + 1;
             if (score == 100) {
                 row.tvReviewTitle.setText(getString(
-                        R.string.quiz_result_review_item_correct, q.getOrderIndex(), score, q.getConceptTitle()));
+                        R.string.quiz_result_review_item_correct, order, score, q.nodeTitle));
                 row.tvReviewTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_emerald_text));
             } else if (score > 0) {
                 row.tvReviewTitle.setText(getString(
-                        R.string.quiz_result_review_item_partial, q.getOrderIndex(), score, q.getConceptTitle()));
+                        R.string.quiz_result_review_item_partial, order, score, q.nodeTitle));
                 row.tvReviewTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_fragile_text));
             } else {
                 row.tvReviewTitle.setText(getString(
-                        R.string.quiz_result_review_item_wrong, q.getOrderIndex(), score, q.getConceptTitle()));
+                        R.string.quiz_result_review_item_wrong, order, score, q.nodeTitle));
                 row.tvReviewTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_rose_text));
             }
 
-            if (q.getType() == QuizQuestionType.MULTIPLE_CHOICE) {
-                String chosen = ans != null ? optionLetter(ans.getSelectedOptionIndex()) : "—";
-                String correct = optionLetter(q.getCorrectOptionIndex());
+            if (q.isMcq()) {
+                String chosen = q.attempt != null ? q.attempt.userAnswer : "—";
+                String correct = q.correctAnswer != null ? q.correctAnswer : "—";
                 row.tvReviewUserLine.setText(getString(
                         R.string.quiz_result_review_mcq_line, chosen, correct));
+                String exp = q.explanation != null ? q.explanation : "";
                 row.tvReviewRefLine.setText(getString(
-                        R.string.quiz_session_explanation_prefix, q.getExplanation()));
+                        R.string.quiz_session_explanation_prefix, exp));
             } else {
-                String essayText = ans != null && ans.getEssayAnswer() != null ? ans.getEssayAnswer() : "—";
+                String essayText = q.attempt != null ? q.attempt.userAnswer : "—";
                 row.tvReviewUserLine.setText(getString(
                         R.string.quiz_result_review_essay_line, essayText));
+                String ref = q.correctAnswer != null ? q.correctAnswer : "";
                 row.tvReviewRefLine.setText(getString(
-                        R.string.quiz_result_review_ref_line, q.getReferenceAnswer()));
+                        R.string.quiz_result_review_ref_line, ref));
             }
 
             row.layoutReviewDetails.setVisibility(needsReview ? View.VISIBLE : View.GONE);
             row.tvReviewTitle.setOnClickListener(v -> row.layoutReviewDetails.setVisibility(
                     row.layoutReviewDetails.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
-            row.btnAskTutorItem.setOnClickListener(v ->
-                    QuizNavigator.withNavigator(this, QuizNavigator::openAiTutor));
         }
     }
 
-    private void renderMasteryRows(@NonNull QuizAttempt viewed) {
+    private void renderMasteryRows(@NonNull QuizDtos.QuizDetailDto d) {
         FragmentQuizResultBinding b = getBinding();
         b.layoutMasteryRows.removeAllViews();
-        for (QuizConceptMastery m : viewed.getConceptMasteries()) {
+        for (QuizDtos.MasterySnapshotDto m : d.mastery) {
             ItemQuizMasteryRowBinding row = ItemQuizMasteryRowBinding.inflate(
                     getLayoutInflater(), b.layoutMasteryRows, true);
-            row.tvMasteryConcept.setText(m.getConceptTitle());
-            if (m.getBeforePercent() != null && m.getAfterPercent() != null) {
-                row.tvMasteryProgress.setText(getString(
-                        R.string.quiz_result_mastery_progress, m.getBeforePercent(), m.getAfterPercent()));
-            } else {
-                row.tvMasteryProgress.setText(R.string.quiz_result_mastery_insufficient);
-            }
+            row.tvMasteryConcept.setText(m.title);
 
-            if (m.getStatusTag() == QuizConceptMastery.StatusTag.STRONG) {
-                row.tvMasteryBadge.setText(R.string.quiz_result_mastery_strong);
-                row.tvMasteryBadge.setBackgroundResource(R.drawable.bg_pill_mint);
-                row.tvMasteryBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_mastered_text));
-            } else if (m.getStatusTag() == QuizConceptMastery.StatusTag.NEEDS_REVIEW) {
-                row.tvMasteryBadge.setText(R.string.quiz_result_mastery_needs_review);
-                row.tvMasteryBadge.setBackgroundResource(R.drawable.bg_pill_fragile);
-                row.tvMasteryBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_fragile_text));
-            } else {
+            if (Boolean.FALSE.equals(m.hasSufficientEvidence)) {
+                row.tvMasteryProgress.setText(R.string.quiz_result_mastery_insufficient);
                 row.tvMasteryBadge.setText(R.string.quiz_result_mastery_insufficient);
                 row.tvMasteryBadge.setBackgroundResource(R.drawable.bg_rounded_6_chip);
                 row.tvMasteryBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_text_secondary));
+                continue;
+            }
+
+            row.tvMasteryProgress.setText(getString(
+                    R.string.quiz_result_mastery_progress, m.before, m.after));
+            if ("MASTERED".equals(m.statusAfter)) {
+                row.tvMasteryBadge.setText(R.string.quiz_result_mastery_strong);
+                row.tvMasteryBadge.setBackgroundResource(R.drawable.bg_pill_mint);
+                row.tvMasteryBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_mastered_text));
+            } else {
+                row.tvMasteryBadge.setText(R.string.quiz_result_mastery_needs_review);
+                row.tvMasteryBadge.setBackgroundResource(R.drawable.bg_pill_fragile);
+                row.tvMasteryBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_fragile_text));
             }
         }
     }
 
     private void startRetryAttempt() {
-        if (quiz == null) return;
-        viewModel.startOrResumeAttempt(quiz.getId(), true, new QuizDataSource.Callback<QuizAttempt>() {
-            @Override
-            public void onSuccess(@NonNull QuizAttempt attempt) {
-                if (!hasBinding()) return;
+        viewModel.startOrResumeSession(subjectId, quizId, result -> {
+            if (!hasBinding()) return;
+            if (result.isSuccess() && result.value != null && result.value.session != null) {
+                long nextSessionId = result.value.session.sessionId;
                 QuizNavigator.withNavigator(QuizResultFragment.this,
-                        nav -> nav.openSession(quiz.getId(), attempt.getId()));
-            }
-
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                if (!hasBinding()) return;
-                Snackbar.make(getBinding().getRoot(), errorMessage, Snackbar.LENGTH_SHORT).show();
+                        nav -> nav.openSession(subjectId, quizId, nextSessionId));
+            } else {
+                Snackbar.make(getBinding().getRoot(),
+                        QuizErrorMapper.message(requireContext(), result), Snackbar.LENGTH_SHORT).show();
             }
         });
-    }
-
-    @NonNull
-    private static String optionLetter(int index) {
-        if (index >= 0 && index < 26) {
-            return String.valueOf((char) ('A' + index));
-        }
-        return "—";
     }
 }

@@ -196,6 +196,15 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     public void openQuizAi() {
         openActivity(QuizHostActivity.class);
     }
+
+    @Override
+    public void openQuizForConcept(long subjectId, long nodeId) {
+        if (subjectId > 0) {
+            startActivity(QuizHostActivity.createConceptPracticeIntent(this, subjectId, nodeId));
+        } else {
+            openQuizAi();
+        }
+    }
     private void restoreOrSelectInitialTab(@Nullable Bundle savedInstanceState) {
         if (savedInstanceState != null) {
             int savedTabId = savedInstanceState.getInt(

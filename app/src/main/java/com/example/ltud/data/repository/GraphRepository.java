@@ -12,6 +12,10 @@ import org.json.JSONObject;
 
 /** Authenticated document and graph endpoints. Callbacks are delivered on the main thread. */
 public final class GraphRepository {
+    // Allow 30 seconds beyond the backend's image and PDF extraction timeouts.
+    private static final int IMAGE_EXTRACT_TIMEOUT_MS = 330_000;
+    private static final int PDF_EXTRACT_TIMEOUT_MS = 630_000;
+
     private final AuthRepository auth;
 
     public GraphRepository(@NonNull Context context) {
@@ -30,7 +34,7 @@ public final class GraphRepository {
             JSONObject body = new JSONObject().put("subject_id", subjectId).put("scan_id", scanId);
             request("POST", pdf ? "/ai/documents/extract-graph-pdf"
                             : "/ai/documents/extract-graph", body,
-                    pdf ? 195000 : 105000, 200, "SUCCESS", callback);
+                    pdf ? PDF_EXTRACT_TIMEOUT_MS : IMAGE_EXTRACT_TIMEOUT_MS, 200, "SUCCESS", callback);
         } catch (JSONException error) {
             callback.onResult(AuthRepository.Result.fail("INVALID_INPUT", 0, 0));
         }

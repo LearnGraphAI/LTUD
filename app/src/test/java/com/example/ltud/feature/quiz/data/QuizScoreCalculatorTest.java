@@ -4,57 +4,48 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import com.example.ltud.feature.quiz.model.QuizAttempt;
-import com.example.ltud.feature.quiz.model.QuizQuestion;
-import com.example.ltud.feature.quiz.model.QuizQuestionAnswer;
-import com.example.ltud.feature.quiz.model.QuizQuestionType;
+import com.example.ltud.data.remote.dto.QuizDtos;
 
 import org.junit.Test;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 public class QuizScoreCalculatorTest {
 
     @Test
     public void equalWeightScoreMatchesPlanExample820OutOf1000() {
-        List<QuizQuestion> questions = new ArrayList<>();
-        Map<String, QuizQuestionAnswer> answers = new LinkedHashMap<>();
+        List<QuizDtos.PracticeQuestionDto> questions = new ArrayList<>();
         for (int i = 1; i <= 10; i++) {
-            String qid = "q" + i;
-            questions.add(new QuizQuestion(
-                    qid, i, QuizQuestionType.MULTIPLE_CHOICE, "DP", null,
-                    "Stem " + i, Collections.singletonList("A"), 0, "Exp", "Ref"
-            ));
             int score = i == 9 ? 20 : (i == 3 ? 0 : 100);
-            answers.put(qid, new QuizQuestionAnswer(qid, 0, null, score, true, null, null, Instant.now()));
+            QuizDtos.PracticeAttemptDto attempt = new QuizDtos.PracticeAttemptDto(
+                    100L + i, i, "B", score == 100, score, "Feedback",
+                    Collections.emptyList(), Collections.emptyList(), Instant.now()
+            );
+            questions.add(new QuizDtos.PracticeQuestionDto(
+                    i, 1L, null, "MCQ", "Stem " + i, Collections.singletonList("A"),
+                    2, false, "DP", Collections.emptyList(), attempt, "B", "Exp"
+            ));
         }
 
-        QuizAttempt attempt = new QuizAttempt(
-                "att-3", 3, "quiz-1", false, Instant.now().minusSeconds(300),
-                Instant.now(), answers, Collections.emptyList()
-        );
-
-        assertEquals(820, QuizScoreCalculator.totalPoints(attempt, questions));
+        assertEquals(820, QuizScoreCalculator.totalPoints(questions));
         assertEquals(1000, QuizScoreCalculator.maxPoints(questions));
-        assertEquals(8.2, QuizScoreCalculator.scoreOutOf10(attempt, questions), 0.001);
-        assertEquals(8, QuizScoreCalculator.fullCorrectCount(attempt, questions));
-        assertEquals(1, QuizScoreCalculator.partialCorrectCount(attempt, questions));
-        assertEquals(1, QuizScoreCalculator.wrongCount(attempt, questions));
+        assertEquals(8.2, QuizScoreCalculator.scoreOutOf10(questions), 0.001);
         assertEquals("8,2", QuizScoreCalculator.formatScore(8.2, new Locale("vi", "VN")));
         assertEquals("8.2", QuizScoreCalculator.formatScore(8.2, Locale.US));
     }
 
     @Test
     public void needsReviewMatchesWrongAndPartialOnly() {
-        QuizQuestionAnswer full = new QuizQuestionAnswer("q1", 0, null, 100, true, null, null, Instant.now());
-        QuizQuestionAnswer partial = new QuizQuestionAnswer("q2", -1, "txt", 20, true, "ok", "miss", Instant.now());
-        QuizQuestionAnswer wrong = new QuizQuestionAnswer("q3", 1, null, 0, true, null, null, Instant.now());
+        QuizDtos.PracticeAttemptDto full = new QuizDtos.PracticeAttemptDto(
+                1L, 1L, "B", true, 100, "", Collections.emptyList(), Collections.emptyList(), Instant.now());
+        QuizDtos.PracticeAttemptDto partial = new QuizDtos.PracticeAttemptDto(
+                2L, 2L, "txt", false, 20, "", Collections.emptyList(), Collections.emptyList(), Instant.now());
+        QuizDtos.PracticeAttemptDto wrong = new QuizDtos.PracticeAttemptDto(
+                3L, 3L, "A", false, 0, "", Collections.emptyList(), Collections.emptyList(), Instant.now());
 
         assertFalse(QuizScoreCalculator.isNeedsReview(full));
         assertTrue(QuizScoreCalculator.isNeedsReview(partial));

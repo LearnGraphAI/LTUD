@@ -667,7 +667,7 @@
     <string name="subjects_detail_overline">CHI TIẾT ĐANG XEM</string>
     <string name="subjects_open_full_desc">Mở toàn màn hình bản đồ tri thức</string>
     <string name="subjects_tab_slides">Tài liệu\n(Slide)</string>
-    <string name="subjects_tab_graph">Bản đồ\n(Graph)</string>
+    <string name="subjects_tab_graph">Trạng thái\nNode</string>
     <string name="subjects_tab_history">Lịch sử học</string>
     <string name="subjects_slides_status">18 bài giảng - Đã vector hóa &amp; AI phân tích</string>
     <string name="subjects_sync_ai">Tải lại\ndữ liệu</string>
@@ -729,6 +729,7 @@
     <string name="graph_diag_default_body">Bạn đang yếu ở Đệ quy &amp; Quay lui (chưa vững kỹ thuật chia để trị &amp; bài toán con gối nhau).</string>
     <string name="graph_diag_default_highlight">Đệ quy &amp; Quay lui</string>
     <string name="graph_diag_node_format">Khái niệm đang chọn: %1$s. Tiếp tục ôn tập các tiền đề liên quan để củng cố độ vững.</string>
+    <string name="graph_btn_study_now">Học ngay →</string>
 
     <!-- Frame 3: Ôn tập & Phân tích Tiến độ -->
     <string name="review_title">Ôn tập</string>
@@ -985,6 +986,8 @@
     <string name="scanner_database_unavailable">Máy chủ chưa kết nối được cơ sở dữ liệu. Vui lòng thử lại sau.</string>
     <string name="scanner_storage_unavailable">Dịch vụ lưu trữ tài liệu đang gián đoạn. Vui lòng thử lại sau.</string>
     <string name="scanner_ai_timeout">Phân tích AI quá thời gian chờ. Vui lòng thử lại sau.</string>
+    <string name="scanner_ocr_unavailable">Dịch vụ nhận dạng văn bản tạm thời không khả dụng. Bạn có thể thử lại với tài liệu đã chọn.</string>
+    <string name="scanner_retry">Thử lại</string>
     <string name="scanner_file_not_uploaded">Máy chủ chưa nhận được tài liệu. Vui lòng tải lên lại.</string>
     <string name="scanner_tool_unavailable">Công cụ chỉnh ảnh chưa khả dụng; hãy chọn ảnh đã chỉnh sửa.</string>
     <string name="extraction_review_title">Xem lại kết quả trích xuất</string>
@@ -1262,4 +1265,28 @@
     <string name="quiz_result_next_flashcard">Tạo flashcard</string>
     <string name="quiz_result_next_tutor">Hỏi AI Tutor</string>
     <string name="quiz_result_next_weak">Luyện kiến thức yếu</string>
+
+    <string name="quiz_create_subject_label">Môn học</string>
+    <string name="quiz_create_no_subjects">Bạn chưa có môn học nào. Hãy tạo môn học trước.</string>
+    <string name="quiz_create_pick_scan">Chọn tài liệu đã xử lý</string>
+    <string name="quiz_create_no_scans">Môn này chưa có tài liệu PDF/Slide hoàn tất.</string>
+    <string name="quiz_create_pick_concepts">Chọn khái niệm trong Knowledge Graph</string>
+    <string name="quiz_create_no_concepts">Môn này chưa có khái niệm nào trên bản đồ.</string>
+    <string name="quiz_create_weak_count">Phát hiện %1$d khái niệm cần ôn (GAP / Mơ hồ).</string>
+    <string name="quiz_create_weak_empty">Chưa có đủ dữ liệu kiến thức yếu — hãy chọn nguồn khác.</string>
+    <string name="quiz_create_all_subject_count">Bao gồm %1$d khái niệm đang hoạt động trong môn.</string>
+    <string name="quiz_err_no_concepts">Nguồn đã chọn chưa có khái niệm hợp lệ.</string>
+    <string name="quiz_err_scan_not_completed">Tài liệu chưa hoàn tất xử lý hoặc chưa được xác nhận.</string>
+    <string name="quiz_err_node_archived">Đề chứa khái niệm đã lưu trữ hoặc không còn khả dụng.</string>
+    <string name="quiz_err_already_answered">Câu hỏi này đã được chấm trong lượt hiện tại.</string>
+    <string name="quiz_err_quiz_completed">Lượt làm bài này đã hoàn tất.</string>
+    <string name="quiz_err_quiz_empty">Cần trả lời ít nhất một câu trước khi hoàn thành.</string>
+    <string name="quiz_err_source_changed">Dữ liệu nguồn vừa thay đổi, vui lòng thử lại.</string>
+    <string name="quiz_err_rate_limited">Bạn thao tác quá nhanh, vui lòng đợi một lát.</string>
+    <string name="quiz_err_rate_limited_seconds">Vượt giới hạn yêu cầu, thử lại sau %1$d giây.</string>
+    <string name="quiz_err_ai_unavailable">Dịch vụ AI tạm thời không khả dụng.</string>
+    <string name="quiz_err_ai_timeout">AI phản hồi quá lâu, vui lòng thử lại.</string>
+    <string name="quiz_err_network">Không có kết nối tới máy chủ. Vui lòng kiểm tra mạng.</string>
+    <string name="quiz_err_unauthorized">Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.</string>
+    <string name="quiz_err_generic">Không thể hoàn tất yêu cầu. Vui lòng thử lại.</string>
 </resources>

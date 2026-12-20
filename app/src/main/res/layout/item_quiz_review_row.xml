@@ -55,6 +55,7 @@
                 android:layout_marginTop="8dp"
                 android:minHeight="40dp"
                 android:text="@string/quiz_result_ask_tutor"
+                android:visibility="gone"
                 android:textAllCaps="false"
                 android:textSize="12sp"
                 app:cornerRadius="10dp" />

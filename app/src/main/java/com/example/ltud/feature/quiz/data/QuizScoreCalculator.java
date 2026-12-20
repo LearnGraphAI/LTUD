@@ -3,82 +3,45 @@ package com.example.ltud.feature.quiz.data;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.example.ltud.feature.quiz.model.QuizAttempt;
-import com.example.ltud.feature.quiz.model.QuizQuestion;
-import com.example.ltud.feature.quiz.model.QuizQuestionAnswer;
+import com.example.ltud.data.remote.dto.QuizDtos;
 
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Pure equal-weight score and breakdown calculations for Quiz AI attempts.
+ * Pure equal-weight score and breakdown calculations for Quiz AI DTOs.
  */
 public final class QuizScoreCalculator {
 
     private QuizScoreCalculator() {
     }
 
-    public static int totalPoints(@NonNull QuizAttempt attempt, @NonNull List<QuizQuestion> questions) {
+    public static int totalPoints(@NonNull List<QuizDtos.PracticeQuestionDto> questions) {
         int total = 0;
-        for (QuizQuestion question : questions) {
-            QuizQuestionAnswer answer = attempt.getAnswer(question.getId());
-            if (answer != null && answer.isGraded()) {
-                total += answer.getScoreOutOf100();
+        for (QuizDtos.PracticeQuestionDto q : questions) {
+            if (q.attempt != null) {
+                total += q.attempt.score;
             }
         }
         return total;
     }
 
-    public static int maxPoints(@NonNull List<QuizQuestion> questions) {
+    public static int maxPoints(@NonNull List<QuizDtos.PracticeQuestionDto> questions) {
         return questions.size() * 100;
     }
 
-    public static double scoreOutOf10(@NonNull QuizAttempt attempt, @NonNull List<QuizQuestion> questions) {
+    public static double scoreOutOf10(@NonNull List<QuizDtos.PracticeQuestionDto> questions) {
         if (questions.isEmpty()) {
             return 0.0;
         }
-        double averageOutOf100 = totalPoints(attempt, questions) / (double) questions.size();
+        double averageOutOf100 = totalPoints(questions) / (double) questions.size();
         double rawOutOf10 = averageOutOf100 / 10.0;
         return Math.round(rawOutOf10 * 10.0) / 10.0;
     }
 
-    public static int fullCorrectCount(@NonNull QuizAttempt attempt, @NonNull List<QuizQuestion> questions) {
-        int count = 0;
-        for (QuizQuestion question : questions) {
-            QuizQuestionAnswer answer = attempt.getAnswer(question.getId());
-            if (answer != null && answer.isGraded() && answer.getScoreOutOf100() == 100) {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    public static int partialCorrectCount(@NonNull QuizAttempt attempt, @NonNull List<QuizQuestion> questions) {
-        int count = 0;
-        for (QuizQuestion question : questions) {
-            QuizQuestionAnswer answer = attempt.getAnswer(question.getId());
-            if (answer != null && answer.isGraded()
-                    && answer.getScoreOutOf100() > 0 && answer.getScoreOutOf100() < 100) {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    public static int wrongCount(@NonNull QuizAttempt attempt, @NonNull List<QuizQuestion> questions) {
-        int count = 0;
-        for (QuizQuestion question : questions) {
-            QuizQuestionAnswer answer = attempt.getAnswer(question.getId());
-            if (answer == null || !answer.isGraded() || answer.getScoreOutOf100() == 0) {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    public static boolean isNeedsReview(@Nullable QuizQuestionAnswer answer) {
-        return answer == null || !answer.isGraded() || answer.getScoreOutOf100() < 100;
+    public static boolean isNeedsReview(@Nullable QuizDtos.PracticeAttemptDto attempt) {
+        return attempt == null || attempt.score < 100;
     }
 
     @NonNull

@@ -51,7 +51,8 @@ public class SlideScannerActivity extends AppCompatActivity {
     private boolean busy;
     private View rootScanner;
     private View bottomCtaBar;
-    private View btnAnalyzeAi;
+    private MaterialButton btnAnalyzeAi;
+    private Snackbar progressMessage;
     private View emptyState;
     private View pdfPreview;
     private View statusCard;
@@ -172,6 +173,7 @@ public class SlideScannerActivity extends AppCompatActivity {
     }
 
     private void selectFile(Uri uri) {
+        btnAnalyzeAi.setText(R.string.scanner_cta_analyze_ai);
         selectedUri = uri;
         selectedFile = null;
         updateAnalyzeButton();
@@ -226,6 +228,8 @@ public class SlideScannerActivity extends AppCompatActivity {
         if (subjectId <= 0) { chooseSubject(); return; }
         if (selectedUri == null || selectedFile == null) { showStatus(R.string.scanner_select_first); return; }
         busy = true;
+        // FAILED scans are terminal. A retry starts a new upload with the selected URI.
+        btnAnalyzeAi.setText(R.string.scanner_cta_analyze_ai);
         updateAnalyzeButton();
         showStatus(R.string.scanner_validating);
         Uri uri = selectedUri;
@@ -302,6 +306,8 @@ public class SlideScannerActivity extends AppCompatActivity {
         } else if ("SERVICE_UNAVAILABLE".equals(result.code)) {
             message = presigning ? R.string.scanner_storage_unavailable
                     : R.string.scanner_ai_unavailable;
+        } else if ("OCR_UNAVAILABLE".equals(result.code)) {
+            message = R.string.scanner_ocr_unavailable;
         } else if ("AI_SERVICE_TIMEOUT".equals(result.code)) {
             message = R.string.scanner_ai_timeout;
         } else if ("AI_SERVICE_ERROR".equals(result.code)) {
@@ -327,6 +333,8 @@ public class SlideScannerActivity extends AppCompatActivity {
     }
     private void fail(String message) {
         if (!alive()) return;
+        if (progressMessage != null) progressMessage.dismiss();
+        if (busy && selectedFile != null) btnAnalyzeAi.setText(R.string.scanner_retry);
         busy = false;
         updateAnalyzeButton();
         int known = 0;
@@ -338,11 +346,18 @@ public class SlideScannerActivity extends AppCompatActivity {
         statusCard.setVisibility(View.VISIBLE);
         status.setText(known != 0 ? getString(known) : getString(R.string.scanner_error_format,
                 message == null ? getString(R.string.scanner_unknown_error) : message));
+        status.post(() -> {
+            if (alive() && !busy && status.isShown()) {
+                status.requestRectangleOnScreen(new android.graphics.Rect(0, 0, status.getWidth(), status.getHeight()));
+            }
+        });
     }
     private void showStatus(int text) {
         statusCard.setVisibility(View.VISIBLE);
         status.setText(text);
-        Snackbar.make(rootScanner, text, Snackbar.LENGTH_SHORT).setAnchorView(bottomCtaBar).show();
+        if (progressMessage != null) progressMessage.dismiss();
+        progressMessage = Snackbar.make(rootScanner, text, Snackbar.LENGTH_SHORT).setAnchorView(bottomCtaBar);
+        progressMessage.show();
     }
     @Override protected void onSaveInstanceState(@NonNull Bundle state) {
         super.onSaveInstanceState(state);

@@ -668,7 +668,7 @@
     <string name="subjects_detail_overline">VIEWING DETAILS</string>
     <string name="subjects_open_full_desc">Open fullscreen knowledge graph</string>
     <string name="subjects_tab_slides">Materials\n(Slides)</string>
-    <string name="subjects_tab_graph">Map\n(Graph)</string>
+    <string name="subjects_tab_graph">Node\'s\nStatus</string>
     <string name="subjects_tab_history">Study History</string>
     <string name="subjects_slides_status">18 lectures - Vectorized &amp; AI analyzed</string>
     <string name="subjects_sync_ai">Refresh\ndata</string>
@@ -728,6 +728,7 @@
     <string name="graph_diag_default_body">You are weak in Recursion &amp; Backtracking (divide-and-conquer and overlapping subproblems).</string>
     <string name="graph_diag_default_highlight">Recursion &amp; Backtracking</string>
     <string name="graph_diag_node_format">Selected concept: %1$s. Review its prerequisite links to strengthen mastery.</string>
+    <string name="graph_btn_study_now">Study now →</string>
 
     <!-- Frame 3: Review & Analytics -->
     <string name="review_title">Review</string>
@@ -987,6 +988,8 @@
     <string name="scanner_database_unavailable">The server cannot reach its database. Please try again later.</string>
     <string name="scanner_storage_unavailable">Document storage is temporarily unavailable. Please try again later.</string>
     <string name="scanner_ai_timeout">AI analysis timed out. Please try again later.</string>
+    <string name="scanner_ocr_unavailable">Text recognition is temporarily unavailable. You can retry with the selected document.</string>
+    <string name="scanner_retry">Retry</string>
     <string name="scanner_file_not_uploaded">The server has not received the document. Please upload it again.</string>
     <string name="scanner_tool_unavailable">Editing is unavailable here; choose an edited image.</string>
     <string name="extraction_review_title">Review extracted results</string>
@@ -1263,4 +1266,28 @@
     <string name="quiz_result_next_flashcard">Create flashcards</string>
     <string name="quiz_result_next_tutor">Ask AI Tutor</string>
     <string name="quiz_result_next_weak">Practice weak concepts</string>
+
+    <string name="quiz_create_subject_label">Subject</string>
+    <string name="quiz_create_no_subjects">You have no subjects yet. Create a subject first.</string>
+    <string name="quiz_create_pick_scan">Select processed document</string>
+    <string name="quiz_create_no_scans">This subject has no completed PDF/Slide documents.</string>
+    <string name="quiz_create_pick_concepts">Select concepts from Knowledge Graph</string>
+    <string name="quiz_create_no_concepts">This subject has no concepts on the map yet.</string>
+    <string name="quiz_create_weak_count">Found %1$d concepts needing review (GAP / Fragile).</string>
+    <string name="quiz_create_weak_empty">Not enough weak concept data yet — pick another source.</string>
+    <string name="quiz_create_all_subject_count">Includes %1$d active concepts in this subject.</string>
+    <string name="quiz_err_no_concepts">Selected source has no eligible concepts.</string>
+    <string name="quiz_err_scan_not_completed">Document is not completed or committed yet.</string>
+    <string name="quiz_err_node_archived">This quiz contains archived or unavailable concepts.</string>
+    <string name="quiz_err_already_answered">This question has already been graded in this session.</string>
+    <string name="quiz_err_quiz_completed">This session is already completed.</string>
+    <string name="quiz_err_quiz_empty">Answer at least one question before completing.</string>
+    <string name="quiz_err_source_changed">Source data changed, please retry.</string>
+    <string name="quiz_err_rate_limited">Too many requests, please wait a moment.</string>
+    <string name="quiz_err_rate_limited_seconds">Rate limited, retry after %1$d seconds.</string>
+    <string name="quiz_err_ai_unavailable">AI service is temporarily unavailable.</string>
+    <string name="quiz_err_ai_timeout">AI service timed out, please retry.</string>
+    <string name="quiz_err_network">Could not reach the server. Check your connection.</string>
+    <string name="quiz_err_unauthorized">Session expired, please sign in again.</string>
+    <string name="quiz_err_generic">Request failed. Please try again.</string>
 </resources>

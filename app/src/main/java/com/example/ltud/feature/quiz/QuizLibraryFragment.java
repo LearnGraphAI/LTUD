@@ -12,24 +12,26 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.ltud.R;
 import com.example.ltud.core.base.BaseFragment;
 import com.example.ltud.core.state.UiState;
+import com.example.ltud.data.remote.dto.QuizDtos;
+import com.example.ltud.data.remote.dto.SubjectDto;
 import com.example.ltud.databinding.FragmentQuizLibraryBinding;
-import com.example.ltud.feature.quiz.data.QuizDataSource;
-import com.example.ltud.feature.quiz.model.QuizAttempt;
-import com.example.ltud.feature.quiz.model.QuizItem;
 import com.example.ltud.feature.quiz.model.QuizLibraryStatus;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.Collections;
 import java.util.List;
 
 /**
- * 06.Q — Quiz AI library screen.
+ * 06.Q — Quiz AI library screen backed by GET /api/v1/quizzes.
  */
 public final class QuizLibraryFragment extends BaseFragment<FragmentQuizLibraryBinding>
         implements QuizLibraryAdapter.Listener {
 
     private QuizFlowViewModel viewModel;
     private QuizLibraryAdapter adapter;
+    @Nullable
+    private Long selectedSubjectId;
 
     @NonNull
     public static QuizLibraryFragment newInstance() {
@@ -59,18 +61,6 @@ public final class QuizLibraryFragment extends BaseFragment<FragmentQuizLibraryB
         FragmentQuizLibraryBinding b = getBinding();
         b.headerTopBar.setOnBackClickListener(v -> requireActivity().finish());
 
-        b.chipGroupSubject.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) return;
-            int id = checkedIds.get(0);
-            if (id == R.id.chipSubjectCs202) {
-                viewModel.setSubjectFilter("CS202");
-            } else if (id == R.id.chipSubjectMath204) {
-                viewModel.setSubjectFilter("MATH204");
-            } else {
-                viewModel.setSubjectFilter(null);
-            }
-        });
-
         b.toggleStatus.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (!isChecked) return;
             if (checkedId == R.id.btnStatusNotStarted) {
@@ -84,8 +74,8 @@ public final class QuizLibraryFragment extends BaseFragment<FragmentQuizLibraryB
             }
         });
 
-        View.OnClickListener openCreate = v ->
-                QuizNavigator.withNavigator(this, nav -> nav.openCreate(null));
+        View.OnClickListener openCreate = v -> QuizNavigator.withNavigator(
+                this, nav -> nav.openCreate(null, selectedSubjectId != null ? selectedSubjectId : 0L));
         b.btnCreateQuiz.setOnClickListener(openCreate);
         b.btnEmptyCta.setOnClickListener(openCreate);
         b.btnOpenFlashcards.setOnClickListener(v ->
@@ -94,11 +84,13 @@ public final class QuizLibraryFragment extends BaseFragment<FragmentQuizLibraryB
 
     @Override
     protected void observeData() {
-        viewModel.getLibraryState().observe(getViewLifecycleOwner(), this::render);
+        viewModel.getSubjectsState().observe(getViewLifecycleOwner(), this::renderSubjectChips);
+        viewModel.getLibraryState().observe(getViewLifecycleOwner(), this::renderLibrary);
     }
 
     @Override
     protected void loadData() {
+        viewModel.loadSubjects();
         viewModel.loadLibrary();
     }
 
@@ -110,7 +102,41 @@ public final class QuizLibraryFragment extends BaseFragment<FragmentQuizLibraryB
         }
     }
 
-    private void render(@NonNull UiState<List<QuizItem>> state) {
+    private void renderSubjectChips(@NonNull UiState<List<SubjectDto>> state) {
+        if (!hasBinding() || state.getData() == null) return;
+        FragmentQuizLibraryBinding b = getBinding();
+        b.chipGroupSubject.setOnCheckedStateChangeListener(null);
+        b.chipGroupSubject.removeAllViews();
+
+        Chip allChip = (Chip) getLayoutInflater().inflate(
+                R.layout.item_quiz_filter_chip, b.chipGroupSubject, false);
+        allChip.setId(View.generateViewId());
+        allChip.setText(R.string.quiz_filter_all);
+        allChip.setTag(null);
+        allChip.setChecked(selectedSubjectId == null);
+        b.chipGroupSubject.addView(allChip);
+
+        for (SubjectDto subject : state.getData()) {
+            Chip chip = (Chip) getLayoutInflater().inflate(
+                    R.layout.item_quiz_filter_chip, b.chipGroupSubject, false);
+            chip.setId(View.generateViewId());
+            chip.setText(subject.code != null && !subject.code.trim().isEmpty()
+                    ? subject.code.trim() : subject.name);
+            chip.setTag(subject.id);
+            chip.setChecked(selectedSubjectId != null && selectedSubjectId == subject.id);
+            b.chipGroupSubject.addView(chip);
+        }
+
+        b.chipGroupSubject.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.isEmpty()) return;
+            View selected = group.findViewById(checkedIds.get(0));
+            Object tag = selected != null ? selected.getTag() : null;
+            selectedSubjectId = tag instanceof Long ? (Long) tag : null;
+            viewModel.setSubjectFilterId(selectedSubjectId);
+        });
+    }
+
+    private void renderLibrary(@NonNull UiState<List<QuizDtos.LibraryEntryDto>> state) {
         if (!hasBinding()) return;
         FragmentQuizLibraryBinding b = getBinding();
         b.progressLibrary.setVisibility(
@@ -121,7 +147,7 @@ public final class QuizLibraryFragment extends BaseFragment<FragmentQuizLibraryB
             b.tvEmptyTitle.setText(R.string.quiz_library_empty_title);
             b.tvEmptyBody.setText(state.getErrorMessage() != null
                     ? state.getErrorMessage()
-                    : getString(R.string.quiz_create_error));
+                    : getString(R.string.quiz_err_generic));
             b.btnEmptyCta.setText(R.string.quiz_retry_action);
             b.btnEmptyCta.setOnClickListener(v -> viewModel.loadLibrary());
             adapter.submitList(Collections.emptyList());
@@ -129,7 +155,7 @@ public final class QuizLibraryFragment extends BaseFragment<FragmentQuizLibraryB
             return;
         }
 
-        List<QuizItem> items = state.getData();
+        List<QuizDtos.LibraryEntryDto> items = state.getData();
         if (items == null || items.isEmpty()) {
             adapter.submitList(Collections.emptyList());
             b.layoutEmptyState.setVisibility(
@@ -137,8 +163,8 @@ public final class QuizLibraryFragment extends BaseFragment<FragmentQuizLibraryB
             b.tvEmptyTitle.setText(R.string.quiz_library_empty_title);
             b.tvEmptyBody.setText(R.string.quiz_library_empty_body);
             b.btnEmptyCta.setText(R.string.quiz_library_empty_cta);
-            b.btnEmptyCta.setOnClickListener(v ->
-                    QuizNavigator.withNavigator(this, nav -> nav.openCreate(null)));
+            b.btnEmptyCta.setOnClickListener(v -> QuizNavigator.withNavigator(
+                    this, nav -> nav.openCreate(null, selectedSubjectId != null ? selectedSubjectId : 0L)));
             b.tvQuizCount.setText(getString(R.string.quiz_library_count, 0));
             return;
         }
@@ -149,67 +175,84 @@ public final class QuizLibraryFragment extends BaseFragment<FragmentQuizLibraryB
     }
 
     @Override
-    public void onPrimaryAction(@NonNull QuizItem item) {
-        QuizAttempt active = item.getActiveAttempt();
-        if (active != null) {
-            QuizNavigator.withNavigator(this, nav -> nav.openSession(item.getId(), active.getId()));
-            return;
-        }
-        if (item.getLibraryStatus() == QuizLibraryStatus.COMPLETED) {
-            int nextNum = item.getNextAttemptNumber();
-            int completedCount = item.getCompletedAttemptsNewestFirst().size();
+    public void onPrimaryAction(@NonNull QuizDtos.LibraryEntryDto item) {
+        if ("COMPLETED".equals(item.status)) {
+            int nextNum = item.sessionCount + 1;
             QuizDialogs.showRetryDialog(
                     requireContext(),
                     nextNum,
-                    item.getQuestions().size(),
-                    completedCount,
-                    () -> startAttempt(item.getId(), true)
+                    item.questionCount,
+                    item.completedSessionCount,
+                    () -> startOrResume(item.subjectId, item.quizId)
             );
             return;
         }
-        startAttempt(item.getId(), false);
+        startOrResume(item.subjectId, item.quizId);
     }
 
     @Override
-    public void onHistoryAction(@NonNull QuizItem item) {
-        QuizAttempt latest = item.getLatestCompletedAttempt();
-        String attemptId = latest != null ? latest.getId() : null;
-        QuizNavigator.withNavigator(this, nav -> nav.openResult(item.getId(), attemptId));
+    public void onHistoryAction(@NonNull QuizDtos.LibraryEntryDto item) {
+        if ("COMPLETED".equals(item.status) && item.latestSession != null) {
+            QuizNavigator.withNavigator(this,
+                    nav -> nav.openResult(item.subjectId, item.quizId, item.latestSession.sessionId));
+            return;
+        }
+        // In-progress retry: fetch sessions to find the latest completed session ID
+        viewModel.listSessions(item.subjectId, item.quizId, result -> {
+            if (!hasBinding()) return;
+            if (!result.isSuccess() || result.value == null) {
+                Snackbar.make(getBinding().getRoot(),
+                        QuizErrorMapper.message(requireContext(), result), Snackbar.LENGTH_SHORT).show();
+                return;
+            }
+            for (QuizDtos.SessionSummaryDto s : result.value.sessions) {
+                if (s.isCompleted()) {
+                    QuizNavigator.withNavigator(QuizLibraryFragment.this,
+                            nav -> nav.openResult(item.subjectId, item.quizId, s.sessionId));
+                    return;
+                }
+            }
+        });
     }
 
     @Override
-    public void onMenuAction(@NonNull QuizItem item) {
+    public void onMenuAction(@NonNull QuizDtos.LibraryEntryDto item) {
         QuizDialogs.showQuizMenuDialog(
                 requireContext(),
-                item.getTitle(),
+                item.title,
                 () -> QuizDialogs.showRenameQuizDialog(
                         requireContext(),
-                        item.getTitle(),
-                        newTitle -> viewModel.renameQuiz(item.getId(), newTitle, () -> {})
+                        item.title,
+                        newTitle -> viewModel.renameQuiz(item.subjectId, item.quizId, newTitle, res -> {
+                            if (!hasBinding() || res.isSuccess()) return;
+                            Snackbar.make(getBinding().getRoot(),
+                                    QuizErrorMapper.message(requireContext(), res), Snackbar.LENGTH_SHORT).show();
+                        })
                 ),
                 () -> QuizDialogs.showDeleteQuizDialog(
                         requireContext(),
-                        item.getTitle(),
-                        item.getCompletedAttemptsNewestFirst().size(),
-                        () -> viewModel.deleteQuiz(item.getId(), () -> {})
+                        item.title,
+                        item.completedSessionCount,
+                        () -> viewModel.deleteQuiz(item.subjectId, item.quizId, res -> {
+                            if (!hasBinding() || res.isSuccess()) return;
+                            Snackbar.make(getBinding().getRoot(),
+                                    QuizErrorMapper.message(requireContext(), res), Snackbar.LENGTH_SHORT).show();
+                        })
                 )
         );
     }
 
-    private void startAttempt(@NonNull String quizId, boolean forceNewAttempt) {
-        viewModel.startOrResumeAttempt(quizId, forceNewAttempt, new QuizDataSource.Callback<QuizAttempt>() {
-            @Override
-            public void onSuccess(@NonNull QuizAttempt attempt) {
-                if (!hasBinding()) return;
-                QuizNavigator.withNavigator(QuizLibraryFragment.this,
-                        nav -> nav.openSession(quizId, attempt.getId()));
+    private void startOrResume(long subjectId, @NonNull String quizId) {
+        viewModel.startOrResumeSession(subjectId, quizId, result -> {
+            if (!hasBinding()) return;
+            if (!result.isSuccess() || result.value == null || result.value.session == null) {
+                Snackbar.make(getBinding().getRoot(),
+                        QuizErrorMapper.message(requireContext(), result), Snackbar.LENGTH_SHORT).show();
+                return;
             }
-
-            @Override
-            public void onError(@NonNull String errorMessage) {
-                if (!hasBinding()) return;
-                Snackbar.make(getBinding().getRoot(), errorMessage, Snackbar.LENGTH_SHORT).show();
-            }
+            long sessionId = result.value.session.sessionId;
+            QuizNavigator.withNavigator(QuizLibraryFragment.this,
+                    nav -> nav.openSession(subjectId, quizId, sessionId));
         });
     }
 

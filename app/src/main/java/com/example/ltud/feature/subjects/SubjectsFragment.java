@@ -968,7 +968,6 @@ public final class SubjectsFragment extends Fragment {
         int requestVersion = ++graphRequestVersion;
         subjectGraph = null;
         renderSlides();
-        loadStudyHistory();
         layoutSubjectConcepts.removeAllViews();
         tvSubjectGraphState.setText(R.string.subject_detail_loading);
         if (!isAdded() || !isRemoteSessionActive() || selectedRemoteSubjectId <= 0) {
@@ -1447,20 +1446,21 @@ public final class SubjectsFragment extends Fragment {
     }
 
     private void selectDetailTab(int index) {
+        if (index == TAB_HISTORY) index = TAB_SLIDES;
         detailTabIndex = index;
         tabSlides.setBackgroundResource(index == TAB_SLIDES ? R.drawable.bg_segmented_selected : 0);
         tabGraph.setBackgroundResource(index == TAB_GRAPH ? R.drawable.bg_segmented_selected : 0);
-        tabHistory.setBackgroundResource(index == TAB_HISTORY ? R.drawable.bg_segmented_selected : 0);
+        tabHistory.setBackgroundResource(0);
 
         int activeColor = ContextCompat.getColor(requireContext(), R.color.color_primary_deep);
         int inactiveColor = ContextCompat.getColor(requireContext(), R.color.lg_text_secondary);
         tvTabSlides.setTextColor(index == TAB_SLIDES ? activeColor : inactiveColor);
         tvTabGraph.setTextColor(index == TAB_GRAPH ? activeColor : inactiveColor);
-        tvTabHistory.setTextColor(index == TAB_HISTORY ? activeColor : inactiveColor);
+        tvTabHistory.setTextColor(inactiveColor);
 
         layoutTabSlides.setVisibility(index == TAB_SLIDES ? View.VISIBLE : View.GONE);
         layoutTabGraph.setVisibility(index == TAB_GRAPH ? View.VISIBLE : View.GONE);
-        layoutTabHistory.setVisibility(index == TAB_HISTORY ? View.VISIBLE : View.GONE);
+        layoutTabHistory.setVisibility(View.GONE);
     }
 
     private void openGraph() {

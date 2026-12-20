@@ -459,6 +459,7 @@
                             android:text="@string/quiz_result_next_tutor"
                             android:textAllCaps="false"
                             android:textSize="11sp"
+                            android:visibility="gone"
                             app:cornerRadius="10dp" />
 
                         <com.google.android.material.button.MaterialButton

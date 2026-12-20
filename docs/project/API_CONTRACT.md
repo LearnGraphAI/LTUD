@@ -191,6 +191,8 @@ Both preview lists contain unexpired `PREVIEW` rows ordered by `expires_at` desc
 
 After checking the R2 object, the server reserves one of five slots per user across subjects and sets `PROCESSING`. Success saves a `PREVIEW` for 24 hours. Repeating extraction returns the saved preview with a fresh signed URL and the original deadline. Confirmation, cancellation, expiry or failure frees the slot.
 
+Both extraction routes return HTTP 503 `OCR_UNAVAILABLE` when the configured OCR engine cannot initialize or read the document due to a service failure. Stop the progress indicator, retain the selected file and offer Retry.
+
 If extraction fails after processing starts, the scan becomes `FAILED`. Both extraction routes and graph commit reject this ID with HTTP 409 `SCAN_FAILED`. Request a new presigned upload and PUT the file again. Failed scans can be deleted manually. Daily cleanup runs at 00:00 UTC+7 for expired drafts.
 
 Each extracted node has `canonical_key`, `title`, `summary`, nullable `formula_latex`, nullable `category`, integer `level`, `tier` (`PRIMARY`, `SECONDARY`, `MUTED`), `suggested_radius_dp`, and normalized `pos_x`, `pos_y`, `pos_z` in [0, 1]. Each edge has `source_canonical_key`, `target_canonical_key`, `relation_type` (`PREREQUISITE`, `PART_OF`, `RELATED`) and `weight` in [0, 1]. `PREREQUISITE` points from prerequisite to dependent concept. The server merges the saved preview once when the client confirms its ID. Sending nodes with an active preview returns HTTP 422. Full graph payloads remain supported for legacy manual snapshots without expiry or confirmation timestamps.
@@ -249,6 +251,21 @@ These are the public LTUD-BE routes under `/api/v1`. See [Android integration st
 `AnalyticsOverview` contains `streak: {current_days, longest_days}` (integers, UTC calendar days), `study_time: {total_minutes, completed_sessions}` (integers), `due_reviews_count` (integer count of due concept nodes), `ebbinghaus_retention: {average_retention_percent, reviewed_concepts_count, average_stability_days, curve}` and `weak_concepts[]`. Each curve item has integer `day` and numeric `retention_percent`. Each weak concept has `node_id`, `subject_id` (integers), `subject_name`, `title`, `mastery_status` (strings), `mastery_score`, `incorrect_attempts`, `total_attempts` (integers), `accuracy_percent` (number or null). Analytics streaks use UTC independently of the review reminder timezone.
 
 `SearchResults` contains `query` (string) and three arrays: `subjects`, `documents`, `concepts`. Subject matches have `id`, `name`, `code`, `description`, `color_hex`, `coverage_percent`. Document matches have `id`, `subject_id`, `subject_name`, `title`, `status`, `created_at`. Concept matches have `id`, `subject_id`, `subject_name`, `title`, `summary`, `mastery_status`, `mastery_score`. Search is case-insensitive, treats `%`/`_` literally, and applies `limit` separately to each selected array. Unselected types return `[]`. `meta.counts` contains `subjects`, `documents`, `concepts`, `total` integers. Subject and document arrays sort by recent update/creation; concepts sort by mastery score ascending then ID descending.
+
+## Practice quizzes (access JWT; owner only)
+
+| Method and path | Request | Success `data` | Common failures |
+| --- | --- | --- | --- |
+| GET `/quizzes` | Optional `subject_id`, `status=NOT_STARTED\|IN_PROGRESS\|COMPLETED`, `page`, `limit` (1–100) | 200 `SUCCESS`: `LibraryEntry[]` + `meta.pagination` | 401, 422 |
+| POST `/subjects/{subject_id}/quizzes` | `source_type` (`DOCUMENT\|CONCEPT\|SUBJECT\|KNOWLEDGE_GAPS`), optional `scan_id`/`node_ids`, `question_count` (`5` or `10`), `difficulty` (1–3), `question_types` (`MCQ`, `SOCRATIC_OPEN`) | 201 `CREATED`: `QuizDetail` | 401, 403, 404, 422, 429, 502, 503, 504 |
+| GET `/subjects/{subject_id}/quizzes/{quiz_id}` | Path `subject_id`, `quiz_id` (UUID) | 200 `SUCCESS`: `QuizDetail` | 401, 403, 404 |
+| PATCH `/subjects/{subject_id}/quizzes/{quiz_id}` | `title` (1–200 chars) | 200 `SUCCESS`: `QuizDetail` | 401, 403, 404, 422 |
+| DELETE `/subjects/{subject_id}/quizzes/{quiz_id}` | No body | 200 `SUCCESS`: deleted quiz summary | 401, 403, 404 |
+| POST `/subjects/{subject_id}/quizzes/{quiz_id}/sessions` | No body; starts new or resumes active `IN_PROGRESS` session | 200/201: `QuizDetail` with `session` | 401, 403, 404 |
+| GET `/subjects/{subject_id}/quizzes/{quiz_id}/sessions` | Optional `page`, `limit` | 200 `SUCCESS`: `SessionSummary[]` + `meta.pagination` | 401, 403, 404 |
+| GET `/subjects/{subject_id}/quizzes/{quiz_id}/sessions/{session_id}` | Path IDs | 200 `SUCCESS`: `QuizDetail` with `session` | 401, 403, 404 |
+| POST `/subjects/{subject_id}/quizzes/{quiz_id}/sessions/{session_id}/answers` | `question_id`, `user_answer` | 200 `SUCCESS`: `{attempt, session}` | 401, 403, 404, 409, 422, 502, 503, 504 |
+| POST `/subjects/{subject_id}/quizzes/{quiz_id}/sessions/{session_id}/complete` | No body | 200 `SUCCESS`: `QuizDetail` with completed `session` | 401, 403, 404, 409 |
 
 Manual curl example (replace placeholders):
 
