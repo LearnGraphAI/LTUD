@@ -662,9 +662,10 @@
     <string name="auth_otp_verify">Verify code</string>
     <string name="auth_otp_resend">Resend code</string>
     <plurals name="auth_otp_resend_after"><item quantity="one">Resend in %1$d second</item><item quantity="other">Resend in %1$d seconds</item></plurals>
-    <string name="auth_reset_title">Reset password</string>
+    <string name="auth_reset_new_password_label">New password</string>
+    <string name="auth_reset_title">Set a new password</string>
     <string name="auth_reset_description">Enter a new password for your account.</string>
-    <string name="auth_reset_button">Save new password</string>
+    <string name="auth_reset_button">Update password →</string>
     <string name="auth_error_otp_format">Enter exactly six digits</string>
     <string name="auth_error_otp_invalid">Incorrect verification code</string>
     <string name="auth_error_otp_expired">Code is no longer valid. Request a new one.</string>

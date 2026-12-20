@@ -71,6 +71,10 @@
 - Profile/review analytics no longer initialize authenticated metrics from sample values. Review day history/concept due-card previews are guest-only; remote users use the schedule action for server due flashcards. The static memory curve is explicitly illustrative. Offline-sync copy no longer claims a completed sync.
 - API_CONTRACT.md had user changes before this task and was not edited by the agent. ADR-012 records the user-approved architecture. Backend ORM/schema/migrations are unavailable in this Android repository; table reference notes are not deployed DDL evidence.
 
+## Figma Screens 02
+
+- Password reset uses the active authentication design's new-password labels and action text. Debug assembly and JVM unit tests passed.
+
 ## Verification
 - On 19 December, a cold boot restored Package Manager on Pixel_7. The parent `start.bat` now checks that Package Manager responds before building. The launcher built and installed with `adb install -r`, opened LearnGraph to MainActivity, and both Backend and AI health endpoints returned HTTP 200.
 - assembleDebug, testDebugUnitTest (54 tests, zero failures), lintDebug and assembleDebugAndroidTest passed with Android Studio full JDK 25. Initial build attempts failed because Gradle selected the VS Code JRE lacking jlink; setting JAVA_HOME to Android Studio jbr resolved this without project JVM changes.
