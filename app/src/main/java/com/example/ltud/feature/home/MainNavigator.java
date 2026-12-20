@@ -49,6 +49,8 @@ public interface MainNavigator {
                 withNavigator(owner, MainNavigator::deferBackgroundDrift));
     }
 
+    void openQuizAi();
+
     static void withNavigator(@NonNull Fragment fragment, @NonNull Action action) {
         Objects.requireNonNull(fragment, "fragment");
         Objects.requireNonNull(action, "action");

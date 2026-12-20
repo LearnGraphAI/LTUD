@@ -168,6 +168,7 @@ Source check against Android master cdf908d, LTUD-BE 7f2c1f2 and LTUD-AI 68638ee
 
 ## Partial or blocked functionality
 - Diagnostics and grading need separate client verification. PDF export remains a preview action.
+- Quiz AI (`feature/quiz/*`) implements all 6 Figma `06. Quiz AI · Bản mới (v2)` screens (`QuizLibraryFragment`, `QuizCreateFragment`, `QuizReadyFragment`, `QuizSessionFragment`, `QuizResultFragment`) with `QuizScoreCalculator` and `LocalSampleQuizDataSource` (in-memory sample store with local preview banner); remote persistence awaits Quiz AI endpoints in `API_CONTRACT.md`. `:app:assembleDebug` and `:app:testDebugUnitTest` (including `QuizScoreCalculatorTest` and `LocalSampleQuizDataSourceTest`) passed; device/emulator UI flows were not run.
 - Avatar files remain local selections; no upload endpoint is defined.
 - The schedule reads /reviews/overview. Review sessions load /reviews/due. History is separate from scheduling.
 - Existing release base URL/environment, notification delivery and other UI-only actions require their own implementation/verification. Preserve existing visuals and settings; do not invent APIs.

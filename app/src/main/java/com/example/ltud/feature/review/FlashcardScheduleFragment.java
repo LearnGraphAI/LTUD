@@ -57,6 +57,8 @@ public final class FlashcardScheduleFragment extends BaseFragment<FragmentFlashc
         });
         binding.retryReviewSubjects.setOnClickListener(v -> model.refreshSubjects());
         binding.loadMoreDue.setOnClickListener(v -> model.loadMore());
+        binding.quizAi.setOnClickListener(v ->
+                MainNavigator.withNavigator(this, MainNavigator::openQuizAi));
         getChildFragmentManager().setFragmentResultListener(ReviewReminderDialog.SAVED,
                 getViewLifecycleOwner(), (key, result) -> model.refresh());
     }

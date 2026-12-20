@@ -30,6 +30,7 @@ import com.example.ltud.feature.review.FlashcardDetailFragment;
 import com.example.ltud.feature.review.FlashcardLibraryFragment;
 import com.example.ltud.feature.review.SpacedReviewSessionFragment;
 import com.example.ltud.feature.scanner.SlideScannerActivity;
+import com.example.ltud.feature.quiz.QuizHostActivity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.Objects;
@@ -191,6 +192,10 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
         openActivity(SlideScannerActivity.class);
     }
 
+    @Override
+    public void openQuizAi() {
+        openActivity(QuizHostActivity.class);
+    }
     private void restoreOrSelectInitialTab(@Nullable Bundle savedInstanceState) {
         if (savedInstanceState != null) {
             int savedTabId = savedInstanceState.getInt(
