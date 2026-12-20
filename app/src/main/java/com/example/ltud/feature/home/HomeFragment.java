@@ -152,7 +152,6 @@ public final class HomeFragment extends BaseFragment<FragmentHomeBinding> {
 
     private void initQuickActionListeners(@NonNull FragmentHomeBinding binding) {
         binding.fabScanSlide.setOnClickListener(v -> openSlideScanner());
-        binding.cardQuickScan.setOnClickListener(v -> openSlideScanner());
         binding.btnViewGraphDetails.setOnClickListener(v -> openFocusGraph());
         binding.btnManageSubjects.setOnClickListener(v -> openSubjectsTab());
     }
