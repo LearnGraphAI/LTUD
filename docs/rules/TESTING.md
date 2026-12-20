@@ -27,7 +27,7 @@ macOS/Linux uses `./gradlew` with corresponding tasks. These are examples, not a
 - Instrumented: contract DTO parsing, malformed/missing/numeric timestamps, nested auth/review payloads, REST CRUD, token storage compatibility, callback delivery and account isolation; Espresso UI as needed.
 - Manual UI: small screen, large fonts, light/dark, back, rotation, keyboard, loading/empty/error, retry, disabled states, accessibility.
 - Auth: test existing session rotation, expired/revoked-token handling, logout, account isolation and OTP API behavior against API_CONTRACT.md.
-- Scanner: camera/gallery cancellation, denied permission, missing/large files, offline, retry, preview editing, single save.
+- Scanner: camera/gallery cancellation, denied permission, missing/large files, offline, retry, resume and discard, expiry, scan_id-only confirmation and single save. Test due queue loading, retry, empty state and refresh after a session.
 - API: labeled fake servers/fixtures for current `API_CONTRACT.md` status/code pairs (404, 409, 422, 503), timeout/offline, malformed JSON, nullable data, and pagination. Add 401, 413, 429, or other cases only when an approved endpoint contract specifies them. Do not call paid services in automated tests without permission.
 - Docs-only: check paths, internal links, conflicts, and the 300-line limit; Android build is unnecessary if code did not change.
 

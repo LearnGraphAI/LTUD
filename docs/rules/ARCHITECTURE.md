@@ -42,4 +42,4 @@ For Backend integration, follow `docs/patterns/API_CLIENT_PATTERN.md` and `docs/
 - API timestamps use ISO 8601 UTC with milliseconds and Z; DTO/domain fields use Instant.
 - DateTimeUtils owns parsing/canonical serialization and explicit-zone display; JsonHelper validates response presence/types and translates failures into JSONException.
 - Server scheduling, due selection, analytics and UTC streaks remain authoritative. Keep numeric durations, IDs, counters, TTLs and JWT epoch seconds.
-- Missing scan/graph/diagnostic/tutor endpoints remain unavailable; no local persistence substitute.
+- For scan, graph and learning features, verify the public Flask contract and client coverage before implementation. Keep persistence on the backend.

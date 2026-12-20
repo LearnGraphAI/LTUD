@@ -11,10 +11,10 @@ Read DATABASE_CONTRACT.md and API_CONTRACT.md before changing persistence or DTO
 - Keep UI illustrations separate from server data; scan/graph/tutor persistence needs approved endpoints.
 
 ## Preferences/session
-- Preserve AppPreferences file/key compatibility, including learngraph_entry/guest_selected and onboarding completion.
-- Preferences hold settings, explicit guest state and non-authoritative account-scoped display metadata.
+- Preserve active AppPreferences keys and onboarding completion. Do not restore the retired guest preference.
+- Preferences hold settings, the local reminder toggle and non-authoritative account-scoped display metadata.
 - Never store passwords or plaintext tokens. Reuse AuthSessionStore encryption and atomic token-pair rotation.
-- Distinguish explicit guest, unauthenticated and authenticated states. Guest identity does not prove ownership.
+- Distinguish signed-out and authenticated states. Cached profile fields do not establish ownership.
 - Logout clears the relevant session/account cache, preserving onboarding/settings and user files.
 - Use apply for ordinary settings; synchronous confirmation stays off main and checks the result.
 

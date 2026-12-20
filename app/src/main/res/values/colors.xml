@@ -121,6 +121,7 @@
     <color name="home_text_secondary">#4B5563</color>
     <color name="home_text_muted">#6B7280</color>
     <color name="home_text_slate">#334155</color>
+    <color name="home_task_review_accent">#16836B</color>
     <color name="home_text_dot_sep">#D1D5DB</color>
     <color name="home_progress_track">#F3F4F6</color>
 

@@ -45,8 +45,6 @@ public final class ForgotPasswordActivity extends BaseActivity<ActivityForgotPas
         AuthFormUi.bindBackButton(this, binding.getRoot());
         binding.btnBackToLogin.setOnClickListener(view -> finish());
         binding.btnSubmitRecovery.setOnClickListener(view -> submitRecovery());
-        binding.btnRecoverySupport.setOnClickListener(view ->
-                AuthFormUi.showMessage(binding.rootForgotPassword, R.string.auth_support_unavailable));
     }
 
     private void submitRecovery() {
@@ -73,7 +71,9 @@ public final class ForgotPasswordActivity extends BaseActivity<ActivityForgotPas
                 new AuthActionObserver.Listener() {
                     @Override
                     public void onStatusChanged(@NonNull AuthActionObserver.ActionStatus status) {
-                        getBinding().btnSubmitRecovery.setEnabled(
+                        ActivityForgotPasswordBinding binding = getBinding();
+                        binding.edtRecoveryEmail.setEnabled(!status.isLoading());
+                        binding.btnSubmitRecovery.setEnabled(
                                 !status.isActionBlocked(AuthActionViewModel.Action.FORGOT));
                     }
 
@@ -95,6 +95,15 @@ public final class ForgotPasswordActivity extends BaseActivity<ActivityForgotPas
                     authFlowState,
                     AuthFlowState.Purpose.RECOVERY,
                     (AuthRepository.Challenge) result.value
+            );
+            return;
+        }
+        if (result.status == 404 && "USER_NOT_FOUND".equals(result.code)) {
+            ActivityForgotPasswordBinding binding = getBinding();
+            AuthFormUi.showFieldError(
+                    binding.layoutRecoveryEmail,
+                    binding.edtRecoveryEmail,
+                    R.string.auth_error_recovery_email_not_registered
             );
             return;
         }

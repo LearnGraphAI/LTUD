@@ -11,9 +11,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:headerActionContentDescription="@string/common_search_desc"
-        app:headerActionIcon="@drawable/ic_search"
         app:headerOverline="@string/common_brand_overline"
-        app:headerShowAvatar="true"
+        app:headerShowAvatar="false"
         app:headerShowDivider="false"
         app:headerTitle="@string/spaced_title" />
 

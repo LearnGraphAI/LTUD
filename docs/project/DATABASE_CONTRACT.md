@@ -25,9 +25,14 @@ Use JsonHelper.requiredTimestamp / nullableTimestamp at the JSON boundary and Da
 ## Implemented resources
 UserProfileDto, SubjectDto, FlashcardDto, GlobalSearchResultDto.DocumentHit and FlashcardRepository.ReviewOutcome carry contracted Instant fields. Scheduling and analytics are backend-owned: use /reviews/due, returned flashcard/review objects and /analytics/overview. Server streaks use UTC calendar days.
 
+## Flashcard identity and progress
+- Use the server card ID for edits, review events and list identity. One node may have many cards. Manual creation can take the total beyond the automatic limit of five per newly inserted node.
+- Keep generation jobs, per-node slots, SM-2 schedules and review events on Flask. Job counters describe the original generation result even after deletion or relinking. Refresh the card list for current contents.
+- Review events carry reviewed_at and next_review_at as Instants. The reminder time and IANA timezone define a local preference. UTC analytics and the local review calendar have separate day boundaries.
+
 ## Legitimate client storage
-- AppPreferences retains installed entry keys, explicit guest choice, settings and account-scoped profile display cache. The cache is not an authoritative business database.
+- AppPreferences retains onboarding completion, the local reminder toggle, settings and account-scoped profile display cache. The cache is not an authoritative business database.
 - AuthSessionStore retains Keystore AES-GCM encrypted token pairs and metadata. In-memory expiration is Instant; encrypted numeric milliseconds remain solely at the installed storage boundary for compatibility.
 - AuthFlowState keeps challenge/reset secrets only in process memory; countdowns use elapsedRealtime.
 - ProfileAvatarStorage retains local avatar and staging/cache files. Local avatar selection is not a server upload.
-- Preserve selected scan files for future upload; do not invent upload APIs or delete user files.
+- Keep selected scan files until upload succeeds. Reopen saved previews by subject and scan ID through Flask.

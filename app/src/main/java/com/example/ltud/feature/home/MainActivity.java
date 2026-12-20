@@ -120,6 +120,12 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     }
 
     @Override
+    public void openKnowledgeGraphNode(long subjectId, @Nullable String subjectName, long nodeId) {
+        openSubFragment(MainTab.SUBJECTS,
+                KnowledgeGraphFragment.newInstance(subjectId, subjectName, nodeId));
+    }
+
+    @Override
     public void openFlashcardLibrary() {
         openSubFragment(MainTab.REVIEW, new FlashcardLibraryFragment());
     }

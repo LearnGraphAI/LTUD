@@ -25,7 +25,6 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
     private BiometricLoginHelper biometricLoginHelper;
     private AuthActionViewModel authViewModel;
     private AuthActionObserver actionObserver;
-    private GoogleEduAuthManager googleEduAuthManager;
     private LocalNetworkPermissionHelper.Gate localNetworkGate;
 
     private boolean isLocalActionRunning;
@@ -44,7 +43,6 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
                 AuthRepository.get(getApplicationContext())
         );
         authViewModel = new ViewModelProvider(this).get(AuthActionViewModel.class);
-        googleEduAuthManager = new GoogleEduAuthManager();
         localNetworkGate = LocalNetworkPermissionHelper.registerGate(
                 this,
                 this::onLocalNetworkPermissionDenied
@@ -60,7 +58,6 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
         binding.btnOpenRegister.setOnClickListener(view -> openRegister());
         binding.btnSubmitLogin.setOnClickListener(view -> submitLogin());
         binding.btnBiometricAuth.setOnClickListener(view -> promptBiometricLogin());
-        binding.cardLoginGoogle.setOnClickListener(view -> startGoogleEduSignIn());
     }
 
     @Override
@@ -119,7 +116,6 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
         boolean otherActionsEnabled = !isAnyActionActive();
         binding.btnSubmitLogin.setEnabled(isSubmitLoginEnabled());
         binding.btnBiometricAuth.setEnabled(otherActionsEnabled);
-        binding.cardLoginGoogle.setEnabled(otherActionsEnabled);
         binding.btnForgotPassword.setEnabled(otherActionsEnabled);
         binding.btnOpenRegister.setEnabled(otherActionsEnabled);
     }
@@ -244,6 +240,7 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
         );
     }
 
+    /* Google sign-in is temporarily disabled with its login UI.
     private void startGoogleEduSignIn() {
         if (isAnyActionActive()) {
             return;
@@ -255,6 +252,7 @@ public final class LoginActivity extends BaseActivity<ActivityLoginBinding> {
                 this::endLocalAction
         );
     }
+    */
 
     private void runWithLocalNetwork(@NonNull Runnable onGranted) {
         if (localNetworkGate.hasPendingAction()) {
