@@ -40,7 +40,7 @@ public interface MainNavigator {
 
     void openFlashcardForm(@NonNull CreateFlashcardFragment form);
 
-    void openReviewSession(long firstCardId);
+    void openReviewSession(long firstCardId, @Nullable Long subjectId);
 
     void openSlideScanner();
 

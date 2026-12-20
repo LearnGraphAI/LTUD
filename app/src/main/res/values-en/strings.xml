@@ -731,6 +731,9 @@
 
     <!-- Frame 3: Review & Analytics -->
     <string name="review_title">Review</string>
+    <string name="review_all_subjects">All subjects</string>
+    <string name="review_subjects_loading">Loading subjects…</string>
+    <string name="review_subjects_retry">Reload subjects</string>
     <string name="review_queue_start">Start review</string>
     <string name="review_queue_loading">Loading due cards…</string>
     <string name="review_queue_ready">A short review to remember longer.</string>

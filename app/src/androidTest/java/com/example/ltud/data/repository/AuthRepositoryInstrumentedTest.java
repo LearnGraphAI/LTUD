@@ -527,8 +527,21 @@ public class AuthRepositoryInstrumentedTest {
                         .put("updated_at", "2023-11-14T22:13:20.000Z")
                         .put("interval_days", 21).put("repetitions", 3);
                 String path = connection.getURL().getPath();
-                if (path.endsWith("/due")) return reply(200, "SUCCESS",
-                        new org.json.JSONArray().put(card).toString());
+                if (path.endsWith("/due")) {
+                    String data = new org.json.JSONArray().put(card).toString();
+                    if (connection.getURL().getQuery().contains("subject_id")) {
+                        assertEquals("page=2&limit=10&subject_id=7", connection.getURL().getQuery());
+                        JSONObject pagination = new JSONObject()
+                                .put("has_next", true).put("total_items", 23);
+                        JSONObject body = new JSONObject()
+                                .put("success", true).put("code", "SUCCESS").put("message", "test")
+                                .put("data", new org.json.JSONArray().put(card))
+                                .put("errors", JSONObject.NULL)
+                                .put("meta", new JSONObject().put("pagination", pagination));
+                        return new Reply(200, body.toString(), null);
+                    }
+                    return reply(200, "SUCCESS", data);
+                }
                 if (path.endsWith("/flashcards")) return reply(201, "CREATED", card.toString());
                 JSONObject sent = new JSONObject(connection.written.toString("UTF-8"));
                 assertEquals(1, sent.length());
@@ -553,6 +566,12 @@ public class AuthRepositoryInstrumentedTest {
             AuthRepository.Result<java.util.List<com.example.ltud.data.remote.dto.FlashcardDto>> due =
                     await(callback -> cards.listDueReviews(null, 20, callback));
             assertEquals(1, due.value.size());
+            AuthRepository.Result<FlashcardDto.Page> duePage =
+                    await(callback -> cards.listDueReviewPage(7L, 2, 10, callback));
+            assertTrue(duePage.isSuccess());
+            assertTrue(duePage.value.hasNext);
+            assertEquals(23, duePage.value.totalItems);
+            assertEquals(7L, duePage.value.cards.get(0).subjectId);
             AuthRepository.Result<FlashcardRepository.ReviewOutcome> result =
                     await(callback -> cards.submitReview(11, 5, callback));
             assertTrue(result.isSuccess());

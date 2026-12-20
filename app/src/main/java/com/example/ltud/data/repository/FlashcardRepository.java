@@ -120,22 +120,13 @@ public final class FlashcardRepository {
 
     public void listFlashcardPage(long subjectId, int page, int limit,
                                   @NonNull AuthRepository.Callback<FlashcardDto.Page> callback) {
-        authRepository.executeAuthorized("GET", flashcardsPath(subjectId, page, limit), null,
-                response -> {
-                    if (!response.is(200, "SUCCESS")) {
-                        return AuthRepository.unexpected(response);
-                    }
-                    if (!(response.data instanceof JSONArray) || !(response.meta instanceof JSONObject)) {
-                        return AuthRepository.Result.fail("UNEXPECTED_RESPONSE", response.status, 0);
-                    }
-                    return AuthRepository.Result.ok(FlashcardDto.Page.fromResponse(
-                            (JSONArray) response.data, (JSONObject) response.meta));
-                }, callback);
+        authRepository.executeAuthorized("GET", cardPagePath("/flashcards", subjectId, page, limit), null,
+                FlashcardRepository::mapFlashcardPage, callback);
     }
 
     @NonNull
-    private static String flashcardsPath(@Nullable Long subjectId, int page, int limit) {
-        StringBuilder path = new StringBuilder("/flashcards?page=").append(Math.max(1, page))
+    private static String cardPagePath(String endpoint, @Nullable Long subjectId, int page, int limit) {
+        StringBuilder path = new StringBuilder(endpoint).append("?page=").append(Math.max(1, page))
                 .append("&limit=").append(Math.max(1, limit));
         if (subjectId != null && subjectId > 0) {
             path.append("&subject_id=").append(subjectId);
@@ -144,7 +135,16 @@ public final class FlashcardRepository {
     }
 
     public void overview(@NonNull AuthRepository.Callback<ReviewOverviewDto> callback) {
-        authRepository.executeAuthorized("GET", "/reviews/overview", null, response -> {
+        overview(null, callback);
+    }
+
+    public void overview(@Nullable Long subjectId,
+                         @NonNull AuthRepository.Callback<ReviewOverviewDto> callback) {
+        String path = "/reviews/overview";
+        if (subjectId != null) {
+            path += "?subject_id=" + subjectId;
+        }
+        authRepository.executeAuthorized("GET", path, null, response -> {
             if (!response.is(200, "SUCCESS") || response.objectData() == null) {
                 return AuthRepository.unexpected(response);
             }
@@ -189,6 +189,24 @@ public final class FlashcardRepository {
         }
         authRepository.executeAuthorized("GET", path.toString(), null,
                 FlashcardRepository::mapFlashcardList, callback);
+    }
+
+    public void listDueReviewPage(@Nullable Long subjectId, int page, int limit,
+                                  @NonNull AuthRepository.Callback<FlashcardDto.Page> callback) {
+        authRepository.executeAuthorized("GET", cardPagePath("/reviews/due", subjectId, page, limit),
+                null, FlashcardRepository::mapFlashcardPage, callback);
+    }
+
+    private static AuthRepository.Result<FlashcardDto.Page> mapFlashcardPage(
+            @NonNull ApiResponse<Object> response) throws JSONException {
+        if (!response.is(200, "SUCCESS")) {
+            return AuthRepository.unexpected(response);
+        }
+        if (!(response.data instanceof JSONArray) || !(response.meta instanceof JSONObject)) {
+            return AuthRepository.Result.fail("UNEXPECTED_RESPONSE", response.status, 0);
+        }
+        return AuthRepository.Result.ok(FlashcardDto.Page.fromResponse(
+                (JSONArray) response.data, (JSONObject) response.meta));
     }
 
     public void submitReview(long flashcardId,

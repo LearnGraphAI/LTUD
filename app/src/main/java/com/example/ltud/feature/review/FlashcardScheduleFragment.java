@@ -15,18 +15,22 @@ import com.example.ltud.core.base.BaseFragment;
 import com.example.ltud.core.state.UiState;
 import com.example.ltud.data.remote.dto.FlashcardDto;
 import com.example.ltud.data.remote.dto.ReviewOverviewDto;
+import com.example.ltud.data.remote.dto.SubjectDto;
 import com.example.ltud.databinding.FragmentFlashcardScheduleBinding;
 import com.example.ltud.databinding.ItemReviewDayBinding;
 import com.example.ltud.databinding.ItemReviewDuePreviewBinding;
 import com.example.ltud.feature.home.MainNavigator;
+import com.example.ltud.feature.review.FlashcardScheduleViewModel.DueQueue;
 
 import java.time.LocalDate;
 import java.time.format.TextStyle;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
 public final class FlashcardScheduleFragment extends BaseFragment<FragmentFlashcardScheduleBinding> {
     private FlashcardScheduleViewModel model;
+    private List<SubjectDto> displayedSubjects = Collections.emptyList();
 
     @NonNull
     @Override
@@ -44,28 +48,38 @@ public final class FlashcardScheduleFragment extends BaseFragment<FragmentFlashc
 
     @Override
     protected void initListeners() {
-        getBinding().subjects.setOnClickListener(v ->
+        FragmentFlashcardScheduleBinding binding = getBinding();
+        binding.subjects.setOnClickListener(v ->
                 MainNavigator.withNavigator(this, nav -> nav.openSubjectCards(0)));
+        binding.reviewSubjectChoice.setOnItemClickListener((parent, row, position, id) -> {
+            Long subjectId = position == 0 ? null : displayedSubjects.get(position - 1).id;
+            model.selectSubject(subjectId);
+        });
+        binding.retryReviewSubjects.setOnClickListener(v -> model.refreshSubjects());
+        binding.loadMoreDue.setOnClickListener(v -> model.loadMore());
         getChildFragmentManager().setFragmentResultListener(ReviewReminderDialog.SAVED,
                 getViewLifecycleOwner(), (key, result) -> model.refresh());
     }
 
     @Override
     protected void observeData() {
+        model.subjects().observe(getViewLifecycleOwner(), this::renderSubjects);
         model.overview().observe(getViewLifecycleOwner(), state -> {
             if (state.getData() != null) {
                 renderOverview(state.getData());
             } else {
-                renderPending(null);
+                FragmentFlashcardScheduleBinding b = getBinding();
+                b.reminder.setEnabled(false);
+                b.upcomingPanel.setVisibility(View.GONE);
+                boolean unavailable = state.getStatus() == UiState.Status.ERROR;
+                b.summary.setVisibility(unavailable ? View.VISIBLE : View.GONE);
+                b.summary.setText(R.string.schedule_unavailable);
             }
         });
-        model.fallback().observe(getViewLifecycleOwner(), state -> {
+        model.queue().observe(getViewLifecycleOwner(), state -> {
             if (state.getData() != null) {
-                int count = state.getData().size();
-                renderQueue(count, state.getData(), count == FlashcardScheduleViewModel.BATCH_SIZE);
-                getBinding().summary.setVisibility(View.VISIBLE);
-                getBinding().summary.setText(R.string.schedule_unavailable);
-            } else if (state.getStatus() == UiState.Status.ERROR) {
+                renderQueue(state.getData());
+            } else {
                 renderPending(state.getErrorMessage());
             }
         });
@@ -75,6 +89,34 @@ public final class FlashcardScheduleFragment extends BaseFragment<FragmentFlashc
     public void onResume() {
         super.onResume();
         model.refresh();
+        model.refreshSubjects();
+    }
+
+    private void renderSubjects(UiState<List<SubjectDto>> state) {
+        FragmentFlashcardScheduleBinding b = getBinding();
+        if (state.getData() != null) {
+            displayedSubjects = state.getData();
+        }
+        Long selectedId = model.selectedSubjectId();
+        String[] labels = new String[displayedSubjects.size() + 1];
+        labels[0] = getString(R.string.review_all_subjects);
+        String selectedLabel = selectedId == null ? labels[0] : "";
+        for (int i = 0; i < displayedSubjects.size(); i++) {
+            SubjectDto subject = displayedSubjects.get(i);
+            labels[i + 1] = subject.code == null || subject.code.isEmpty() ? subject.name
+                    : getString(R.string.flashcard_context_format, subject.name, subject.code);
+            if (selectedId != null && subject.id == selectedId) {
+                selectedLabel = labels[i + 1];
+            }
+        }
+        b.reviewSubjectChoice.setSimpleItems(labels);
+        b.reviewSubjectChoice.setText(selectedLabel, false);
+        b.reviewSubjectFilter.setEnabled(!displayedSubjects.isEmpty());
+        b.reviewSubjectFilter.setHelperText(state.getStatus() == UiState.Status.LOADING
+                ? getString(R.string.review_subjects_loading) : null);
+        b.reviewSubjectFilter.setError(state.getErrorMessage());
+        b.retryReviewSubjects.setVisibility(state.getStatus() == UiState.Status.ERROR
+                ? View.VISIBLE : View.GONE);
     }
 
     private void renderPending(@Nullable String error) {
@@ -85,13 +127,10 @@ public final class FlashcardScheduleFragment extends BaseFragment<FragmentFlashc
         b.start.setText(error == null ? R.string.review_queue_start : R.string.review_queue_retry);
         b.start.setOnClickListener(v -> model.refresh());
         b.duePanel.setVisibility(View.GONE);
-        b.upcomingPanel.setVisibility(View.GONE);
-        b.summary.setVisibility(View.GONE);
-        b.reminder.setEnabled(false);
+        b.due.removeAllViews();
     }
 
     private void renderOverview(ReviewOverviewDto data) {
-        renderQueue(data.dueCount, data.dueCards, false);
         FragmentFlashcardScheduleBinding b = getBinding();
         b.reminder.setEnabled(true);
         b.reminder.setOnClickListener(v -> {
@@ -131,31 +170,39 @@ public final class FlashcardScheduleFragment extends BaseFragment<FragmentFlashc
         return getResources().getQuantityString(R.plurals.review_queue_count, count, count);
     }
 
-    private void renderQueue(int count, List<FlashcardDto> cards, boolean lowerBound) {
+    private void renderQueue(DueQueue queue) {
         FragmentFlashcardScheduleBinding b = getBinding();
-        b.count.setText(lowerBound ? getString(R.string.review_queue_count_at_least, count)
-                : cardCount(count));
-        b.message.setText(count == 0 ? R.string.spaced_due_empty : R.string.review_queue_ready);
-        b.start.setEnabled(count > 0);
+        List<FlashcardDto> cards = queue.cards;
+        b.count.setText(cardCount(queue.total));
+        b.message.setText(cards.isEmpty() ? R.string.spaced_due_empty : R.string.review_queue_ready);
+        b.start.setEnabled(!cards.isEmpty());
         b.start.setText(R.string.review_queue_start);
-        b.start.setOnClickListener(v -> start(v, 0));
-        b.due.removeAllViews();
+        Long subjectId = model.selectedSubjectId();
+        b.start.setOnClickListener(v -> start(v, 0, subjectId));
         b.duePanel.setVisibility(cards.isEmpty() ? View.GONE : View.VISIBLE);
-        for (int i = 0; i < Math.min(5, cards.size()); i++) {
+        b.loadMoreDue.setVisibility(queue.hasNext ? View.VISIBLE : View.GONE);
+        b.loadMoreDue.setEnabled(!queue.loadingMore);
+        b.loadMoreDue.setText(queue.pageError == null
+                ? R.string.flashcard_library_load_more : R.string.review_queue_retry);
+        b.duePageMessage.setText(queue.loadingMore
+                ? getString(R.string.review_queue_loading) : queue.pageError);
+        b.duePageMessage.setVisibility(queue.loadingMore || queue.pageError != null
+                ? View.VISIBLE : View.GONE);
+        for (int i = b.due.getChildCount(); i < cards.size(); i++) {
             FlashcardDto card = cards.get(i);
             ItemReviewDuePreviewBinding row = ItemReviewDuePreviewBinding.inflate(
                     getLayoutInflater(), b.due, true);
             row.subject.setText(card.subjectName);
             row.subject.setVisibility(card.subjectName == null ? View.GONE : View.VISIBLE);
             StudyMarkdownRenderer.render(row.question, card.front);
-            row.getRoot().setOnClickListener(v -> start(v, card.id));
+            row.getRoot().setOnClickListener(v -> start(v, card.id, subjectId));
         }
     }
 
-    private void start(@NonNull View source, long id) {
+    private void start(@NonNull View source, long id, @Nullable Long subjectId) {
         MainNavigator.withNavigator(this, nav -> {
             nav.pulseBackground(source);
-            nav.openReviewSession(id);
+            nav.openReviewSession(id, subjectId);
         });
     }
 }

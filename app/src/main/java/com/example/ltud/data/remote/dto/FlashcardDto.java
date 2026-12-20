@@ -124,16 +124,20 @@ public final class FlashcardDto {
     public static final class Page {
         @NonNull public final List<FlashcardDto> cards;
         public final boolean hasNext;
+        public final int totalItems;
 
-        private Page(@NonNull List<FlashcardDto> cards, boolean hasNext) {
+        private Page(@NonNull List<FlashcardDto> cards, boolean hasNext, int totalItems) {
             this.cards = cards;
             this.hasNext = hasNext;
+            this.totalItems = totalItems;
         }
 
         @NonNull
         public static Page fromResponse(@NonNull JSONArray data, @NonNull JSONObject meta)
                 throws JSONException {
-            return new Page(listFromJson(data), meta.getJSONObject("pagination").getBoolean("has_next"));
+            JSONObject pagination = meta.getJSONObject("pagination");
+            return new Page(listFromJson(data), pagination.getBoolean("has_next"),
+                    pagination.getInt("total_items"));
         }
     }
 }

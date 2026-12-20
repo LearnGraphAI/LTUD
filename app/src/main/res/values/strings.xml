@@ -732,6 +732,9 @@
 
     <!-- Frame 3: Ôn tập & Phân tích Tiến độ -->
     <string name="review_title">Ôn tập</string>
+    <string name="review_all_subjects">Tất cả môn học</string>
+    <string name="review_subjects_loading">Đang tải môn học…</string>
+    <string name="review_subjects_retry">Tải lại môn học</string>
     <string name="review_queue_start">Bắt đầu ôn</string>
     <string name="review_queue_loading">Đang tải thẻ đến hạn…</string>
     <string name="review_queue_ready">Một lượt ôn ngắn để nhớ lâu hơn.</string>

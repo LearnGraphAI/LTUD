@@ -153,7 +153,7 @@ Source check against Android master cdf908d, LTUD-BE 7f2c1f2 and LTUD-AI 68638ee
 
 - Android reads subject_name, node_title and source_type when present. Create, edit (front/back only), delete, schedule, reminder, due and rating requests use FlashcardRepository. Review submission sends quality alone.
 - The scan confirmation body matches the Flask PREVIEW contract. The worker can run after a successful commit with new nodes. The Android success handler closes review without consuming flashcard_generation.
-- FlashcardScheduleFragment is the Review root (05.1). It shows up to five due fronts and upcoming dates in the reminder timezone. If overview fails, /reviews/due provides a limited queue without calendar totals. Sessions load up to 50 cards and submit Hard/Medium/Easy (3/4/5). The selected preview goes first if still due. Completion returns to the schedule.
+- FlashcardScheduleFragment is the Review root (05.1). All subjects is the default. Selecting a subject filters the paginated due queue, its total, the upcoming dates in the reminder timezone and the review session. The due queue remains available when the calendar request fails. Sessions load up to 50 cards and submit Hard/Medium/Easy (3/4/5). A tapped card goes first if still due, including cards beyond the initial session batch. Returning restores the selected subject.
 - Profile and the reminder dialog use account settings. Android notification delivery is separate and remains pending. Other pending work includes generation progress, node/job filters, AI preview and batch save, single-card GET, history and idempotent retries.
 - See [the API handoff](API_CONTRACT.md#automatic-cards-after-graph-commit) for request shapes and status handling.
 

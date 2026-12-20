@@ -182,8 +182,8 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     }
 
     @Override
-    public void openReviewSession(long firstCardId) {
-        openSubFragment(MainTab.REVIEW, SpacedReviewSessionFragment.newInstance(firstCardId));
+    public void openReviewSession(long firstCardId, @Nullable Long subjectId) {
+        openSubFragment(MainTab.REVIEW, SpacedReviewSessionFragment.newInstance(firstCardId, subjectId));
     }
 
     @Override

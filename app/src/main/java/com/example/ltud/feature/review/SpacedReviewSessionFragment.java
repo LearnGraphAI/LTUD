@@ -24,10 +24,13 @@ public final class SpacedReviewSessionFragment extends BaseFragment<FragmentSpac
     private Stage lastStage;
 
     @NonNull
-    public static SpacedReviewSessionFragment newInstance(long firstCardId) {
+    public static SpacedReviewSessionFragment newInstance(long firstCardId, @Nullable Long subjectId) {
         SpacedReviewSessionFragment fragment = new SpacedReviewSessionFragment();
         Bundle args = new Bundle();
         args.putLong(ReviewSessionViewModel.FIRST_CARD, firstCardId);
+        if (subjectId != null) {
+            args.putLong(ReviewSessionViewModel.SUBJECT_ID, subjectId);
+        }
         fragment.setArguments(args);
         return fragment;
     }

@@ -3,6 +3,7 @@ package com.example.ltud.feature.review;
 import android.app.Application;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.SavedStateHandle;
@@ -20,19 +21,24 @@ import java.util.List;
 public final class ReviewSessionViewModel extends AndroidViewModel {
     enum Stage { LOADING, FAILED, EMPTY, FRONT, BACK, SAVING, COMPLETE }
 
+    private static final int BATCH_SIZE = 50;
     private final MutableLiveData<Stage> stage = new MutableLiveData<>();
     private final FlashcardRepository repository;
     private List<FlashcardDto> cards = Collections.emptyList();
     private final int[] counts = new int[3];
     static final String FIRST_CARD = "first_card";
+    static final String SUBJECT_ID = "subject_id";
     private final long firstCardId;
+    @Nullable private final Long subjectId;
     private int index;
     private int error;
+    private boolean cleared;
 
     public ReviewSessionViewModel(@NonNull Application application, @NonNull SavedStateHandle saved) {
         super(application);
         Long requested = saved.get(FIRST_CARD);
         firstCardId = requested == null ? 0 : requested;
+        subjectId = saved.get(SUBJECT_ID);
         repository = new FlashcardRepository(application);
         load();
     }
@@ -71,20 +77,48 @@ public final class ReviewSessionViewModel extends AndroidViewModel {
             return;
         }
         stage.setValue(Stage.LOADING);
-        repository.listDueReviews(null, FlashcardScheduleViewModel.BATCH_SIZE, result -> {
+        loadPage(1);
+    }
+
+    private void loadPage(int page) {
+        repository.listDueReviewPage(subjectId, page, BATCH_SIZE, result -> {
+            if (cleared) {
+                return;
+            }
             if (!result.isSuccess() || result.value == null) {
                 stage.setValue(Stage.FAILED);
                 return;
             }
-            cards = new ArrayList<>(result.value);
-            for (int i = 1; i < cards.size(); i++) {
-                if (cards.get(i).id == firstCardId) {
-                    cards.add(0, cards.remove(i));
-                    break;
+            List<FlashcardDto> batch = result.value.cards;
+            if (page == 1) {
+                cards = new ArrayList<>(batch);
+            }
+            if (firstCardId != 0) {
+                for (int i = 0; i < batch.size(); i++) {
+                    FlashcardDto card = batch.get(i);
+                    if (card.id == firstCardId) {
+                        if (page == 1) {
+                            cards.remove(i);
+                        } else if (cards.size() == BATCH_SIZE) {
+                            cards.remove(BATCH_SIZE - 1);
+                        }
+                        cards.add(0, card);
+                        stage.setValue(Stage.FRONT);
+                        return;
+                    }
+                }
+                if (result.value.hasNext && !batch.isEmpty()) {
+                    loadPage(page + 1);
+                    return;
                 }
             }
             stage.setValue(cards.isEmpty() ? Stage.EMPTY : Stage.FRONT);
         });
+    }
+
+    @Override
+    protected void onCleared() {
+        cleared = true;
     }
 
     void flip() {
