@@ -22,6 +22,7 @@ import android.view.animation.DecelerateInterpolator;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 
 import com.example.ltud.R;
 import com.example.ltud.core.components.GraphLayoutEngine.GraphIndex;
@@ -29,6 +30,9 @@ import com.example.ltud.core.components.GraphLayoutEngine.LayoutConfig;
 import com.example.ltud.core.components.GraphLayoutEngine.LayoutResult;
 import com.example.ltud.core.components.KnowledgeGraphData.GraphData;
 import com.example.ltud.core.components.KnowledgeGraphData.GraphNode;
+
+import com.example.ltud.core.ui.MotionSettings;
+import com.example.ltud.core.ui.RadialGlow;
 
 import java.util.Collections;
 import java.util.List;
@@ -68,7 +72,7 @@ public class KnowledgeGraph2DView extends View {
     private static final float FIT_PADDING_DP = 32f;
     private static final float CULL_MARGIN_DP = 64f;
 
-    private static final float HALO_MULTIPLIER = 1.65f;
+    private static final float HALO_MULTIPLIER = 1.9f;
     private static final float FOCUS_OUTER_RING_MULTIPLIER = 1.48f;
     private static final float FOCUS_INNER_RING_GAP_DP = 2.2f;
     private static final float LABEL_OFFSET_DP = 13f;
@@ -145,10 +149,8 @@ public class KnowledgeGraph2DView extends View {
 
     private final Paint dotGridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint edgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint edgeHighlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint arrowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint nodePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint haloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint labelPillBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -158,6 +160,9 @@ public class KnowledgeGraph2DView extends View {
     private final RectF scratchLabelRect = new RectF();
     private final ViewportBounds viewportBounds = new ViewportBounds();
     private final Matrix dotMatrix = new Matrix();
+    private final GraphMotion motion = new GraphMotion(this);
+    private RadialGlow[] nodeGlows;
+    private RadialGlow ambientGlow;
 
     // Flat screen-space occupied label rectangles [left, top, right, bottom] to prevent overlap.
     private final float[] placedLabelRects = new float[MAX_VISIBLE_LABELS * 4];
@@ -199,7 +204,6 @@ public class KnowledgeGraph2DView extends View {
     private int labelSecondaryColor;
     private int labelMutedColor;
     private int edgeBaseColor;
-    private int edgeHighlightColor;
     private int pillBgColor;
     private int pillBorderColor;
     private float density;
@@ -246,7 +250,11 @@ public class KnowledgeGraph2DView extends View {
         labelSecondaryColor = ContextCompat.getColor(context, R.color.graph_label_secondary);
         labelMutedColor = ContextCompat.getColor(context, R.color.graph_label_muted);
         edgeBaseColor = ContextCompat.getColor(context, R.color.graph_edge_stroke);
-        edgeHighlightColor = ContextCompat.getColor(context, R.color.graph_edge_highlight);
+        ambientGlow = new RadialGlow(ContextCompat.getColor(context, R.color.color_primary));
+        nodeGlows = new RadialGlow[paletteColors.length];
+        for (int i = 0; i < paletteColors.length; i++) {
+            nodeGlows[i] = new RadialGlow(paletteColors[i]);
+        }
         pillBgColor = ContextCompat.getColor(context, R.color.lg_graph_badge_bg);
         pillBorderColor = ContextCompat.getColor(context, R.color.lg_graph_badge_border);
     }
@@ -256,13 +264,8 @@ public class KnowledgeGraph2DView extends View {
         edgePaint.setColor(edgeBaseColor);
         edgePaint.setStrokeCap(Paint.Cap.ROUND);
 
-        edgeHighlightPaint.setStyle(Paint.Style.STROKE);
-        edgeHighlightPaint.setColor(edgeHighlightColor);
-        edgeHighlightPaint.setStrokeCap(Paint.Cap.ROUND);
-
         arrowPaint.setStyle(Paint.Style.FILL);
         nodePaint.setStyle(Paint.Style.FILL);
-        haloPaint.setStyle(Paint.Style.FILL);
 
         ringPaint.setStyle(Paint.Style.STROKE);
         ringPaint.setStrokeWidth(1.6f * density);
@@ -297,6 +300,7 @@ public class KnowledgeGraph2DView extends View {
                 if (!interactive) {
                     return false;
                 }
+                isDragging = true;
                 applyPinchScale(detector);
                 return true;
             }
@@ -321,8 +325,21 @@ public class KnowledgeGraph2DView extends View {
 
     @Override
     protected void onDetachedFromWindow() {
-        cancelCameraAnimation();
+        stopAnimations();
         super.onDetachedFromWindow();
+    }
+
+    @Override
+    public void onVisibilityAggregated(boolean isVisible) {
+        super.onVisibilityAggregated(isVisible);
+        if (!isVisible) {
+            stopAnimations();
+        }
+    }
+
+    private void stopAnimations() {
+        cancelCameraAnimation();
+        motion.stop();
     }
 
     public void setInteractive(boolean interactive) {
@@ -340,6 +357,11 @@ public class KnowledgeGraph2DView extends View {
         this.focusedIndex = -1;
         this.hasFittedViewport = false;
         this.adjacentToFocused = new boolean[nodes.size()];
+        // A pending asynchronous layout must never be drawn against the new node list.
+        this.layoutResult = null;
+        cancelCameraAnimation();
+        motion.reset(nodes.size());
+        invalidate();
 
         int gen = layoutGeneration.incrementAndGet();
         LayoutConfig config = createLayoutConfig();
@@ -389,6 +411,9 @@ public class KnowledgeGraph2DView extends View {
         }
         result.index.fillAdjacentMask(focusedIndex, adjacentToFocused);
         fitToViewport(false);
+        if (hasFittedViewport) {
+            motion.reveal(focusedIndex);
+        }
     }
 
     @Override
@@ -420,10 +445,15 @@ public class KnowledgeGraph2DView extends View {
     }
 
     public void setFocusedNodeId(@Nullable String nodeId) {
+        updateFocus(nodeId, false);
+    }
+
+    private void updateFocus(@Nullable String nodeId, boolean tapped) {
         this.focusedNodeId = nodeId;
         if (layoutResult != null) {
             focusedIndex = layoutResult.index.indexOf(nodeId);
             layoutResult.index.fillAdjacentMask(focusedIndex, adjacentToFocused);
+            motion.focusOn(focusedIndex, tapped);
         }
         invalidate();
     }
@@ -487,6 +517,13 @@ public class KnowledgeGraph2DView extends View {
 
     private void animateCamera(float targetPanX, float targetPanY, float targetScale) {
         cancelCameraAnimation();
+        if (!isShown() || !MotionSettings.animationsEnabled(getContext())) {
+            panX = targetPanX;
+            panY = targetPanY;
+            scale = targetScale;
+            invalidate();
+            return;
+        }
         float startPanX = panX;
         float startPanY = panY;
         float startScale = scale;
@@ -520,9 +557,10 @@ public class KnowledgeGraph2DView extends View {
             return;
         }
 
+        LayoutResult result = this.layoutResult;
+        drawAmbientLighting(canvas, result, w, h);
         drawDotGrid(canvas, w, h);
 
-        LayoutResult result = this.layoutResult;
         if (result == null || result.index.nodeCount == 0) {
             return;
         }
@@ -539,6 +577,34 @@ public class KnowledgeGraph2DView extends View {
         canvas.restore();
 
         drawVisibleLabels(canvas, result, w, h);
+    }
+
+    private void drawAmbientLighting(@NonNull Canvas canvas, @Nullable LayoutResult result,
+                                     float width, float height) {
+        float drift = (1f - motion.pulse()) * 0.06f;
+        ambientGlow.draw(canvas, width * (0.32f + drift), height * 0.26f,
+                width * 0.78f, height * 0.86f, motion.alpha(37));
+        if (result == null) {
+            return;
+        }
+        float radius = Math.min(width, height) * 0.52f;
+        if (motion.isChangingFocus()) {
+            for (int i = 0; i < result.index.nodeCount; i++) {
+                drawFocusLight(canvas, result, i, radius);
+            }
+        } else if (focusedIndex >= 0) {
+            drawFocusLight(canvas, result, focusedIndex, radius);
+        }
+    }
+
+    private void drawFocusLight(@NonNull Canvas canvas, @NonNull LayoutResult result,
+                                int index, float radius) {
+        int alpha = motion.alpha(Math.round(26f * motion.weight(index)));
+        if (alpha > 0) {
+            float x = result.x[index] * scale + panX;
+            float y = result.y[index] * scale + panY;
+            glowForStatus(nodes.get(index).status).draw(canvas, x, y, radius, radius, alpha);
+        }
     }
 
     private void updateViewportBounds(float w, float h) {
@@ -564,6 +630,8 @@ public class KnowledgeGraph2DView extends View {
     private void drawVisibleEdges(@NonNull Canvas canvas, @NonNull LayoutResult result) {
         GraphIndex index = result.index;
         float baseStroke = Math.max(0.8f, density / Math.max(0.6f, scale * 0.85f));
+        float normalAlpha = EDGE_ALPHA_DEFAULT
+                + (EDGE_ALPHA_DIMMED - EDGE_ALPHA_DEFAULT) * motion.focusPresence();
 
         for (int e = 0; e < index.edgeCount; e++) {
             int from = index.edgeFrom[e];
@@ -576,13 +644,29 @@ public class KnowledgeGraph2DView extends View {
                 continue;
             }
 
-            boolean isFocusEdge = (from == focusedIndex || to == focusedIndex);
-            boolean filteredOut = isEdgeFilteredOut(nodes.get(from), nodes.get(to));
-            Paint paint = styleEdgePaint(from, to, isFocusEdge, filteredOut, baseStroke);
-            canvas.drawLine(x1, y1, x2, y2, paint);
+            GraphNode source = nodes.get(from);
+            GraphNode target = nodes.get(to);
+            boolean filteredOut = isEdgeFilteredOut(source, target);
+            float fromWeight = filteredOut ? 0f : motion.weight(from);
+            float toWeight = filteredOut ? 0f : motion.weight(to);
+            float highlight = Math.min(1f, fromWeight + toWeight);
+            edgePaint.setColor(edgeBaseColor);
+            edgePaint.setStrokeWidth(baseStroke * (filteredOut ? 0.8f : 1f + 0.65f * highlight));
+            if (highlight > 0f) {
+                boolean hasGap = source.status == KnowledgeGraphData.STATUS_GAP
+                        || target.status == KnowledgeGraphData.STATUS_GAP;
+                int highlightColor = hasGap ? colorForStatus(KnowledgeGraphData.STATUS_GAP)
+                        : ColorUtils.blendARGB(colorForStatus(target.status),
+                                colorForStatus(source.status), toWeight / (fromWeight + toWeight));
+                edgePaint.setColor(ColorUtils.blendARGB(edgeBaseColor, highlightColor, highlight));
+            }
+            int alpha = filteredOut ? FILTERED_EDGE_ALPHA
+                    : Math.round(normalAlpha + (EDGE_ALPHA_FOCUSED - normalAlpha) * highlight);
+            edgePaint.setAlpha(motion.alpha(alpha));
+            canvas.drawLine(x1, y1, x2, y2, edgePaint);
 
-            if (isFocusEdge && !filteredOut && scale >= ZOOM_ARROW_THRESHOLD) {
-                drawEdgeArrow(canvas, x1, y1, x2, y2, result.radiusPx[to], paint);
+            if (highlight > 0f && scale >= ZOOM_ARROW_THRESHOLD) {
+                drawEdgeArrow(canvas, x1, y1, x2, y2, result.radiusPx[to], highlight);
             }
         }
     }
@@ -592,43 +676,6 @@ public class KnowledgeGraph2DView extends View {
                 && (!matchesFilter(source) || !matchesFilter(target));
     }
 
-    @NonNull
-    private Paint styleEdgePaint(
-            int from,
-            int to,
-            boolean isFocusEdge,
-            boolean filteredOut,
-            float baseStroke
-    ) {
-        if (filteredOut) {
-            edgePaint.setColor(edgeBaseColor);
-            edgePaint.setAlpha(FILTERED_EDGE_ALPHA);
-            edgePaint.setStrokeWidth(baseStroke * 0.8f);
-            return edgePaint;
-        }
-        if (isFocusEdge) {
-            GraphNode source = nodes.get(from);
-            GraphNode target = nodes.get(to);
-            int focusStatus = resolveFocusedEdgeStatus(from, source, target);
-            edgeHighlightPaint.setColor(colorForStatus(focusStatus));
-            edgeHighlightPaint.setAlpha(EDGE_ALPHA_FOCUSED);
-            edgeHighlightPaint.setStrokeWidth(baseStroke * 1.65f);
-            return edgeHighlightPaint;
-        }
-        edgePaint.setColor(edgeBaseColor);
-        edgePaint.setAlpha(focusedIndex >= 0 ? EDGE_ALPHA_DIMMED : EDGE_ALPHA_DEFAULT);
-        edgePaint.setStrokeWidth(baseStroke);
-        return edgePaint;
-    }
-
-    private int resolveFocusedEdgeStatus(int from, @NonNull GraphNode source, @NonNull GraphNode target) {
-        if (source.status == KnowledgeGraphData.STATUS_GAP
-                || target.status == KnowledgeGraphData.STATUS_GAP) {
-            return KnowledgeGraphData.STATUS_GAP;
-        }
-        return from == focusedIndex ? target.status : source.status;
-    }
-
     private void drawEdgeArrow(
             @NonNull Canvas canvas,
             float x1,
@@ -636,7 +683,7 @@ public class KnowledgeGraph2DView extends View {
             float x2,
             float y2,
             float targetRadius,
-            @NonNull Paint edgeStyle
+            float highlight
     ) {
         float dx = x2 - x1;
         float dy = y2 - y1;
@@ -660,8 +707,8 @@ public class KnowledgeGraph2DView extends View {
         arrowPath.lineTo(baseX + uy * arrowHalfW, baseY - ux * arrowHalfW);
         arrowPath.close();
 
-        arrowPaint.setColor(edgeStyle.getColor());
-        arrowPaint.setAlpha(edgeStyle.getAlpha());
+        arrowPaint.setColor(edgePaint.getColor());
+        arrowPaint.setAlpha(Math.round(edgePaint.getAlpha() * highlight));
         canvas.drawPath(arrowPath, arrowPaint);
     }
 
@@ -691,31 +738,37 @@ public class KnowledgeGraph2DView extends View {
         boolean matches = matchesFilter(node) || isFocused;
         int baseColor = colorForStatus(node.status);
 
-        haloPaint.setColor(baseColor);
-        haloPaint.setAlpha(resolveHaloAlpha(matches, isFocused, isNeighbor));
-        canvas.drawCircle(cx, cy, radius * HALO_MULTIPLIER, haloPaint);
+        float focusWeight = motion.weight(index);
+        float pulse = isFocused ? motion.pulse() : 1f;
+        float breath = pulse * (1f - pulse) * 4f;
+        float haloRadius = radius * (HALO_MULTIPLIER + 0.28f * breath);
+        int baseHalo = resolveHaloAlpha(matches, isNeighbor);
+        RadialGlow glow = glowForStatus(node.status);
+        glow.draw(canvas, cx, cy, haloRadius, haloRadius,
+                motion.alpha(Math.round(baseHalo + (HALO_ALPHA_FOCUSED - baseHalo) * focusWeight)));
+        if (pulse < 1f) {
+            float pulseRadius = radius + (8f + 18f * pulse) * density / Math.max(scale, 0.75f);
+            glow.draw(canvas, cx, cy, pulseRadius, pulseRadius,
+                    Math.round(88f * (1f - pulse) * (1f - pulse)));
+        }
 
         nodePaint.setColor(baseColor);
-        nodePaint.setAlpha(matches
-                ? (isFocused || isNeighbor ? MAX_ALPHA : NODE_ALPHA_DEFAULT)
-                : FILTERED_NODE_ALPHA);
+        int nodeAlpha = matches ? (isNeighbor ? MAX_ALPHA : NODE_ALPHA_DEFAULT) : FILTERED_NODE_ALPHA;
+        nodePaint.setAlpha(motion.alpha(Math.round(nodeAlpha + (MAX_ALPHA - nodeAlpha) * focusWeight)));
         canvas.drawCircle(cx, cy, radius, nodePaint);
 
-        if (isFocused) {
+        if (focusWeight > 0f) {
             ringPaint.setStrokeWidth(1.8f * density / Math.max(0.75f, scale));
-            ringPaint.setAlpha(MAX_ALPHA);
+            ringPaint.setAlpha(motion.alpha(Math.round(MAX_ALPHA * focusWeight)));
             canvas.drawCircle(cx, cy, radius + FOCUS_INNER_RING_GAP_DP * density / scale, ringPaint);
-            ringPaint.setAlpha(FOCUS_RING_OUTER_ALPHA);
-            canvas.drawCircle(cx, cy, radius * FOCUS_OUTER_RING_MULTIPLIER, ringPaint);
+            ringPaint.setAlpha(motion.alpha(Math.round(FOCUS_RING_OUTER_ALPHA * focusWeight)));
+            canvas.drawCircle(cx, cy, radius * (FOCUS_OUTER_RING_MULTIPLIER + 0.1f * breath), ringPaint);
         }
     }
 
-    private static int resolveHaloAlpha(boolean matches, boolean isFocused, boolean isNeighbor) {
+    private static int resolveHaloAlpha(boolean matches, boolean isNeighbor) {
         if (!matches) {
             return HALO_ALPHA_FILTERED;
-        }
-        if (isFocused) {
-            return HALO_ALPHA_FOCUSED;
         }
         return isNeighbor ? HALO_ALPHA_NEIGHBOR : HALO_ALPHA_DEFAULT;
     }
@@ -864,9 +917,16 @@ public class KnowledgeGraph2DView extends View {
     }
 
     private int colorForStatus(int status) {
-        return (status >= 0 && status < paletteColors.length)
-                ? paletteColors[status]
-                : paletteColors[KnowledgeGraphData.STATUS_UNEXPLORED];
+        return paletteColors[paletteIndex(status)];
+    }
+
+    private RadialGlow glowForStatus(int status) {
+        return nodeGlows[paletteIndex(status)];
+    }
+
+    private int paletteIndex(int status) {
+        return status >= 0 && status < paletteColors.length
+                ? status : KnowledgeGraphData.STATUS_UNEXPLORED;
     }
 
     @Override
@@ -887,6 +947,14 @@ public class KnowledgeGraph2DView extends View {
                 return true;
             case MotionEvent.ACTION_MOVE:
                 handleDragMove(event);
+                return true;
+            case MotionEvent.ACTION_POINTER_DOWN:
+                isDragging = true;
+                return true;
+            case MotionEvent.ACTION_POINTER_UP:
+                int remaining = event.getActionIndex() == 0 ? 1 : 0;
+                lastTouchX = event.getX(remaining);
+                lastTouchY = event.getY(remaining);
                 return true;
             case MotionEvent.ACTION_UP:
                 requestParentIntercept(false);
@@ -957,11 +1025,8 @@ public class KnowledgeGraph2DView extends View {
         }
 
         if (bestIdx >= 0) {
-            focusedIndex = bestIdx;
             GraphNode selected = nodes.get(bestIdx);
-            focusedNodeId = selected.id;
-            result.index.fillAdjacentMask(focusedIndex, adjacentToFocused);
-            invalidate();
+            updateFocus(selected.id, true);
             if (nodeSelectedListener != null) {
                 nodeSelectedListener.onNodeSelected(selected);
             }

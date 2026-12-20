@@ -1,5 +1,11 @@
 # Project status
 
+## Graph and tab visual effects
+
+- Knowledge Graph, Home, welcome, extraction review, and fullscreen use the same Canvas renderer. It draws cached AGSL radial glows on hardware Canvas at API 33+ and cached gradients otherwise. A 200 ms reveal, 220 ms focus fade, and 420 ms tap pulse settle without an idle render loop.
+- The four Fragment tabs retain visited root views and use a 220 ms crossfade with a small directional light on the Material bar. The system animator setting governs motion.
+- Debug and instrumentation APK assembly and all 116 JVM tests passed. Two targeted tests passed on the API 37 emulator with normal and disabled system animations, covering software Canvas rendering, tap, pan, pinch, zoom, rapid tab changes, nested Back, and Activity recreation. Live graph and fullscreen checks used the same emulator. Android 12 and earlier runtime testing remains pending.
+
 ## Dark theme
 
 - Figma uses Light and Dark semantic modes. All 49 product frames across four pages were checked in Dark mode. The onboarding glow and Settings switch were visually verified through Figma MCP.

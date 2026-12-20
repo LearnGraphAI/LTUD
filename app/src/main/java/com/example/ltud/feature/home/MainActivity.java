@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.transition.Fade;
+import android.transition.TransitionManager;
 import android.view.LayoutInflater;
 import android.view.View;
 
@@ -12,9 +14,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
+import androidx.lifecycle.Lifecycle;
 
 import com.example.ltud.R;
 import com.example.ltud.core.base.BaseActivity;
+import com.example.ltud.core.ui.MotionSettings;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.data.remote.dto.FlashcardDto;
 import com.example.ltud.databinding.ActivityMainBinding;
@@ -37,12 +42,15 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
 
     public static final String EXTRA_TARGET_TAB = "com.example.ltud.EXTRA_TARGET_TAB";
     public static final int NO_TAB_ID = 0;
+    private static final long TAB_TRANSITION_MS = 220L;
+    private static final String TAB_TRANSITION_TARGET = "main_tab";
     private static final String STATE_SELECTED_TAB = "state_selected_tab";
 
     @NonNull
     private MainTab selectedTab = MainTab.defaultTab();
     private boolean updatingSelectionProgrammatically;
     private boolean suppressBackStackSync;
+    private TabTransitionAccent tabAccent;
 
     @NonNull
     public static Intent createTabIntent(@NonNull Context context, @NonNull MainTab tab) {
@@ -74,6 +82,7 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     @Override
     protected void initViews() {
         SystemBarInsets.applyToPadding(getBinding().main);
+        tabAccent = new TabTransitionAccent(bottomNavigation());
     }
 
     @Override
@@ -101,6 +110,12 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     }
 
     @Override
+    protected void onPause() {
+        finishTabTransition();
+        super.onPause();
+    }
+
+    @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_SELECTED_TAB, selectedTab.getMenuItemId());
@@ -109,8 +124,8 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     @Override
     public void selectTab(@NonNull MainTab tab) {
         Objects.requireNonNull(tab, "tab");
-        syncBottomNavSelection(tab);
         switchToTab(tab);
+        syncBottomNavSelection(tab);
     }
 
     @Override
@@ -196,7 +211,7 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     }
 
     private void updateBottomBarVisibility() {
-        Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
+        Fragment current = currentFragment(getSupportFragmentManager());
         getBinding().layoutBottomNav.getRoot().setVisibility(
                 current instanceof SpacedReviewSessionFragment
                         || current instanceof CreateFlashcardFragment
@@ -207,15 +222,70 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     }
 
     private void switchToTab(@NonNull MainTab tab) {
+        FragmentManager manager = getSupportFragmentManager();
+        manager.executePendingTransactions();
+        MainTab previousTab = selectedTab;
         selectedTab = tab;
-        FragmentManager fragmentManager = getSupportFragmentManager();
-        if (fragmentManager.getBackStackEntryCount() > 0) {
-            clearBackStackSilently(fragmentManager);
-            updateBottomBarVisibility();
+        boolean hadNestedScreen = manager.getBackStackEntryCount() > 0;
+        Fragment outgoing = currentFragment(manager);
+        if (!hadNestedScreen && MainTab.fromFragment(outgoing) == tab) {
+            return;
         }
-        fragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, tab.createRootFragment())
-                .commit();
+        finishTabTransition();
+        if (hadNestedScreen) {
+            clearBackStackSilently(manager);
+            outgoing = currentFragment(manager);
+        }
+        Fragment incoming = findRoot(manager, tab);
+        if (incoming == outgoing && outgoing != null) {
+            updateBottomBarVisibility();
+            return;
+        }
+        boolean animate = outgoing != null && getBinding().fragmentContainer.isLaidOut()
+                && getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)
+                && MotionSettings.animationsEnabled(this);
+        if (animate) {
+            Fade fade = new Fade();
+            fade.addTarget(TAB_TRANSITION_TARGET);
+            fade.setDuration(TAB_TRANSITION_MS);
+            TransitionManager.beginDelayedTransition(getBinding().fragmentContainer, fade);
+        }
+        FragmentTransaction transaction = manager.beginTransaction().setReorderingAllowed(true);
+        if (outgoing != null) {
+            transaction.hide(outgoing).setMaxLifecycle(outgoing, Lifecycle.State.STARTED);
+        }
+        if (incoming == null) {
+            incoming = tab.createRootFragment();
+            transaction.add(R.id.fragmentContainer, incoming, tab.name());
+        } else {
+            transaction.show(incoming).setMaxLifecycle(incoming, Lifecycle.State.RESUMED);
+        }
+        transaction.setPrimaryNavigationFragment(incoming).commitNow();
+        updateBottomBarVisibility();
+        if (animate) {
+            tabAccent.start(previousTab.getMenuItemId(), tab.getMenuItemId(), TAB_TRANSITION_MS);
+        }
+    }
+
+    private void finishTabTransition() {
+        TransitionManager.endTransitions(getBinding().fragmentContainer);
+        tabAccent.stop();
+    }
+
+    @Nullable
+    private Fragment currentFragment(@NonNull FragmentManager manager) {
+        Fragment primary = manager.getPrimaryNavigationFragment();
+        return primary != null ? primary : manager.findFragmentById(R.id.fragmentContainer);
+    }
+
+    @Nullable
+    private Fragment findRoot(@NonNull FragmentManager manager, @NonNull MainTab tab) {
+        for (Fragment fragment : manager.getFragments()) {
+            if (MainTab.fromFragment(fragment) == tab) {
+                return fragment;
+            }
+        }
+        return null;
     }
 
     private void clearBackStackSilently(@NonNull FragmentManager fragmentManager) {
@@ -248,15 +318,22 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
                 return stackedTab;
             }
         }
-        Fragment current = fragmentManager.findFragmentById(R.id.fragmentContainer);
+        Fragment current = currentFragment(fragmentManager);
         return MainTab.fromFragment(current);
     }
 
     private void openSubFragment(@NonNull MainTab parentTab, @NonNull Fragment fragment) {
         syncBottomNavSelection(parentTab);
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragmentContainer, fragment)
+        finishTabTransition();
+        FragmentManager manager = getSupportFragmentManager();
+        manager.executePendingTransactions();
+        Fragment current = currentFragment(manager);
+        FragmentTransaction transaction = manager.beginTransaction().setReorderingAllowed(true);
+        if (current != null) {
+            transaction.remove(current);
+        }
+        transaction.add(R.id.fragmentContainer, fragment)
+                .setPrimaryNavigationFragment(fragment)
                 .addToBackStack(parentTab.name())
                 .commit();
     }
