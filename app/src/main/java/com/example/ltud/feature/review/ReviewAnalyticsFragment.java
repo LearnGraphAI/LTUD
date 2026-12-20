@@ -15,16 +15,24 @@ import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.components.GlobalSearchDialog;
 import com.example.ltud.data.remote.dto.AnalyticsOverviewDto;
+import com.example.ltud.data.remote.dto.FlashcardDto;
 import com.example.ltud.data.repository.AnalyticsRepository;
 import com.example.ltud.data.repository.AuthRepository;
+import com.example.ltud.data.repository.FlashcardRepository;
 import com.example.ltud.feature.home.BottomNavHelper;
 import com.example.ltud.core.ui.UiPreviewNotice;
 import com.example.ltud.feature.home.MainNavigator;
 import com.example.ltud.feature.profile.ProfileAvatarStorage;
 
+import com.google.android.material.button.MaterialButton;
+
+import java.util.Collections;
 import java.util.List;
 
 public final class ReviewAnalyticsFragment extends Fragment {
+
+    private static final int DUE_QUEUE_LIMIT = 50;
+    private static final int DUE_PREVIEW_LIMIT = 3;
 
     private AppHeaderView headerTopBar;
     private LinearLayout layoutDueCards;
@@ -33,6 +41,12 @@ public final class ReviewAnalyticsFragment extends Fragment {
     private TextView tvStreakSubtitle;
     private TextView tvDueBadgeCount;
     private TextView tvRetentionValue;
+    private TextView tvReviewQueueState;
+    private TextView tvReviewDuePreviewTitle;
+    private MaterialButton btnStartReview;
+    private FlashcardRepository flashcardRepository;
+    private List<FlashcardDto> dueCards = Collections.emptyList();
+    private int dueQueueRequestId;
     private AuthRepository authRepository;
     private AnalyticsRepository analyticsRepository;
 
@@ -44,6 +58,7 @@ public final class ReviewAnalyticsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         authRepository = AuthRepository.get(requireContext().getApplicationContext());
+        flashcardRepository = new FlashcardRepository(requireContext().getApplicationContext());
         analyticsRepository = new AnalyticsRepository(requireContext().getApplicationContext());
 
         headerTopBar = view.findViewById(R.id.headerTopBar);
@@ -53,23 +68,21 @@ public final class ReviewAnalyticsFragment extends Fragment {
         tvStreakSubtitle = view.findViewById(R.id.tvStreakSubtitle);
         tvDueBadgeCount = view.findViewById(R.id.tvDueBadgeCount);
         tvRetentionValue = view.findViewById(R.id.tvRetentionValue);
+        tvReviewQueueState = view.findViewById(R.id.tvReviewQueueState);
+        tvReviewDuePreviewTitle = view.findViewById(R.id.tvReviewDuePreviewTitle);
+        btnStartReview = view.findViewById(R.id.btnStartReview);
 
-        // The API supplies totals, not per-day streak history or concept due-card details.
+        // The analytics API supplies totals without per-day streak history.
         tvStreakGoal.setText(R.string.remote_data_pending);
         tvStreakSubtitle.setText(R.string.remote_data_pending);
-        tvDueBadgeCount.setText(R.string.remote_data_pending);
         tvRetentionValue.setText(R.string.remote_data_pending);
-        TextView notice = new TextView(requireContext());
-        notice.setText(R.string.analytics_due_details_notice);
-        notice.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_text_secondary));
-        layoutDueCards.addView(notice);
         setupListeners(view);
-        loadRemoteAnalytics();
     }
 
     @Override
     public void onResume() {
         super.onResume();
+        loadDueQueue();
         loadRemoteAnalytics();
     }
 
@@ -85,7 +98,7 @@ public final class ReviewAnalyticsFragment extends Fragment {
         view.findViewById(R.id.btnOpenSchedule).setOnClickListener(v -> openSpacedRepetition());
         view.findViewById(R.id.btnQuickCreateFlashcard).setOnClickListener(v ->
                 MainNavigator.withNavigator(this, MainNavigator::openCreateFlashcard));
-        view.findViewById(R.id.btnQuickAiTutor).setOnClickListener(v -> openAiTutor());
+        btnStartReview.setOnClickListener(v -> startDueReview());
         view.findViewById(R.id.btnExportPdf).setOnClickListener(UiPreviewNotice::show);
         view.findViewById(R.id.btnExportOptions).setOnClickListener(UiPreviewNotice::show);
     }
@@ -112,9 +125,6 @@ public final class ReviewAnalyticsFragment extends Fragment {
             if (tvStreakSubtitle != null) {
                 tvStreakSubtitle.setText(getString(R.string.analytics_streak_summary,
                         overview.currentStreakDays, overview.longestStreakDays));
-            }
-            if (tvDueBadgeCount != null) {
-                tvDueBadgeCount.setText(String.valueOf(overview.dueReviewsCount));
             }
             if (tvRetentionValue != null) {
                 int retentionPct = (int) Math.round(overview.averageRetentionPercent);
@@ -162,8 +172,60 @@ public final class ReviewAnalyticsFragment extends Fragment {
         MainNavigator.withNavigator(this, MainNavigator::openSpacedRepetition);
     }
 
-    private void openAiTutor() {
-        MainNavigator.withNavigator(this, MainNavigator::openAiTutor);
+    private void loadDueQueue() {
+        if (btnStartReview == null || !authRepository.hasSession()) {
+            return;
+        }
+        int requestId = ++dueQueueRequestId;
+        btnStartReview.setEnabled(false);
+        btnStartReview.setText(R.string.review_queue_start);
+        tvReviewQueueState.setText(R.string.review_queue_loading);
+        flashcardRepository.listDueReviews(null, DUE_QUEUE_LIMIT, result -> {
+            if (requestId != dueQueueRequestId || btnStartReview == null) {
+                return;
+            }
+            if (!result.isSuccess() || result.value == null) {
+                renderDueQueue(Collections.emptyList());
+                tvDueBadgeCount.setVisibility(View.GONE);
+                tvReviewQueueState.setText(R.string.spaced_load_failed);
+                btnStartReview.setText(R.string.review_queue_retry);
+                btnStartReview.setEnabled(true);
+                return;
+            }
+            renderDueQueue(result.value);
+        });
+    }
+
+    private void renderDueQueue(@NonNull List<FlashcardDto> cards) {
+        dueCards = cards;
+        int count = cards.size();
+        tvDueBadgeCount.setVisibility(View.VISIBLE);
+        tvDueBadgeCount.setText(count == DUE_QUEUE_LIMIT
+                ? getString(R.string.review_queue_count_at_least, count)
+                : getResources().getQuantityString(R.plurals.review_queue_count, count, count));
+        tvReviewQueueState.setText(cards.isEmpty()
+                ? R.string.spaced_due_empty : R.string.review_queue_ready);
+        btnStartReview.setEnabled(!cards.isEmpty());
+        tvReviewDuePreviewTitle.setVisibility(cards.isEmpty() ? View.GONE : View.VISIBLE);
+        layoutDueCards.removeAllViews();
+
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        int previewCount = Math.min(count, DUE_PREVIEW_LIMIT);
+        for (int i = 0; i < previewCount; i++) {
+            TextView row = (TextView) inflater.inflate(
+                    R.layout.item_review_due_preview, layoutDueCards, false);
+            row.setText(cards.get(i).front);
+            layoutDueCards.addView(row);
+        }
+    }
+
+    private void startDueReview() {
+        if (dueCards.isEmpty()) {
+            loadDueQueue();
+            return;
+        }
+        SpacedReviewSessionDialog.show(requireContext(), dueCards, flashcardRepository,
+                this::loadDueQueue);
     }
 
     @Override
@@ -174,6 +236,11 @@ public final class ReviewAnalyticsFragment extends Fragment {
         tvStreakGoal = null;
         tvStreakSubtitle = null;
         tvDueBadgeCount = null;
+        tvReviewQueueState = null;
+        tvReviewDuePreviewTitle = null;
+        btnStartReview = null;
+        dueCards = Collections.emptyList();
+        dueQueueRequestId++;
         tvRetentionValue = null;
         super.onDestroyView();
     }

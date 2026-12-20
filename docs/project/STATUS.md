@@ -78,6 +78,10 @@
 - Live authenticated backend mutation/OTP delivery and API 24 runtime remain unverified. No credentials were requested or read, and no real backend data was mutated.
 - Full change inventory, exceptions and examples: TIMESTAMP_MIGRATION_REPORT.md.
 
+## Figma Screens 05
+
+- Review surfaces the backend due flashcard queue and starts the existing SM-2 session directly. Debug assembly and JVM unit tests passed.
+
 ## Implemented integration boundaries
 - AuthRepository owns async auth, OTP/recovery, encrypted session restore, single-flight refresh, authorized requests and logout.
 - ProfileRepository: GET/PUT /users/me; SubjectRepository: list/detail/create/update/delete; FlashcardRepository: create/list/due/submit review; AnalyticsRepository: overview and search.

@@ -386,7 +386,16 @@
     <string name="graph_btn_study_now">Học ngay →</string>
 
     <!-- Frame 3: Ôn tập & Phân tích Tiến độ -->
-    <string name="review_title">Ôn tập &amp; Tiến độ</string>
+    <string name="review_title">Ôn tập</string>
+    <string name="review_queue_start">Bắt đầu ôn</string>
+    <string name="review_queue_loading">Đang tải thẻ đến hạn…</string>
+    <string name="review_queue_ready">Một lượt ôn ngắn để nhớ lâu hơn.</string>
+    <string name="review_queue_retry">Thử lại</string>
+    <string name="review_queue_count_at_least">Ít nhất %1$d thẻ</string>
+    <plurals name="review_queue_count">
+        <item quantity="one">%1$d thẻ</item>
+        <item quantity="other">%1$d thẻ</item>
+    </plurals>
     <string name="review_streak_title">Chuỗi học tập: 14 ngày</string>
     <string name="review_streak_goal">Mục tiêu: 20 ngày</string>
     <string name="review_streak_subtitle">Giữ vững phong độ! Hoàn thành ôn tập hôm nay để duy trì chuỗi.</string>
