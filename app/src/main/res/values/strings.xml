@@ -27,39 +27,34 @@
     <string name="welcome_step_description">Bước %1$d trên %2$d</string>
     <string name="welcome_preview_text">text</string>
     <string-array name="welcome_titles">
-        <item>Bản đồ hóa Tri thức, Cá nhân hóa Học tập cùng AI</item>
-        <item>Trợ giảng Socratic AI, Hiểu Sâu Bản Chất</item>
-        <item>Lộ trình Cá nhân hóa, Bứt phá Điểm số</item>
+        <item>Bản đồ Tri thức 2D\nKết nối bài giảng</item>
+        <item>Ôn Flashcard,\nnhớ lâu hơn</item>
     </string-array>
     <string-array name="welcome_descriptions">
-        <item>Khám phá lỗ hổng kiến thức, học tập tương tác với trợ giảng Socratic và bứt phá điểm số đại học.</item>
-        <item>AI không đưa đáp án sẵn mà gợi mở từng bước, giúp bạn tự khám phá lời giải và nhớ lâu hơn.</item>
-        <item>Tự động tổng hợp phiên học vi mô 15 phút và câu hỏi phản xạ tập trung vào lỗ hổng.</item>
+        <item>Xem các khái niệm liên quan, phần đã vững và những chỗ cần ôn trong từng môn học.</item>
+        <item>Thẻ được tạo từ Bản đồ Tri thức. Lịch SM-2 nhắc ôn khi thẻ đến hạn.</item>
     </string-array>
     <string-array name="welcome_feature_titles">
         <item>Bản đồ Tri thức 2D trực quan</item>
-        <item>Trợ giảng Socratic 1-on-1</item>
-        <item>Lộ trình Spaced Repetition</item>
-        <item>Phát hiện lỗ hổng tiên quyết</item>
-        <item>Chẩn đoán bằng Heatmap</item>
-        <item>Giải thích theo ngữ cảnh slide</item>
-        <item>Phiên học vi mô 15 phút</item>
-        <item>Đồng bộ bài giảng tức thì</item>
-        <item>Hoạt động cả khi Offline</item>
+        <item>Quét slide bài giảng</item>
+        <item>Flashcard và lịch ôn SM-2</item>
+        <item>Nhắc ôn theo lịch SM-2</item>
+        <item>Flashcard tự động</item>
     </string-array>
     <string-array name="welcome_feature_descriptions">
         <item>Kết nối khái niệm bài giảng, chạm để xem chi tiết</item>
-        <item>Hỏi đáp gợi mở, thấu suốt bản chất vấn đề</item>
-        <item>Ôn tập đúng điểm rơi trí nhớ trước kỳ thi</item>
-        <item>Truy vết chính xác mắt xích kiến thức bị hổng</item>
-        <item>Phân loại thành thạo theo 4 màu trực quan</item>
-        <item>Liên kết trực tiếp với bài giảng và vở ghi của bạn</item>
-        <item>Học nhanh mọi lúc, tối ưu cho lịch trình đại học</item>
-        <item>Chụp ảnh slide để AI tự động mở rộng đồ thị</item>
-        <item>Ôn tập đồ thị và flashcard không cần mạng</item>
+        <item>Thêm khái niệm từ slide vào bản đồ</item>
+        <item>Ôn các thẻ đến hạn theo lịch lặp lại</item>
+        <item>Tập trung vào những thẻ đã đến hạn</item>
+        <item>Tạo thẻ từ khái niệm trên bản đồ của môn.</item>
     </string-array>
-    <string name="welcome_socratic_preview_description">Minh họa trợ giảng Socratic</string>
-    <string name="welcome_roadmap_preview_description">Minh họa lộ trình ôn tập</string>
+    <string name="welcome_flashcard_preview_title">Lịch ôn flashcard</string>
+    <string name="welcome_flashcard_preview_subject">Cấu trúc Dữ liệu · SM-2</string>
+    <string name="welcome_flashcard_preview_due">ĐẾN HẠN</string>
+    <string name="welcome_flashcard_preview_question">Vì sao Dijkstra không dùng cạnh âm?</string>
+    <string name="welcome_flashcard_preview_source">Nguồn · Nút Dijkstra</string>
+    <string name="welcome_flashcard_preview_next">Lịch ôn tiếp theo</string>
+    <string name="welcome_flashcard_preview_summary">Điều chỉnh theo mức ghi nhớ của bạn.</string>
 
     <!-- Authentication -->
     <string name="auth_brand">LearnGraph AI</string>

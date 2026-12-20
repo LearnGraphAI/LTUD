@@ -1,5 +1,9 @@
 # Project status
 
+## Figma Screens 01
+
+- The two-step Android onboarding matches the active Knowledge Map and flashcard introduction frames. Skip and the final CTA open login. Debug assembly and JVM unit tests passed.
+
 ## Guest mode removal
 
 - Removed the Guest viewing flow across preferences (`AppPreferences`), security/backup rules (`AuthSessionStore`, `backup_rules.xml`, `data_extraction_rules.xml`), networking (`ApiClient` `X-Guest-Token`), repositories (`AuthRepository`, `ProfileRepository`), `LearnGraphApplication`, `WelcomeActivity`, `LoginActivity`/`activity_login.xml`, `GlobalSearchDialog`, Home, Profile, Subjects, Review, string resources (`values` and `values-en`), unit/instrumentation tests, and `COMPONENT_CATALOG.md`.

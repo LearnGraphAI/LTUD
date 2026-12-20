@@ -27,39 +27,34 @@
     <string name="welcome_step_description">Step %1$d of %2$d</string>
     <string name="welcome_preview_text">text</string>
     <string-array name="welcome_titles">
-        <item>Map Your Knowledge, Personalize Learning with AI</item>
-        <item>Socratic AI Tutor, Deep Conceptual Mastery</item>
-        <item>Personalized Roadmap, Boost Your Grades</item>
+        <item>2D Knowledge Map\nConnect your lectures</item>
+        <item>Review flashcards,\nremember longer</item>
     </string-array>
     <string-array name="welcome_descriptions">
-        <item>Discover knowledge gaps, learn interactively with a Socratic tutor, and excel in university courses.</item>
-        <item>Instead of giving away answers, AI guides you step-by-step so you discover solutions yourself and retain them longer.</item>
-        <item>Automatically builds 15-minute micro-sessions and active recall drills focused on your weak concepts.</item>
+        <item>See related concepts, what you know well, and what needs review in each subject.</item>
+        <item>Flashcards come from the Knowledge Map. SM-2 reminds you when a card is due.</item>
     </string-array>
     <string-array name="welcome_feature_titles">
-        <item>Visual 2D Knowledge Graph</item>
-        <item>1-on-1 Socratic Tutor</item>
-        <item>Spaced Repetition Roadmap</item>
-        <item>Prerequisite Gap Detection</item>
-        <item>Heatmap Diagnosis</item>
-        <item>Slide-Contextual Explanations</item>
-        <item>15-Minute Micro-Sessions</item>
-        <item>Instant Lecture Sync</item>
-        <item>Works Offline</item>
+        <item>Interactive 2D Knowledge Map</item>
+        <item>Scan lecture slides</item>
+        <item>Flashcards and SM-2 review</item>
+        <item>SM-2 review reminders</item>
+        <item>Automatic flashcards</item>
     </string-array>
     <string-array name="welcome_feature_descriptions">
-        <item>Connect lecture concepts visually, tap any node for details</item>
-        <item>Guided Q&amp;A to understand the core principles</item>
-        <item>Review at the optimal memory interval before exams</item>
-        <item>Pinpoint missing prerequisite links accurately</item>
-        <item>Color-coded mastery tracking across 4 states</item>
-        <item>Linked directly to your slides and study notes</item>
-        <item>Quick focused sessions tailored to a university schedule</item>
-        <item>Snap a slide photo to expand your graph automatically</item>
-        <item>Review graphs and flashcards without internet access</item>
+        <item>Connect lecture concepts and tap to see details</item>
+        <item>Add concepts from slides to the map</item>
+        <item>Review due cards on a spaced schedule</item>
+        <item>Focus on the cards that are due</item>
+        <item>Create cards from the subject’s Knowledge Map.</item>
     </string-array>
-    <string name="welcome_socratic_preview_description">Socratic tutor illustration</string>
-    <string name="welcome_roadmap_preview_description">Study roadmap illustration</string>
+    <string name="welcome_flashcard_preview_title">Flashcard review schedule</string>
+    <string name="welcome_flashcard_preview_subject">Data Structures · SM-2</string>
+    <string name="welcome_flashcard_preview_due">DUE</string>
+    <string name="welcome_flashcard_preview_question">Why does Dijkstra’s algorithm require non-negative edges?</string>
+    <string name="welcome_flashcard_preview_source">Source · Dijkstra node</string>
+    <string name="welcome_flashcard_preview_next">Next review</string>
+    <string name="welcome_flashcard_preview_summary">Adjusted based on how well you remember.</string>
 
     <!-- Authentication -->
     <string name="auth_brand">LearnGraph AI</string>

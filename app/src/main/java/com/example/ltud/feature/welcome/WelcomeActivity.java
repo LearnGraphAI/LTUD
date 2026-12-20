@@ -35,11 +35,11 @@ import com.example.ltud.feature.home.MainActivity;
 import com.google.android.material.button.MaterialButton;
 
 /**
- * Three-step onboarding screen. Extends {@link AppCompatActivity} directly rather than
+ * Two-step onboarding screen. Extends {@link AppCompatActivity} directly rather than
  * {@code BaseActivity} so returning users can be routed away before inflating the layout.
  */
 public class WelcomeActivity extends AppCompatActivity {
-    static final int STEP_COUNT = 3;
+    static final int STEP_COUNT = 2;
 
     private static final int FIRST_STEP_INDEX = 0;
     private static final int LAST_STEP_INDEX = STEP_COUNT - 1;
@@ -48,7 +48,7 @@ public class WelcomeActivity extends AppCompatActivity {
 
     private static final int[] FEATURE_ICON_DRAWABLES = {
             R.drawable.ic_welcome_graph,
-            R.drawable.ic_welcome_socratic,
+            R.drawable.ic_scan_viewfinder,
             R.drawable.ic_welcome_spaced_repetition
     };
     private static final int[] FEATURE_ICON_BG_COLORS = {
@@ -207,8 +207,7 @@ public class WelcomeActivity extends AppCompatActivity {
     private void initVisualPreviews() {
         stepVisuals = new View[] {
                 findViewById(R.id.welcomeGraphPreviewContainer),
-                findViewById(R.id.socraticPreview),
-                findViewById(R.id.roadmapPreview)
+                findViewById(R.id.flashcardPreview)
         };
         for (View visual : stepVisuals) {
             visual.setClipToOutline(true);
@@ -232,7 +231,7 @@ public class WelcomeActivity extends AppCompatActivity {
             ivFeatureIcon.setImageResource(FEATURE_ICON_DRAWABLES[index]);
             ViewCompat.setBackgroundTintList(ivFeatureIcon, ColorStateList.valueOf(bgTintColor));
             layoutFeatures.addView(rowView);
-            featureRows[index] = new FeatureRowViews(tvFeatureTitle, tvFeatureDescription);
+            featureRows[index] = new FeatureRowViews(rowView, tvFeatureTitle, tvFeatureDescription);
         }
     }
 
@@ -259,7 +258,7 @@ public class WelcomeActivity extends AppCompatActivity {
     private void setupListeners() {
         btnNext.setOnClickListener(view -> handleNextStep());
         btnBack.setOnClickListener(view -> goToPreviousStep());
-        btnSkip.setOnClickListener(view -> goToStep(LAST_STEP_INDEX));
+        btnSkip.setOnClickListener(view -> completeOnboarding());
         btnLogin.setOnClickListener(view -> handleLoginClick());
         dotIndicator.setOnDotSelectedListener(this::goToStep);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -284,11 +283,15 @@ public class WelcomeActivity extends AppCompatActivity {
 
     private void handleNextStep() {
         if (isLastStep()) {
-            appPreferences.completeOnboarding();
-            openLoginAndFinish();
+            completeOnboarding();
             return;
         }
         goToStep(currentStep + 1);
+    }
+
+    private void completeOnboarding() {
+        appPreferences.completeOnboarding();
+        openLoginAndFinish();
     }
 
     private void handleLoginClick() {
@@ -352,6 +355,11 @@ public class WelcomeActivity extends AppCompatActivity {
         for (int offset = 0; offset < FEATURES_PER_STEP; offset++) {
             int dataIndex = firstFeatureIndex + offset;
             FeatureRowViews row = featureRows[offset];
+            boolean hasFeature = dataIndex < featureTitles.length;
+            row.root.setVisibility(hasFeature ? View.VISIBLE : View.GONE);
+            if (!hasFeature) {
+                continue;
+            }
             row.title.setText(KnowledgeGraphData.labelAt(featureTitles, dataIndex));
             row.description.setText(
                     KnowledgeGraphData.labelAt(featureDescriptions, dataIndex));
@@ -359,10 +367,13 @@ public class WelcomeActivity extends AppCompatActivity {
     }
 
     private static final class FeatureRowViews {
+        private final View root;
         private final TextView title;
         private final TextView description;
 
-        private FeatureRowViews(@NonNull TextView title, @NonNull TextView description) {
+        private FeatureRowViews(@NonNull View root, @NonNull TextView title,
+                               @NonNull TextView description) {
+            this.root = root;
             this.title = title;
             this.description = description;
         }
