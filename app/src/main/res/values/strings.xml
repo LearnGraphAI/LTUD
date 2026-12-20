@@ -127,7 +127,6 @@
     <string name="auth_security_title">Bảo mật thông tin</string>
     <string name="auth_security_note">Thời hạn mã xác nhận sẽ được hiển thị sau khi gửi. Kiểm tra cả thư mục Spam hoặc Quảng cáo nếu bạn không thấy email.</string>
     <string name="auth_recovery_button">Gửi mã xác nhận →</string>
-    <string name="auth_support_link">Bạn không còn truy cập được email này? Liên hệ hỗ trợ học thuật</string>
     <string name="auth_remember_password">Nhớ lại mật khẩu? </string>
     <string name="auth_back_to_login">Quay lại Đăng nhập</string>
 
@@ -151,7 +150,6 @@
     <string name="auth_google_edu_unavailable">Đăng nhập Google Giáo dục yêu cầu kết nối máy chủ xác thực đang hoạt động.</string>
     <string name="auth_google_edu_invalid_domain">Tài khoản Google này không thuộc tên miền trường học hoặc Google Workspace giáo dục được hỗ trợ.</string>
     <string name="auth_google_edu_unverified">Tài khoản Google chưa xác minh email hoặc thiếu thông tin tổ chức tin cậy.</string>
-    <string name="auth_support_unavailable">Kênh hỗ trợ học thuật chưa được kết nối.</string>
 
     <!-- Home Screen -->
     <string name="home_search_cd">Tìm kiếm môn học hoặc khái niệm</string>
@@ -690,6 +688,7 @@
     <string name="auth_error_reset_expired">Phiên đặt lại mật khẩu đã hết hạn. Vui lòng bắt đầu lại.</string>
     <string name="auth_error_credentials">Email hoặc mật khẩu không đúng</string>
     <string name="auth_error_email_exists">Email đã được sử dụng</string>
+    <string name="auth_error_recovery_email_not_registered">Email này chưa được đăng ký.</string>
     <string name="auth_error_rate_limited">Thao tác quá thường xuyên. Vui lòng thử lại sau.</string>
     <string name="auth_error_validation">Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.</string>
     <string name="auth_error_session_expired">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.</string>

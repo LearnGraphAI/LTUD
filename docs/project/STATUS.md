@@ -76,6 +76,7 @@
 ## Figma Screens 02
 
 - Password reset uses the active authentication design's new-password labels and action text. Debug assembly and JVM unit tests passed.
+- Password recovery shows a localized inline error for 404 `USER_NOT_FOUND` and opens OTP only after a successful challenge. Debug assembly and 116 JVM tests passed. On emulator-5554, a synthetic unregistered email returned the Vietnamese inline error and remained on the recovery form against the local Backend.
 
 ## Verification
 - On master cdf908d, `:app:testDebugUnitTest` passed all 116 JVM tests with no skips. A temporary ASCII drive mapping to this checkout avoided the Windows classpath issue. The current Android UI and live backend flow were not exercised in this check.

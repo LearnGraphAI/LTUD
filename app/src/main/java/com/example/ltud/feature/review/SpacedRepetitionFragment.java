@@ -58,13 +58,6 @@ public final class SpacedRepetitionFragment extends BaseFragment<FragmentSpacedR
 
     @Override
     protected void initListeners() {
-        ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerTopBar);
-        headerTopBar.setOnActionClickListener(v -> GlobalSearchDialog.show(
-                requireContext(),
-                (subjectId, subjectName) -> MainNavigator.withNavigator(
-                        this, navigator -> navigator.openKnowledgeGraph(subjectId, subjectName))
-        ));
-        BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
         getBinding().btnStartSpacedSession.setOnClickListener(v -> {
             if (!isRemoteSessionActive()) {
                 UiPreviewNotice.show(v);

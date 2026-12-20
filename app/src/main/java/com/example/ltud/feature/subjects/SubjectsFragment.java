@@ -276,14 +276,6 @@ public final class SubjectsFragment extends Fragment {
     }
 
     private void setupListeners(@NonNull View view) {
-        ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerTopBar);
-        headerTopBar.setOnActionClickListener(v -> GlobalSearchDialog.show(
-                requireContext(),
-                (subjectId, subjectName) -> MainNavigator.withNavigator(
-                        this, navigator -> navigator.openKnowledgeGraph(subjectId, subjectName))
-        ));
-        BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
-
         view.findViewById(R.id.btnSyncAi).setOnClickListener(v -> loadSubjectGraph());
         view.findViewById(R.id.btnUploadSlide).setOnClickListener(v -> openScanner());
         view.findViewById(R.id.fabAddSubject).setOnClickListener(v -> {

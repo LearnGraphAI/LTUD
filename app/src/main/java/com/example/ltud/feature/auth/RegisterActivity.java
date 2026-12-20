@@ -39,7 +39,6 @@ public final class RegisterActivity extends BaseActivity<ActivityRegisterBinding
     private Map<RegistrationForm.Field, InputField> formInputs;
     private Map<String, TextInputLayout> serverErrorLayouts;
     private PasswordStrengthViewHelper passwordStrengthViewHelper;
-    private GoogleEduAuthManager googleEduAuthManager;
     private AuthFlowState authFlowState;
     private AuthActionViewModel authViewModel;
     private AuthActionObserver actionObserver;
@@ -54,7 +53,6 @@ public final class RegisterActivity extends BaseActivity<ActivityRegisterBinding
     protected void initViews() {
         ActivityRegisterBinding binding = getBinding();
         SystemBarInsets.applyToPadding(binding.rootRegister);
-        googleEduAuthManager = new GoogleEduAuthManager();
         authFlowState = AuthFlowState.get();
         authViewModel = new ViewModelProvider(this).get(AuthActionViewModel.class);
         passwordStrengthViewHelper = new PasswordStrengthViewHelper(binding.rootRegister);
@@ -125,7 +123,6 @@ public final class RegisterActivity extends BaseActivity<ActivityRegisterBinding
         AuthFormUi.bindBackButton(this, binding.getRoot());
         binding.btnRegisterToLogin.setOnClickListener(view -> finish());
         binding.btnSubmitRegister.setOnClickListener(view -> submitRegistration());
-        binding.btnRegisterGoogle.setOnClickListener(view -> startGoogleEduSignIn());
         binding.checkRegisterTerms.setOnCheckedChangeListener((button, checked) -> {
             if (checked) {
                 binding.tvRegisterTermsError.setVisibility(View.GONE);
@@ -155,12 +152,14 @@ public final class RegisterActivity extends BaseActivity<ActivityRegisterBinding
         });
     }
 
+    /* Google sign-up is temporarily disabled with its registration UI.
     private void startGoogleEduSignIn() {
         googleEduAuthManager.startSignInWithFeedback(
                 getBinding().rootRegister,
                 claims -> finish()
         );
     }
+    */
 
     private void submitRegistration() {
         if (actionObserver.isActionBlocked(AuthActionViewModel.Action.REGISTER)) {

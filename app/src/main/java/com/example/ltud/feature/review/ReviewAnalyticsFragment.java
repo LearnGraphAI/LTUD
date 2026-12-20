@@ -87,14 +87,6 @@ public final class ReviewAnalyticsFragment extends Fragment {
     }
 
     private void setupListeners(@NonNull View view) {
-        ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerTopBar);
-        headerTopBar.setOnActionClickListener(v -> GlobalSearchDialog.show(
-                requireContext(),
-                (subjectId, subjectName) -> MainNavigator.withNavigator(
-                        this, navigator -> navigator.openKnowledgeGraph(subjectId, subjectName))
-        ));
-        BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
-
         view.findViewById(R.id.btnOpenSchedule).setOnClickListener(v -> openSpacedRepetition());
         view.findViewById(R.id.btnQuickCreateFlashcard).setOnClickListener(v ->
                 MainNavigator.withNavigator(this, MainNavigator::openCreateFlashcard));

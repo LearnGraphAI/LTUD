@@ -127,7 +127,6 @@
     <string name="auth_security_title">Information Security</string>
     <string name="auth_security_note">The code expiry will appear after sending. Check your Spam or Promotions folder if the email does not arrive.</string>
     <string name="auth_recovery_button">Send verification code →</string>
-    <string name="auth_support_link">Lost access to this email? Contact academic support</string>
     <string name="auth_remember_password">Remembered your password? </string>
     <string name="auth_back_to_login">Back to Sign In</string>
 
@@ -151,20 +150,36 @@
     <string name="auth_google_edu_unavailable">Google Educational Sign-In requires an active authentication server.</string>
     <string name="auth_google_edu_invalid_domain">This Google account does not belong to an eligible school or Google Workspace for Education domain.</string>
     <string name="auth_google_edu_unverified">This Google account has an unverified email or lacks a trusted organization claim.</string>
-    <string name="auth_support_unavailable">Academic support channel is not connected yet.</string>
 
     <!-- Home Screen -->
     <string name="home_search_cd">Search subjects or concepts</string>
-    <string name="home_greeting_title">Good morning, Tri 👋</string>
+    <string name="home_greeting_title">Hello 👋</string>
+    <string name="home_greeting_guest">there</string>
+    <string name="home_greeting_morning">Good morning, %1$s 👋</string>
+    <string name="home_greeting_noon">Good afternoon, %1$s 👋</string>
+    <string name="home_greeting_afternoon">Good afternoon, %1$s 👋</string>
+    <string name="home_greeting_evening">Good evening, %1$s 👋</string>
     <string name="home_greeting_subtitle">Ready for today\'s micro-session?</string>
     <string name="home_streak_emoji">🔥</string>
-    <string name="home_streak_days">14-day streak</string>
+    <string name="home_streak_days">Study streak</string>
+    <plurals name="home_streak_days_live"><item quantity="one">%d-day streak</item><item quantity="other">%d-day streak</item></plurals>
     <string name="home_bullet_sep">•</string>
     <string name="home_weekly_goal">78% weekly goal</string>
 
     <string name="home_graph_title">Core Knowledge Graph</string>
     <string name="home_graph_subtitle">Real-time concept link analysis</string>
-    <string name="home_graph_gaps_badge">2 gaps to fix</string>
+    <string name="home_graph_gaps_badge">Loading</string>
+    <string name="home_graph_gaps_live">%1$d gaps to address</string>
+    <string name="home_graph_empty">No graph for this subject yet</string>
+    <string name="home_graph_no_subject">No priority subject yet</string>
+    <string name="home_recommendations_title">Today’s learning path</string>
+    <string name="home_recommendations_empty">No learning tasks to prioritize today</string>
+    <string name="home_action_fill_gap">Fill a knowledge gap</string>
+    <string name="home_action_learn">Learn something new</string>
+    <string name="home_action_review_concept">Review a concept</string>
+    <string name="home_action_review_flashcards">Review flashcards</string>
+    <string name="home_action_start_learning">Start learning</string>
+    <string name="home_action_review_cta">Review</string>
     <string name="home_graph_cd">Core knowledge graph preview</string>
     <string name="home_graph_fullscreen_cd">Open fullscreen graph</string>
     <string name="home_graph_fullscreen_close_cd">Close fullscreen</string>
@@ -173,7 +188,7 @@
     <string name="home_graph_recenter_cd">Recenter graph</string>
     <string name="home_graph_selected_node_format">Selected: %1$s</string>
     <string name="home_graph_fullscreen_hint">Drag to pan • Pinch to zoom • Tap a node to inspect</string>
-    <string name="home_graph_footer_status">Bellman-Ford &amp; 0/1 Knapsack links broken</string>
+    <string name="home_graph_footer_status">Select a concept to see details</string>
     <string name="home_graph_view_details">View details</string>
     <string-array name="home_graph_node_labels">
         <item>DSA (92%)</item>
@@ -673,6 +688,7 @@
     <string name="auth_error_reset_expired">Password reset expired. Start again.</string>
     <string name="auth_error_credentials">Incorrect email or password</string>
     <string name="auth_error_email_exists">Email is already in use</string>
+    <string name="auth_error_recovery_email_not_registered">This email is not registered.</string>
     <string name="auth_error_rate_limited">Too many requests. Please try again later.</string>
     <string name="auth_error_validation">Check the information and try again.</string>
     <string name="auth_error_session_expired">Session expired. Please sign in again.</string>

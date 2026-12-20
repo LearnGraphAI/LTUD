@@ -292,7 +292,9 @@ public final class HomeFragment extends BaseFragment<FragmentHomeBinding> {
             type.setEllipsize(android.text.TextUtils.TruncateAt.END);
             textColumn.addView(type);
             TextView title = new TextView(requireContext());
-            title.setText(item.optString("title"));
+            String taskTitle = "REVIEW_FLASHCARDS".equals(item.optString("type"))
+                    ? getString(R.string.home_action_review_flashcards) : item.optString("title");
+            title.setText(taskTitle);
             title.setTextColor(requireContext().getColor(R.color.home_text_primary));
             title.setTextSize(15);
             title.setTypeface(typefaceDefault(), Typeface.BOLD);
@@ -326,7 +328,7 @@ public final class HomeFragment extends BaseFragment<FragmentHomeBinding> {
             arrowParams.setMarginStart(2);
             action.addView(arrow, arrowParams);
             card.addView(action);
-            card.setContentDescription(getString(actionLabel) + ". " + item.optString("title")
+            card.setContentDescription(getString(actionLabel) + ". " + taskTitle
                     + ". " + item.optString("description") + ". " + actionText.getText());
             card.setClickable(true);
             card.setFocusable(true);
