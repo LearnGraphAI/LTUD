@@ -606,7 +606,7 @@
     <string name="profile_daily_goal_title">Daily goal</string>
     <string name="profile_goal_minutes_format">%1$d min</string>
     <string name="profile_goal_picker_title">Choose daily study goal</string>
-    <string name="profile_spaced_repetition_title">Spaced Repetition reminders</string>
+    <string name="profile_spaced_repetition_title">Flashcard reminders</string>
     <string name="profile_socratic_ai_title">Socratic AI Tutor</string>
     <string name="profile_section_system">SYSTEM</string>
     <string name="profile_dark_mode_title">Dark Mode</string>

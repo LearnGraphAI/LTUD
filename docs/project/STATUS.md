@@ -11,6 +11,10 @@
 - `:app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest --offline` passed (`BUILD SUCCESSFUL`). Instrumented tests and device UI flows were not executed on an emulator/device.
 - Historical architecture/contract docs (`API_CONTRACT.md`, `DECISIONS.md`, `FEATURES.md`, `DATABASE_CONTRACT.md`, `DATA.md`, `SECURITY.md`, `OVERVIEW.md`) were left unchanged pending explicit user request.
 
+## Figma Screens 06
+
+- Profile uses the Flashcard reminder label from the active Figma frame in both locales. Debug assembly and JVM unit tests passed.
+
 ## Biometric login implementation
 
 - AndroidX Biometric 1.4.0, strong biometric CryptoObject prompts, and an authentication-bound Keystore vault protect the refresh token. Settings enables the vault after a successful prompt. Login unlocks it, rotates the refresh token through the existing Backend endpoint, then checks `/auth/me`.
