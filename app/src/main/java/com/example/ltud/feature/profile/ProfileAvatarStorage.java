@@ -18,22 +18,17 @@ import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.preferences.AppPreferences;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** Stages, commits, and asynchronously binds downscaled avatar images in internal storage. */
 public final class ProfileAvatarStorage {
-    private static final String AVATAR_DIR = "profile";
-    private static final String STAGING_PREFIX = "avatar_staging_";
-    private static final String COMMITTED_PREFIX = "avatar_";
-    private static final String FILE_EXTENSION = ".jpg";
     private static final int MAX_AVATAR_DIMENSION_PX = 512;
     private static final int JPEG_QUALITY = 88;
-    private static final int IO_BUFFER_SIZE = 8192;
 
     private static final ExecutorService DISK_EXECUTOR = Executors.newSingleThreadExecutor();
 
@@ -62,12 +57,15 @@ public final class ProfileAvatarStorage {
             @NonNull LifecycleOwner owner,
             @NonNull AppHeaderView header
     ) {
+        Objects.requireNonNull(owner, "owner");
+        Objects.requireNonNull(header, "header");
+        AppPreferences preferences = new AppPreferences(header.getContext().getApplicationContext());
         owner.getLifecycle().addObserver(new DefaultLifecycleObserver() {
             @Override
             public void onResume(@NonNull LifecycleOwner lifecycleOwner) {
                 header.bindAvatar((avatarView, fallbackResId) -> bindAvatarAsync(
                         avatarView,
-                        new AppPreferences(avatarView.getContext()).getProfileAvatarPath(),
+                        preferences.getProfileAvatarPath(),
                         fallbackResId
                 ));
             }
@@ -84,6 +82,7 @@ public final class ProfileAvatarStorage {
             @Nullable String avatarPath,
             @DrawableRes int fallbackResId
     ) {
+        Objects.requireNonNull(imageView, "imageView");
         if (avatarPath == null || avatarPath.trim().isEmpty()) {
             imageView.setTag(null);
             imageView.setImageResource(fallbackResId);
@@ -96,19 +95,7 @@ public final class ProfileAvatarStorage {
 
         DISK_EXECUTOR.execute(() -> {
             Bitmap bitmap = decodeAvatarFile(avatarPath);
-            mainHandler().post(() -> {
-                if (!avatarPath.equals(imageView.getTag())) {
-                    if (bitmap != null) {
-                        bitmap.recycle();
-                    }
-                    return;
-                }
-                if (bitmap != null) {
-                    imageView.setImageBitmap(bitmap);
-                } else {
-                    imageView.setImageResource(fallbackResId);
-                }
-            });
+            mainHandler().post(() -> applyDecodedBitmap(imageView, avatarPath, bitmap, fallbackResId));
         });
     }
 
@@ -117,16 +104,14 @@ public final class ProfileAvatarStorage {
             @NonNull Uri sourceUri,
             @NonNull Callback callback
     ) {
+        Objects.requireNonNull(context, "context");
+        Objects.requireNonNull(sourceUri, "sourceUri");
+        Objects.requireNonNull(callback, "callback");
         Context appContext = context.getApplicationContext();
+        AvatarFileStore fileStore = createFileStore(appContext);
         DISK_EXECUTOR.execute(() -> {
-            String stagedPath = copyAndDownscaleToStaging(appContext, sourceUri);
-            mainHandler().post(() -> {
-                if (stagedPath != null) {
-                    callback.onSuccess(stagedPath);
-                } else {
-                    callback.onError();
-                }
-            });
+            String stagedPath = copyAndDownscaleToStaging(appContext, fileStore, sourceUri);
+            deliverPathResult(stagedPath, callback);
         });
     }
 
@@ -136,17 +121,15 @@ public final class ProfileAvatarStorage {
             @Nullable String previousCommittedPath,
             @NonNull Callback callback
     ) {
+        Objects.requireNonNull(context, "context");
+        Objects.requireNonNull(stagedPath, "stagedPath");
+        Objects.requireNonNull(callback, "callback");
         Context appContext = context.getApplicationContext();
+        AvatarFileStore fileStore = createFileStore(appContext);
         DISK_EXECUTOR.execute(() -> {
-            String committedPath = promoteStagingToCommitted(
-                    appContext, stagedPath, previousCommittedPath);
-            mainHandler().post(() -> {
-                if (committedPath != null) {
-                    callback.onSuccess(committedPath);
-                } else {
-                    callback.onError();
-                }
-            });
+            String committedPath = fileStore.promoteStagingToCommitted(
+                    stagedPath, previousCommittedPath);
+            deliverPathResult(committedPath, callback);
         });
     }
 
@@ -154,7 +137,60 @@ public final class ProfileAvatarStorage {
         if (stagedPath == null || stagedPath.trim().isEmpty()) {
             return;
         }
-        DISK_EXECUTOR.execute(() -> deleteIfExists(new File(stagedPath)));
+        DISK_EXECUTOR.execute(() -> {
+            File file = new File(stagedPath);
+            if (file.exists()) {
+                // Best-effort cleanup of stale avatar staging files.
+                file.delete();
+            }
+        });
+    }
+
+    static int calculateInSampleSize(int width, int height) {
+        if (width <= 0 || height <= 0) {
+            return 1;
+        }
+        int inSampleSize = 1;
+        int maxEdge = Math.max(width, height);
+        while (maxEdge / inSampleSize > MAX_AVATAR_DIMENSION_PX) {
+            inSampleSize *= 2;
+        }
+        return inSampleSize;
+    }
+
+    private static void applyDecodedBitmap(
+            @NonNull ImageView imageView,
+            @NonNull String avatarPath,
+            @Nullable Bitmap bitmap,
+            @DrawableRes int fallbackResId
+    ) {
+        if (!avatarPath.equals(imageView.getTag())) {
+            if (bitmap != null) {
+                bitmap.recycle();
+            }
+            return;
+        }
+        if (bitmap != null) {
+            imageView.setImageBitmap(bitmap);
+        } else {
+            imageView.setTag(null);
+            imageView.setImageResource(fallbackResId);
+        }
+    }
+
+    private static void deliverPathResult(@Nullable String path, @NonNull Callback callback) {
+        mainHandler().post(() -> {
+            if (path != null) {
+                callback.onSuccess(path);
+            } else {
+                callback.onError();
+            }
+        });
+    }
+
+    @NonNull
+    private static AvatarFileStore createFileStore(@NonNull Context appContext) {
+        return new AvatarFileStore(appContext.getCacheDir(), appContext.getFilesDir());
     }
 
     @Nullable
@@ -169,6 +205,7 @@ public final class ProfileAvatarStorage {
     @Nullable
     private static String copyAndDownscaleToStaging(
             @NonNull Context context,
+            @NonNull AvatarFileStore fileStore,
             @NonNull Uri sourceUri
     ) {
         BitmapFactory.Options bounds = decodeImageBounds(context, sourceUri);
@@ -181,7 +218,7 @@ public final class ProfileAvatarStorage {
             return null;
         }
         try {
-            return writeStagingJpeg(context, decoded);
+            return writeStagingJpeg(fileStore, decoded);
         } finally {
             decoded.recycle();
         }
@@ -224,89 +261,26 @@ public final class ProfileAvatarStorage {
     }
 
     @Nullable
-    private static String writeStagingJpeg(@NonNull Context context, @NonNull Bitmap bitmap) {
-        File stagingDir = new File(context.getCacheDir(), AVATAR_DIR);
-        if (!stagingDir.exists() && !stagingDir.mkdirs()) {
+    private static String writeStagingJpeg(
+            @NonNull AvatarFileStore fileStore,
+            @NonNull Bitmap bitmap
+    ) {
+        File stagingFile = fileStore.createStagingFile();
+        if (stagingFile == null) {
             return null;
         }
-        File stagingFile = new File(
-                stagingDir, STAGING_PREFIX + System.currentTimeMillis() + FILE_EXTENSION);
         try (FileOutputStream outputStream = new FileOutputStream(stagingFile)) {
             boolean compressed = bitmap.compress(
                     Bitmap.CompressFormat.JPEG, JPEG_QUALITY, outputStream);
             outputStream.flush();
             if (!compressed) {
-                deleteIfExists(stagingFile);
+                fileStore.deleteIfExists(stagingFile);
                 return null;
             }
             return stagingFile.getAbsolutePath();
         } catch (IOException e) {
-            deleteIfExists(stagingFile);
+            fileStore.deleteIfExists(stagingFile);
             return null;
         }
-    }
-
-    @Nullable
-    private static String promoteStagingToCommitted(
-            @NonNull Context context,
-            @NonNull String stagedPath,
-            @Nullable String previousCommittedPath
-    ) {
-        File stagedFile = new File(stagedPath);
-        if (!stagedFile.exists() || !stagedFile.isFile()) {
-            return null;
-        }
-
-        File profileDir = new File(context.getFilesDir(), AVATAR_DIR);
-        if (!profileDir.exists() && !profileDir.mkdirs()) {
-            return null;
-        }
-
-        File committedFile = new File(
-                profileDir, COMMITTED_PREFIX + System.currentTimeMillis() + FILE_EXTENSION);
-        if (!copyFile(stagedFile, committedFile)) {
-            deleteIfExists(committedFile);
-            return null;
-        }
-
-        deleteIfExists(stagedFile);
-        if (previousCommittedPath != null && !previousCommittedPath.equals(committedFile.getAbsolutePath())) {
-            deleteIfExists(new File(previousCommittedPath));
-        }
-        return committedFile.getAbsolutePath();
-    }
-
-    private static boolean copyFile(@NonNull File source, @NonNull File destination) {
-        byte[] buffer = new byte[IO_BUFFER_SIZE];
-        try (InputStream in = new FileInputStream(source);
-             FileOutputStream out = new FileOutputStream(destination)) {
-            int bytesRead;
-            while ((bytesRead = in.read(buffer)) != -1) {
-                out.write(buffer, 0, bytesRead);
-            }
-            out.flush();
-            return true;
-        } catch (IOException e) {
-            return false;
-        }
-    }
-
-    private static void deleteIfExists(@NonNull File file) {
-        if (file.exists()) {
-            // Best-effort cleanup of stale avatar files; failure does not affect active state.
-            file.delete();
-        }
-    }
-
-    static int calculateInSampleSize(int width, int height) {
-        if (width <= 0 || height <= 0) {
-            return 1;
-        }
-        int inSampleSize = 1;
-        int maxEdge = Math.max(width, height);
-        while (maxEdge / inSampleSize > MAX_AVATAR_DIMENSION_PX) {
-            inSampleSize *= 2;
-        }
-        return inSampleSize;
     }
 }

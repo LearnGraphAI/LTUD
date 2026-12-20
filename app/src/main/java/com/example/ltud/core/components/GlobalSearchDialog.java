@@ -14,7 +14,6 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 
 import com.example.ltud.R;
-import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.data.remote.dto.GlobalSearchResultDto;
 import com.example.ltud.data.repository.AnalyticsRepository;
 import com.example.ltud.data.repository.AuthRepository;
@@ -37,12 +36,11 @@ public final class GlobalSearchDialog {
 
     public static void show(@NonNull Context context,
                             @Nullable OnResultClickListener listener) {
-        AppPreferences preferences = new AppPreferences(context.getApplicationContext());
         AuthRepository authRepository = AuthRepository.get(context);
-        if (preferences.isGuestSelected() || !authRepository.hasSession()) {
+        if (!authRepository.hasSession()) {
             new MaterialAlertDialogBuilder(context)
                     .setTitle(R.string.search_dialog_title)
-                    .setMessage(R.string.search_guest_unavailable)
+                    .setMessage(R.string.search_auth_required)
                     .setPositiveButton(android.R.string.ok, null)
                     .show();
             return;

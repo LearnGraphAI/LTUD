@@ -29,8 +29,7 @@ public class LearnGraphApplication extends Application {
                 if (activity instanceof LoginActivity || activity instanceof WelcomeActivity
                         || activity.getClass().getName().startsWith("com.example.ltud.feature.auth.")) return;
                 AuthSessionStore session = new AuthSessionStore(activity);
-                if (!new AppPreferences(activity).isGuestSelected()
-                        && session.hasBiometricCredential() && session.getTokenPair() == null) {
+                if (session.hasBiometricCredential() && session.getTokenPair() == null) {
                     Intent intent = new Intent(activity, LoginActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     activity.startActivity(intent);

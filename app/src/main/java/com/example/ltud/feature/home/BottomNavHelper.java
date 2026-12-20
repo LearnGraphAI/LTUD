@@ -4,31 +4,20 @@ import android.app.Activity;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
-import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import java.util.Objects;
+
 /**
- * Configures shared bottom navigation behavior and tab routing for secondary Activities
- * outside {@link MainActivity}.
+ * Shared navigation-bar and header profile-avatar routing helpers for secondary Activities and
+ * {@link MainActivity}-hosted Fragments.
  */
 public final class BottomNavHelper {
 
     private BottomNavHelper() {
-    }
-
-    /**
-     * Binds {@link ProfileActivity}'s bottom navigation bar: reselecting Profile is a no-op,
-     * while tapping any other main tab navigates back to {@link MainActivity}.
-     */
-    public static void bindProfileActivity(
-            @NonNull AppCompatActivity activity,
-            @NonNull BottomNavigationView bottomNav
-    ) {
-        bind(activity, bottomNav, R.id.nav_profile, false);
     }
 
     /**
@@ -37,18 +26,25 @@ public final class BottomNavHelper {
      * {@link MainActivity} on that tab.
      */
     public static void bindSectionSubActivity(
-            @NonNull AppCompatActivity activity,
+            @NonNull Activity activity,
             @NonNull BottomNavigationView bottomNav,
             @IdRes int parentTabId
     ) {
-        bind(activity, bottomNav, parentTabId, true);
+        Objects.requireNonNull(activity, "activity");
+        Objects.requireNonNull(bottomNav, "bottomNav");
+        MainTab parentTab = resolveParentTabOrThrow(parentTabId);
+        bottomNav.setSelectedItemId(parentTab.getMenuItemId());
+        bottomNav.setOnItemSelectedListener(item ->
+                handleSubActivityTabSelected(activity, parentTab, item.getItemId()));
+        bottomNav.setOnItemReselectedListener(item ->
+                handleSubActivityTabReselected(activity, parentTab, item.getItemId()));
     }
 
     /**
      * Navigates to the Profile tab on {@link MainActivity} and finishes the current Activity.
      */
     public static void openProfileTab(@NonNull Activity activity) {
-        openMainTab(activity, R.id.nav_profile);
+        openMainTab(activity, MainTab.PROFILE);
     }
 
     /**
@@ -58,6 +54,8 @@ public final class BottomNavHelper {
             @NonNull Activity activity,
             @NonNull AppHeaderView header
     ) {
+        Objects.requireNonNull(activity, "activity");
+        Objects.requireNonNull(header, "header");
         header.setOnAvatarClickListener(v -> openProfileTab(activity));
     }
 
@@ -68,47 +66,65 @@ public final class BottomNavHelper {
             @NonNull Fragment fragment,
             @NonNull AppHeaderView header
     ) {
+        Objects.requireNonNull(fragment, "fragment");
+        Objects.requireNonNull(header, "header");
         header.setOnAvatarClickListener(v ->
-                MainActivity.withHost(fragment, host -> host.selectTab(R.id.nav_profile)));
+                MainNavigator.withNavigator(fragment, navigator -> navigator.selectTab(MainTab.PROFILE)));
+    }
+
+    /**
+     * Navigates to {@code tab} on {@link MainActivity} and finishes the current Activity.
+     */
+    public static void openMainTab(@NonNull Activity activity, @NonNull MainTab tab) {
+        Objects.requireNonNull(tab, "tab");
+        openMainTab(activity, tab.getMenuItemId());
     }
 
     /**
      * Navigates to {@code tabId} on {@link MainActivity} and finishes the current Activity.
      */
     public static void openMainTab(@NonNull Activity activity, @IdRes int tabId) {
+        Objects.requireNonNull(activity, "activity");
         activity.startActivity(MainActivity.createTabIntent(activity, tabId));
         activity.finish();
     }
 
     public static boolean isMainTab(@IdRes int itemId) {
-        return itemId == R.id.nav_home
-                || itemId == R.id.nav_subjects
-                || itemId == R.id.nav_review
-                || itemId == R.id.nav_profile;
+        return MainTab.isMainTab(itemId);
     }
 
-    private static void bind(
-            @NonNull AppCompatActivity activity,
-            @NonNull BottomNavigationView bottomNav,
-            @IdRes int currentTabId,
-            boolean returnToRootOnReselect
+    @NonNull
+    static MainTab resolveParentTabOrThrow(@IdRes int parentTabId) {
+        MainTab parentTab = MainTab.fromMenuId(parentTabId);
+        if (parentTab == null) {
+            throw new IllegalArgumentException("Unsupported parent tab id: " + parentTabId);
+        }
+        return parentTab;
+    }
+
+    private static boolean handleSubActivityTabSelected(
+            @NonNull Activity activity,
+            @NonNull MainTab parentTab,
+            @IdRes int itemId
     ) {
-        bottomNav.setSelectedItemId(currentTabId);
-        bottomNav.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == currentTabId) {
-                return true;
-            }
-            if (isMainTab(itemId)) {
-                openMainTab(activity, itemId);
-                return true;
-            }
+        if (itemId == parentTab.getMenuItemId()) {
+            return true;
+        }
+        MainTab targetTab = MainTab.fromMenuId(itemId);
+        if (targetTab == null) {
             return false;
-        });
-        bottomNav.setOnItemReselectedListener(item -> {
-            if (returnToRootOnReselect && item.getItemId() == currentTabId) {
-                openMainTab(activity, currentTabId);
-            }
-        });
+        }
+        openMainTab(activity, targetTab);
+        return true;
+    }
+
+    private static void handleSubActivityTabReselected(
+            @NonNull Activity activity,
+            @NonNull MainTab parentTab,
+            @IdRes int itemId
+    ) {
+        if (itemId == parentTab.getMenuItemId()) {
+            openMainTab(activity, parentTab);
+        }
     }
 }

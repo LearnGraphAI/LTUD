@@ -1,5 +1,12 @@
 # Project status
 
+## Guest mode removal
+
+- Removed the Guest viewing flow across preferences (`AppPreferences`), security/backup rules (`AuthSessionStore`, `backup_rules.xml`, `data_extraction_rules.xml`), networking (`ApiClient` `X-Guest-Token`), repositories (`AuthRepository`, `ProfileRepository`), `LearnGraphApplication`, `WelcomeActivity`, `LoginActivity`/`activity_login.xml`, `GlobalSearchDialog`, Home, Profile, Subjects, Review, string resources (`values` and `values-en`), unit/instrumentation tests, and `COMPONENT_CATALOG.md`.
+- Search across `app/src` found zero remaining `guest`/`khách` references.
+- `:app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest --offline` passed (`BUILD SUCCESSFUL`). Instrumented tests and device UI flows were not executed on an emulator/device.
+- Historical architecture/contract docs (`API_CONTRACT.md`, `DECISIONS.md`, `FEATURES.md`, `DATABASE_CONTRACT.md`, `DATA.md`, `SECURITY.md`, `OVERVIEW.md`) were left unchanged pending explicit user request.
+
 ## Biometric login implementation
 
 - AndroidX Biometric 1.4.0, strong biometric CryptoObject prompts, and an authentication-bound Keystore vault protect the refresh token. Settings enables the vault after a successful prompt. Login unlocks it, rotates the refresh token through the existing Backend endpoint, then checks `/auth/me`.

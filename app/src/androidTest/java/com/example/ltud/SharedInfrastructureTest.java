@@ -29,47 +29,18 @@ import org.junit.runner.RunWith;
 @RunWith(AndroidJUnit4.class)
 public class SharedInfrastructureTest {
     @Test
-    public void guestChoicePersistsAcrossInstancesWithoutChangingOtherPreferences() {
+    public void onboardingCompletedPersistsAcrossInstances() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         SharedPreferences preferences = context.getSharedPreferences("learngraph_entry", Context.MODE_PRIVATE);
-        boolean hadGuest = preferences.contains("guest_selected");
-        boolean oldGuest = preferences.getBoolean("guest_selected", false);
         boolean hadOnboarding = preferences.contains("onboarding_completed");
         boolean oldOnboarding = preferences.getBoolean("onboarding_completed", false);
         try {
-            preferences.edit().remove("guest_selected").remove("onboarding_completed").commit();
-            assertFalse(new AppPreferences(context).isGuestSelected());
+            preferences.edit().remove("onboarding_completed").commit();
             assertFalse(new AppPreferences(context).isOnboardingCompleted());
-            new AppPreferences(context).selectGuest();
-            assertTrue(new AppPreferences(context).isGuestSelected());
-            assertTrue(new AppPreferences(context).isOnboardingCompleted());
-        } finally {
-            SharedPreferences.Editor restore = preferences.edit();
-            if (hadGuest) restore.putBoolean("guest_selected", oldGuest);
-            else restore.remove("guest_selected");
-            if (hadOnboarding) restore.putBoolean("onboarding_completed", oldOnboarding);
-            else restore.remove("onboarding_completed");
-            restore.commit();
-        }
-    }
-
-    @Test
-    public void onboardingCompletedPersistsAcrossInstancesWithoutSelectingGuest() {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        SharedPreferences preferences = context.getSharedPreferences("learngraph_entry", Context.MODE_PRIVATE);
-        boolean hadGuest = preferences.contains("guest_selected");
-        boolean oldGuest = preferences.getBoolean("guest_selected", false);
-        boolean hadOnboarding = preferences.contains("onboarding_completed");
-        boolean oldOnboarding = preferences.getBoolean("onboarding_completed", false);
-        try {
-            preferences.edit().remove("guest_selected").remove("onboarding_completed").commit();
             new AppPreferences(context).completeOnboarding();
             assertTrue(new AppPreferences(context).isOnboardingCompleted());
-            assertFalse(new AppPreferences(context).isGuestSelected());
         } finally {
             SharedPreferences.Editor restore = preferences.edit();
-            if (hadGuest) restore.putBoolean("guest_selected", oldGuest);
-            else restore.remove("guest_selected");
             if (hadOnboarding) restore.putBoolean("onboarding_completed", oldOnboarding);
             else restore.remove("onboarding_completed");
             restore.commit();

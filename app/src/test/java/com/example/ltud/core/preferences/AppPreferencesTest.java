@@ -26,9 +26,7 @@ public class AppPreferencesTest {
     }
 
     @Test
-    public void guestIdentityAndLanguageNormalization_followExpectedDefaults() {
-        assertEquals("John Doe", AppPreferences.GUEST_DISPLAY_NAME);
-        assertEquals("guest_local", AppPreferences.GUEST_USER_ID);
+    public void languageNormalization_followsExpectedDefaults() {
         assertEquals(AppPreferences.LANGUAGE_EN, AppPreferences.normalizeLanguageTag("en"));
         assertEquals(AppPreferences.LANGUAGE_EN, AppPreferences.normalizeLanguageTag("EN"));
         assertEquals(AppPreferences.LANGUAGE_VI, AppPreferences.normalizeLanguageTag("vi"));

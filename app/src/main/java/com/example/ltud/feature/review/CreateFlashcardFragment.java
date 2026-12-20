@@ -13,7 +13,6 @@ import androidx.fragment.app.Fragment;
 import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.components.GlobalSearchDialog;
-import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.data.remote.dto.SubjectDto;
 import com.example.ltud.data.repository.AuthRepository;
@@ -21,7 +20,8 @@ import com.example.ltud.data.repository.FlashcardRepository;
 import com.example.ltud.data.repository.SubjectRepository;
 import com.example.ltud.feature.auth.AuthErrorText;
 import com.example.ltud.feature.home.BottomNavHelper;
-import com.example.ltud.feature.home.MainActivity;
+import com.example.ltud.core.ui.UiPreviewNotice;
+import com.example.ltud.feature.home.MainNavigator;
 import com.example.ltud.feature.profile.ProfileAvatarStorage;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
@@ -43,7 +43,6 @@ public final class CreateFlashcardFragment extends Fragment {
     private View btnAiGenerateFlashcard;
     private View btnSaveAndStart;
     private View btnSaveAndNext;
-    private AppPreferences appPreferences;
     private AuthRepository authRepository;
     private SubjectRepository subjectRepository;
     private FlashcardRepository flashcardRepository;
@@ -57,7 +56,6 @@ public final class CreateFlashcardFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        appPreferences = new AppPreferences(requireContext().getApplicationContext());
         authRepository = AuthRepository.get(requireContext().getApplicationContext());
         subjectRepository = new SubjectRepository(requireContext().getApplicationContext());
         flashcardRepository = new FlashcardRepository(requireContext().getApplicationContext());
@@ -69,10 +67,7 @@ public final class CreateFlashcardFragment extends Fragment {
     }
 
     private boolean isRemoteSessionActive() {
-        return appPreferences != null
-                && authRepository != null
-                && !appPreferences.isGuestSelected()
-                && authRepository.hasSession();
+        return authRepository != null && authRepository.hasSession();
     }
 
     private void initViews(@NonNull View view) {
@@ -108,11 +103,11 @@ public final class CreateFlashcardFragment extends Fragment {
         ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerTopBar);
         headerTopBar.setOnActionClickListener(v -> GlobalSearchDialog.show(
                 requireContext(),
-                (subjectId, subjectName) -> MainActivity.withHost(
-                        this, host -> host.openKnowledgeGraph(subjectId, subjectName))
+                (subjectId, subjectName) -> MainNavigator.withNavigator(
+                        this, navigator -> navigator.openKnowledgeGraph(subjectId, subjectName))
         ));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
-        btnAiGenerateFlashcard.setOnClickListener(v -> MainActivity.showPreviewNotice(this, v));
+        btnAiGenerateFlashcard.setOnClickListener(UiPreviewNotice::show);
 
         btnSaveAndStart.setOnClickListener(v -> {
             if (!validateInputs()) {
@@ -122,7 +117,7 @@ public final class CreateFlashcardFragment extends Fragment {
                 submitRemoteFlashcard(v, true);
                 return;
             }
-            MainActivity.withHost(this, MainActivity::openSpacedRepetition);
+            MainNavigator.withNavigator(this, MainNavigator::openSpacedRepetition);
         });
 
         btnSaveAndNext.setOnClickListener(v -> {
@@ -217,7 +212,7 @@ public final class CreateFlashcardFragment extends Fragment {
                     edtFront.setText("");
                     edtBack.setText("");
                     if (startSessionAfterSave) {
-                        MainActivity.withHost(this, MainActivity::openSpacedRepetition);
+                        MainNavigator.withNavigator(this, MainNavigator::openSpacedRepetition);
                     } else {
                         Snackbar.make(anchor, R.string.flashcard_saved_next, Snackbar.LENGTH_SHORT)
                                 .show();

@@ -276,7 +276,6 @@ public final class AuthRepository {
                 if (!session.saveTokenPair(info, pair)) return Result.fail("STORAGE_ERROR", 0, 0);
                 generation++;
                 refreshRetryAt = 0;
-                preferences.clearSession();
                 preferences.syncAuthenticatedProfile(info.userId,
                         optionalString(user, "full_name"), optionalString(user, "email"),
                         user.has("university"), optionalString(user, "university"),
@@ -531,7 +530,6 @@ public final class AuthRepository {
         refreshRetryAt = 0;
         biometricRestoreFlight = null;
         session.clearSession();
-        preferences.clearSession();
         preferences.clearAuthenticatedProfile();
     }
 

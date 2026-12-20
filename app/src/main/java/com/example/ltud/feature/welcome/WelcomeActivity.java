@@ -59,7 +59,6 @@ public class WelcomeActivity extends AppCompatActivity {
 
     enum EntryDestination {
         ONBOARDING,
-        GUEST_HOME,
         LOGIN
     }
 
@@ -134,21 +133,12 @@ public class WelcomeActivity extends AppCompatActivity {
     }
 
     private boolean routeIfOnboardingNotNeeded() {
-        EntryDestination destination = resolveEntryDestination(
-                appPreferences.isGuestSelected(),
-                appPreferences.isOnboardingCompleted()
-        );
-        switch (destination) {
-            case GUEST_HOME:
-                openMainAndFinish();
-                return true;
-            case LOGIN:
-                routeReturningUser();
-                return true;
-            case ONBOARDING:
-            default:
-                return false;
+        if (resolveEntryDestination(appPreferences.isOnboardingCompleted())
+                == EntryDestination.LOGIN) {
+            routeReturningUser();
+            return true;
         }
+        return false;
     }
 
     private void routeReturningUser() {
@@ -344,7 +334,7 @@ public class WelcomeActivity extends AppCompatActivity {
 
     private void renderStepControls() {
         btnNext.setText(isLastStep()
-                ? getString(R.string.welcome_continue_guest)
+                ? getString(R.string.welcome_get_started)
                 : getString(R.string.welcome_continue_step, currentStep + 1, STEP_COUNT));
         btnBack.setVisibility(isFirstStep() ? View.INVISIBLE : View.VISIBLE);
         btnSkip.setVisibility(isLastStep() ? View.INVISIBLE : View.VISIBLE);
@@ -383,16 +373,7 @@ public class WelcomeActivity extends AppCompatActivity {
     }
 
     @NonNull
-    static EntryDestination resolveEntryDestination(
-            boolean guestSelected,
-            boolean onboardingCompleted
-    ) {
-        if (guestSelected) {
-            return EntryDestination.GUEST_HOME;
-        }
-        if (onboardingCompleted) {
-            return EntryDestination.LOGIN;
-        }
-        return EntryDestination.ONBOARDING;
+    static EntryDestination resolveEntryDestination(boolean onboardingCompleted) {
+        return onboardingCompleted ? EntryDestination.LOGIN : EntryDestination.ONBOARDING;
     }
 }
