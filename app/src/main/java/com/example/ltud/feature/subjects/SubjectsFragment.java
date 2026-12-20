@@ -980,53 +980,42 @@ public final class SubjectsFragment extends Fragment {
             tvSubjectGraphState.setText(R.string.subject_graph_concepts_empty);
             return;
         }
-        int spacing = (int) (8 * getResources().getDisplayMetrics().density);
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (SubjectGraphDto.Node node : subjectGraph.nodes) {
-            LinearLayout row = new LinearLayout(requireContext());
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            row.setPadding(spacing, spacing, spacing, spacing);
-            LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            rowParams.topMargin = spacing;
-            row.setBackgroundResource(R.drawable.bg_card_subtle_12);
-
-            TextView title = new TextView(requireContext());
+            View row = inflater.inflate(R.layout.item_subject_concept, layoutSubjectConcepts, false);
+            TextView title = row.findViewById(R.id.tvConceptTitle);
             title.setText(node.title);
-            title.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
-            title.setTextSize(14);
-            row.addView(title, new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1));
 
-            TextView status = new TextView(requireContext());
+            TextView status = row.findViewById(R.id.tvConceptStatus);
             int labelRes;
             int colorRes;
+            int backgroundRes;
             switch (node.masteryStatus) {
                 case "GAP":
                     labelRes = R.string.graph_legend_gap;
                     colorRes = R.color.lg_gap_text;
+                    backgroundRes = R.color.lg_gap_container;
                     break;
                 case "FRAGILE":
                     labelRes = R.string.subject_concept_needs_review;
                     colorRes = R.color.lg_fragile_text;
+                    backgroundRes = R.color.lg_fragile_container;
                     break;
                 case "MASTERED":
                     labelRes = R.string.subject_concept_mastered;
                     colorRes = R.color.lg_mastered_text;
+                    backgroundRes = R.color.lg_mastered_container;
                     break;
                 default:
                     labelRes = R.string.graph_legend_unexplored;
                     colorRes = R.color.lg_text_secondary;
+                    backgroundRes = R.color.tint_purple_soft;
             }
             status.setText(labelRes);
             status.setTextColor(ContextCompat.getColor(requireContext(), colorRes));
-            status.setTextSize(12);
-            status.setTypeface(null, android.graphics.Typeface.BOLD);
-            LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            statusParams.leftMargin = spacing;
-            row.addView(status, statusParams);
-            layoutSubjectConcepts.addView(row, rowParams);
+            ViewCompat.setBackgroundTintList(status,
+                    ContextCompat.getColorStateList(requireContext(), backgroundRes));
+            layoutSubjectConcepts.addView(row);
         }
     }
 
