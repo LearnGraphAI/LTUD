@@ -24,13 +24,11 @@ Check `docs/project/API_CONTRACT.md` for public Flask routes and `docs/project/S
 - Future backend operations must persist QuizAttempt, mastery and coverage atomically; never implement Android SQL. Do not invent unspecified mastery thresholds; agree on policy first. States: UNEXPLORED/GAP/FRAGILE/MASTERED; score 0..100.
 - Coverage means percentage of MASTERED nodes per schema; proposed zero-node result is 0%. Agree on rounding/thresholds in policy. AI-generated nodes do not imply learning completion.
 
-## Study/review
-- TopologicalStudyPlanner selects related GAP/FRAGILE nodes with prerequisites first; deterministic results, handling cycles/invalid data.
-- Duration: 10/15/20 minutes, default 15; discrete SeekBar. Three steps: analogy explanation, counter-examples, active recall; not merely rereading summaries.
-- Tutor uses node/document/recent mistake context; AI content is not verified truth. Completion depends on reinforcement results, not simply clicking Finish.
+## Flashcard review
+- Knowledge Graph opens the selected subject’s flashcards from the node inspector.
 - For automatic flashcards, skip polling on SKIPPED. Otherwise track the job_id returned by graph commit. Compare processed_nodes with total_nodes. Each successful node can produce 1–5 cards.
 - Use card IDs for independent SM-2 schedules. Fetch /reviews/due and use returned timestamps. Nullable last_reviewed_at stays null. next_review_at is required. Refresh page 1 after a batch. Reuse the same request_id when retrying a rating.
 - Use /reviews/overview and /reviews/history for card activity. The reminder timezone determines local review dates. Analytics streaks use UTC.
 
 ## Testing
-- Duplicate-key merge, preserved ID/mastery, reversed edges, cycles, orphan/cross-subject links, rollback, branching root-cause traversal and visited tracking, topological order, zero nodes, idempotent retry, malformed JSON, and offline behavior.
+- Duplicate-key merge, preserved ID/mastery, reversed edges, cycles, orphan/cross-subject links, rollback, branching root-cause traversal and visited tracking, zero nodes, idempotent retry, malformed JSON, and offline behavior.

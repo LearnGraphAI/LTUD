@@ -12,22 +12,22 @@ Apply these principles pragmatically alongside `docs/rules/ARCHITECTURE.md` and 
 
 ### O — Open/Closed Principle (OCP)
 - Software entities should be open for extension and closed for modification. Prefer extending behavior through stable hooks, composition, or focused strategies rather than editing proven shared code for every new case.
-- **Project example:** Screens extend `BaseActivity<VB>`, `BaseFragment<VB>`, or `BaseAdapter<T, VB>` (`core/base`) and override only needed hooks (`createBinding`, `initViews`, `bind`) without modifying the base classes. `AppHeaderView.AvatarBinder` and `TutorDataSource` allow swapping avatar binding or data sources (`LocalSampleTutorDataSource` vs. a future remote repository) without rewriting host Views or Activities.
+- **Project example:** Screens extend `BaseActivity<VB>`, `BaseFragment<VB>`, or `BaseAdapter<T, VB>` (`core/base`) and override only needed hooks (`createBinding`, `initViews`, `bind`) without modifying the base classes. `AppHeaderView.AvatarBinder` lets hosts supply avatar binding behavior.
 - **Avoid:** Repeatedly adding feature-specific `if/else` or `switch` branches inside shared `core/` helpers (`SystemBarInsets`, `FormValidator`, `AppHeaderView`), or introducing speculative plugin hierarchies before a second concrete variant exists.
 
 ### L — Liskov Substitution Principle (LSP)
 - Subtypes must be substitutable for their base types or interfaces without violating contracts, invariants, nullability guarantees, or caller expectations.
-- **Project example:** Subclasses of `BaseActivity<VB>` and `BaseFragment<VB>` must return a non-null binding from `createBinding`, respect ViewBinding lifecycle (`releaseViews()` before binding is cleared in `onDestroyView`), and never throw `UnsupportedOperationException` on inherited hooks. When a screen's behavior does not fit a base contract—such as multi-view-type `AiTutorChatAdapter` extending `ListAdapter` directly instead of single-view-type `BaseAdapter`—use the fitting AndroidX base directly rather than breaking `BaseAdapter`'s contract.
-- **Avoid:** Subclasses that silently ignore required callbacks, mutate input snapshots unexpectedly, or break thread/error expectations of an interface such as `TutorDataSource`.
+- **Project example:** Subclasses of `BaseActivity<VB>` and `BaseFragment<VB>` must return a non-null binding from `createBinding`, respect ViewBinding lifecycle (`releaseViews()` before binding is cleared in `onDestroyView`), and never throw `UnsupportedOperationException` on inherited hooks. Use the AndroidX base directly when a component needs behavior outside the shared base contract, such as multiple view types.
+- **Avoid:** Subclasses that silently ignore required callbacks, mutate input snapshots unexpectedly, or break an interface’s threading and error-handling contract.
 
 ### I — Interface Segregation Principle (ISP)
 - Keep interfaces small, cohesive, and client-focused. Clients must not be forced to depend on methods or callbacks they do not use.
-- **Project example:** `OnItemClickListener<T>` (`core/callback`) exposes one `onItemClick(item)` method; `AppHeaderView` offers separate optional listeners (`setOnBackClickListener`, `setOnPillClickListener`, `setOnActionClickListener`, `setOnAvatarClickListener`) and a focused `AvatarBinder`; `AiTutorChatAdapter.Listener` models only tutor chat actions; the existing subject, flashcard and analytics repositories separate resource operations.
+- **Project example:** `OnItemClickListener<T>` (`core/callback`) exposes one `onItemClick(item)` method; `AppHeaderView` offers separate optional listeners (`setOnBackClickListener`, `setOnPillClickListener`, `setOnActionClickListener`, `setOnAvatarClickListener`) and a focused `AvatarBinder`; the existing subject, flashcard and analytics repositories separate resource operations.
 - **Avoid:** Fat listener interfaces requiring empty stub methods in unrelated screens, or giant `AppManager`/`Repository` interfaces combining auth, subjects, scanner, and analytics.
 
 ### D — Dependency Inversion Principle (DIP)
 - High-level policy and UI modules should depend on abstractions rather than concrete low-level implementations. Inject dependencies from callers or factories instead of hardcoding concrete storage or transport details inside UI or business logic.
-- **Project example:** `AiTutorChatActivity` and `MicroSessionActivity` program against `TutorDataSource` and `TutorDataSource.Callback<T>` rather than embedding sample data loading or HTTP logic inside the Activity. Future repositories (`REPOSITORY_PATTERN.md`) should receive the shared `ApiClient`, and shared executors via constructor/factory injection rather than creating them inside UI classes or per request.
+- **Project example:** Pass the shared `ApiClient` and executors to repositories through constructors or factories. See `REPOSITORY_PATTERN.md`.
 - **Project constraint:** Achieve DIP with plain Java constructors, interfaces, and factory helpers—do **not** introduce Hilt, Dagger, or other DI frameworks without explicit approval.
 
 ## 2. Practical coding requirements

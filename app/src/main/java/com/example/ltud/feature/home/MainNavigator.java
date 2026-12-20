@@ -44,10 +44,6 @@ public interface MainNavigator {
 
     void openSlideScanner();
 
-    void openAiTutor();
-
-    void openMicroSession();
-
     static void prioritizeScrolling(@NonNull Fragment owner, @NonNull View scrollingView) {
         scrollingView.setOnScrollChangeListener((view, x, y, oldX, oldY) ->
                 withNavigator(owner, MainNavigator::deferBackgroundDrift));

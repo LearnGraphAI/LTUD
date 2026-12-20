@@ -243,7 +243,7 @@
                 android:fontFamily="@font/inter_bold"
                 android:letterSpacing="0.05"
                 android:paddingHorizontal="4dp"
-                android:text="@string/profile_section_learning_ai"
+                android:text="@string/profile_section_learning"
                 android:textAllCaps="true"
                 android:textColor="@color/profile_section_label"
                 android:textSize="11sp" />
@@ -341,51 +341,6 @@
 
                         <androidx.appcompat.widget.SwitchCompat
                             android:id="@+id/switchSpacedRepetition"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@null"
-                            android:minWidth="44dp"
-                            android:minHeight="48dp"
-                            android:thumb="@drawable/ic_profile_switch_thumb"
-                            app:showText="false"
-                            app:track="@drawable/selector_profile_switch_track"
-                            app:thumbTint="@color/selector_profile_switch_thumb"
-                            app:trackTint="@color/selector_profile_switch_track_tint" />
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginHorizontal="16dp"
-                        android:background="@color/profile_card_border" />
-
-                    <!-- Socratic AI Row -->
-                    <LinearLayout
-                        android:id="@+id/rowSocraticAi"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:minHeight="48dp"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="16dp"
-                        android:paddingVertical="6dp">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="12dp"
-                            android:layout_weight="1"
-                            android:fontFamily="@font/inter_medium"
-                            android:letterSpacing="0.01"
-                            android:text="@string/profile_socratic_ai_title"
-                            android:textColor="@color/profile_text_primary"
-                            android:textSize="14sp" />
-
-                        <androidx.appcompat.widget.SwitchCompat
-                            android:id="@+id/switchSocraticAi"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@null"

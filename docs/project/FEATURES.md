@@ -32,7 +32,7 @@ This is the complete local functional baseline for the nine project modules. The
 ## M4 — Knowledge Graph (P0)
 - GraphMerger links new and existing nodes using canonical keys within the same subject without duplicates.
 - Canvas/WebView viewer, pan, pinch, recenter; GAP filter and title search.
-- Heatmap: MASTERED green, FRAGILE yellow, GAP red, UNEXPLORED neutral. Node Inspector: summary, formula, prerequisites, related documents, quick diagnosis/recovery study.
+- Heatmap: MASTERED green, FRAGILE yellow, GAP red, UNEXPLORED neutral. Node Inspector: summary, formula, prerequisites, related documents, and access to subject flashcards.
 - Acceptance: graph retrieval requires a contracted backend API, no prerequisite cycles, no mastery reset, working node detail and search. Preserve shared concepts when a source is removed.
 
 ## M5 — Diagnostic/root-cause (P1)
@@ -40,12 +40,8 @@ This is the complete local functional baseline for the nine project modules. The
 - Save QuizAttempt, update score/status and coverage, retain history. Do not treat AI suspicions as confirmed root causes.
 - Acceptance: diagnostic retrieval/grading requires a contracted backend API, correct user/node persistence, no guessed mastery thresholds.
 
-## M6 — Study session and tutor (P1/P2)
-- Group GAP/FRAGILE nodes with prerequisites first; SeekBar 10/15/20 minutes, default 15.
-- Three steps: intuitive/analogy explanation, counterexamples, progressively challenging active recall.
-- AI Tutor uses node/document/recent mistake context; mastery updates depend on reinforcement results, not clicking Finish.
-- Acceptance: backend-managed session persistence once an endpoint exists, retry on API failure, no fabricated grading.
-- Check the public Flask contract and Android repository coverage separately before implementing study or tutor actions.
+## M6 — Retired
+- AI Tutor and the Study Now micro-session flow were removed from the Android product scope. Subjects can still display completed sessions returned by the backend.
 
 ## M7 — Progress and review (P2)
 - After graph confirmation, follow the returned job_id only when PENDING. Each successful new concept can yield 1–5 independent cards. SKIPPED means this commit has no new nodes. See [API details](API_CONTRACT.md#automatic-cards-after-graph-commit).
@@ -55,7 +51,7 @@ This is the complete local functional baseline for the nine project modules. The
 - Export Markdown/PDF/flashcards P3. Use backend analytics, UTC streaks and flashcard SM-2 review results; do not implement duplicate client scheduling.
 
 ## M8 — Settings and utilities (P1/P2)
-- System/light/dark theme, default duration 10/15/20, Vietnamese/English, onboarding guidance.
+- System/light/dark theme, daily learning goal, Vietnamese/English, onboarding guidance.
 - Scheduled reminders, AI completion/due-node notifications; request permissions when necessary. Global search for subjects/documents/nodes.
 - Storage usage, cache clearing, no offline database sync; backend backup/restore needs its own contract; FAQ/feedback/privacy/terms/version.
 - Acceptance: persistent settings, durable data preserved during cache cleaning, user-scoped search, permission-aware reminders.

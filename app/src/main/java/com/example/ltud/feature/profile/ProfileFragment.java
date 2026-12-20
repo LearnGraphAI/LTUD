@@ -214,11 +214,6 @@ public final class ProfileFragment extends BaseFragment<FragmentProfileBinding> 
                 binding.switchSpacedRepetition,
                 reminders::toggle
         );
-        bindSwitchRow(
-                binding.rowSocraticAi,
-                binding.switchSocraticAi,
-                preferences::setSocraticAiEnabled
-        );
     }
 
     private void initSystemSettingListeners(@NonNull FragmentProfileBinding binding) {
@@ -297,7 +292,6 @@ public final class ProfileFragment extends BaseFragment<FragmentProfileBinding> 
         AppPreferences preferences = requireAppPreferences();
         runWithSwitchCallbacksSuppressed(() -> {
             binding.switchSpacedRepetition.setChecked(preferences.isSpacedRepetitionReminderEnabled());
-            binding.switchSocraticAi.setChecked(preferences.isSocraticAiEnabled());
             binding.switchDarkMode.setChecked(resolveCurrentDarkModeState());
             binding.switchBiometricLogin.setChecked(requireBiometricController().isBiometricEnabled());
         });

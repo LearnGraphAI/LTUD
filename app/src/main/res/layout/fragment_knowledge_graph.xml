@@ -472,58 +472,12 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <!-- Action Row -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:id="@+id/btnAskAiTutor"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:background="@drawable/bg_pill_surface"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="14dp">
-
-                        <ImageView
-                            android:layout_width="16dp"
-                            android:layout_height="14dp"
-                            android:contentDescription="@string/graph_btn_ai_tutor"
-                            android:src="@drawable/ic_robot_tutor" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
-                            android:text="@string/graph_btn_ai_tutor"
-                            android:textColor="@color/lg_primary_accent"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnStudyNow"
-                        android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:text="@string/graph_btn_study_now"
-                        app:cornerRadius="@dimen/radius_pill"
-                        app:icon="@drawable/ic_sparkle_small"
-                        app:iconGravity="textStart" />
-                </LinearLayout>
-
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnGraphCards"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
                     android:minHeight="@dimen/min_touch_target"
                     android:text="@string/graph_view_cards" />
             </LinearLayout>

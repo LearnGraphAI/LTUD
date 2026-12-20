@@ -1,7 +1,7 @@
 # Adapter pattern
 
 ## Purpose, scope, and location
-For dynamic rows, default to RecyclerView. Put `feature/<feature>/<Name>Adapter.java` and `item_<entity>.xml` with the feature. Inspect existing adapters, catalog, and item layout. A single-view-type adapter extends `core/base/BaseAdapter<T, VB>`; Tutor chat has multiple view types and correctly extends `ListAdapter` directly. Paging or other special adapters may also extend AndroidX directly with a concrete reason.
+For dynamic rows, default to RecyclerView. Put `feature/<feature>/<Name>Adapter.java` and `item_<entity>.xml` with the feature. Inspect existing adapters, catalog, and item layout. A single-view-type adapter extends `core/base/BaseAdapter<T, VB>`. Multiple-view-type, paging, or other special adapters may extend AndroidX directly with a concrete reason.
 
 ## Complete Java template
 Assumes an implemented immutable `Subject` with `getId()`, `getName()`, and correct `equals`; `item_subject.xml` has `tvSubjectTitle`.

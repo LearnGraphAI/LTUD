@@ -1,7 +1,7 @@
 # Model pattern
 
 ## Purpose, scope, and location
-For a structured model that a real feature needs, first inspect existing models. A feature-only POJO belongs in `feature/<feature>/model`; a model used across features may belong in `domain/model` when that package has real consumers. Name by entity (`Subject`, `TutorMessage`), not `BaseModel`. This is a Java 11 template, not a production subject contract.
+For a structured model that a real feature needs, first inspect existing models. A feature-only POJO belongs in `feature/<feature>/model`; a model used across features may belong in `domain/model` when that package has real consumers. Name by entity (`Subject`, `Flashcard`), not `BaseModel`. This is a Java 11 template, not a production subject contract.
 
 ## Complete Java template
 ```java

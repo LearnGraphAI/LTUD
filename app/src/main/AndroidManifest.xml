@@ -51,13 +51,6 @@
         <activity android:name=".feature.scanner.ExtractionReviewActivity"
             android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".feature.tutor.AiTutorChatActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".feature.tutor.MicroSessionActivity"
-            android:exported="false" />
-        <activity
             android:name=".feature.profile.EditProfileActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

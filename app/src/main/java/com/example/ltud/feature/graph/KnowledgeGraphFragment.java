@@ -70,8 +70,6 @@ public final class KnowledgeGraphFragment extends Fragment {
     private View filterGap;
     private View filterFragile;
     private View filterMastered;
-    private View btnAskAiTutor;
-    private View btnStudyNow;
     private GraphRepository graphs;
     private SubjectRepository subjects;
     private long subjectId;
@@ -261,9 +259,6 @@ public final class KnowledgeGraphFragment extends Fragment {
         filterGap = view.findViewById(R.id.filterGap);
         filterFragile = view.findViewById(R.id.filterFragile);
         filterMastered = view.findViewById(R.id.filterMastered);
-
-        btnAskAiTutor = view.findViewById(R.id.btnAskAiTutor);
-        btnStudyNow = view.findViewById(R.id.btnStudyNow);
     }
 
     private void setupListeners() {
@@ -277,12 +272,8 @@ public final class KnowledgeGraphFragment extends Fragment {
         headerKnowledgeGraph.setOnBackClickListener(v -> requireActivity()
                 .getOnBackPressedDispatcher().onBackPressed());
         headerKnowledgeGraph.setOnPillClickListener(this::showSubjectPicker);
-        btnAskAiTutor.setOnClickListener(v ->
-                MainNavigator.withNavigator(this, MainNavigator::openAiTutor));
         requireView().findViewById(R.id.btnGraphCards).setOnClickListener(v ->
                 MainNavigator.withNavigator(this, nav -> nav.openSubjectCards(subjectId)));
-        btnStudyNow.setOnClickListener(v ->
-                MainNavigator.withNavigator(this, MainNavigator::openMicroSession));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerKnowledgeGraph);
 
         graphHelper.setOnNodeSelectedListener(this::bindSelectedNode);
@@ -477,8 +468,6 @@ public final class KnowledgeGraphFragment extends Fragment {
         filterGap = null;
         filterFragile = null;
         filterMastered = null;
-        btnAskAiTutor = null;
-        btnStudyNow = null;
         super.onDestroyView();
     }
 }

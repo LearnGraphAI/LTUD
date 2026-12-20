@@ -81,17 +81,13 @@
 
     <!-- Welcome & Onboarding -->
     <color name="welcome_muted">@color/lg_text_muted</color>
-    <color name="welcome_socratic_icon_background">@color/lg_mastered_container</color>
+    <color name="welcome_scan_icon_background">@color/lg_mastered_container</color>
     <color name="welcome_spaced_icon_background">@color/lg_fragile_container</color>
     <color name="welcome_graph_icon_tint">@color/color_primary</color>
-    <color name="welcome_socratic_icon_tint">@color/lg_mastered_text</color>
     <color name="welcome_spaced_icon_tint">@color/lg_fragile_text</color>
     <color name="welcome_hero_background">@color/graph_canvas_bg</color>
     <color name="welcome_graph_glow">#202438</color>
     <color name="welcome_blue">@color/color_primary</color>
-    <color name="welcome_cyan">#95C4FF</color>
-    <color name="welcome_rose">@color/lg_gap</color>
-    <color name="welcome_amber">@color/lg_fragile</color>
     <color name="welcome_pill_bg">@color/surface_pill_blue</color>
     <color name="welcome_skip_text">@color/lg_text_secondary</color>
 
@@ -150,28 +146,6 @@
     <color name="scanner_pill_bg">#E6101216</color>
     <color name="scanner_pill_border">#2EFFFFFF</color>
     <color name="scanner_pill_text">@color/text_primary</color>
-
-    <!-- Tutor & Micro Session -->
-    <color name="tutor_panel_surface">@color/lg_surface_card</color>
-    <color name="tutor_panel_divider">@color/lg_border_card</color>
-    <color name="tutor_indigo_soft">@color/lg_primary_container</color>
-    <color name="tutor_indigo_border">@color/home_border_indigo_strong</color>
-    <color name="tutor_indigo_border_subtle">@color/home_border_indigo_strong</color>
-    <color name="tutor_indigo_dark_text">@color/lg_on_primary_container</color>
-    <color name="tutor_body">@color/lg_text_secondary</color>
-    <color name="tutor_tip_text">@color/lg_text_secondary</color>
-    <color name="tutor_icon_muted">@color/lg_text_muted</color>
-    <color name="tutor_caption">@color/lg_text_muted</color>
-    <color name="tutor_bullet">@color/lg_text_muted</color>
-    <color name="tutor_input_bg">@color/surface_subtle</color>
-    <color name="tutor_check_green">@color/lg_mastered</color>
-    <color name="tutor_code_bg">@color/graph_canvas_bg</color>
-    <color name="tutor_code_comment">@color/lg_text_muted</color>
-    <color name="tutor_code_keyword">@color/color_primary</color>
-    <color name="tutor_code_accent">@color/lg_mastered</color>
-    <color name="tutor_code_text">@color/text_primary</color>
-    <color name="micro_bulb_tint">@color/lg_fragile</color>
-    <color name="tutor_celebration_scrim">#D9101216</color>
 
     <!-- Review -->
 

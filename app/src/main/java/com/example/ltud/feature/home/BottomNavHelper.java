@@ -7,7 +7,6 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
 import com.example.ltud.core.components.AppHeaderView;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.Objects;
 
@@ -18,26 +17,6 @@ import java.util.Objects;
 public final class BottomNavHelper {
 
     private BottomNavHelper() {
-    }
-
-    /**
-     * Binds a sub-screen Activity that sits inside a main tab section (such as AI Tutor under
-     * Review): tapping another tab or reselecting {@code parentTabId} routes back to
-     * {@link MainActivity} on that tab.
-     */
-    public static void bindSectionSubActivity(
-            @NonNull Activity activity,
-            @NonNull BottomNavigationView bottomNav,
-            @IdRes int parentTabId
-    ) {
-        Objects.requireNonNull(activity, "activity");
-        Objects.requireNonNull(bottomNav, "bottomNav");
-        MainTab parentTab = resolveParentTabOrThrow(parentTabId);
-        bottomNav.setSelectedItemId(parentTab.getMenuItemId());
-        bottomNav.setOnItemSelectedListener(item ->
-                handleSubActivityTabSelected(activity, parentTab, item.getItemId()));
-        bottomNav.setOnItemReselectedListener(item ->
-                handleSubActivityTabReselected(activity, parentTab, item.getItemId()));
     }
 
     /**
@@ -91,40 +70,5 @@ public final class BottomNavHelper {
 
     public static boolean isMainTab(@IdRes int itemId) {
         return MainTab.isMainTab(itemId);
-    }
-
-    @NonNull
-    static MainTab resolveParentTabOrThrow(@IdRes int parentTabId) {
-        MainTab parentTab = MainTab.fromMenuId(parentTabId);
-        if (parentTab == null) {
-            throw new IllegalArgumentException("Unsupported parent tab id: " + parentTabId);
-        }
-        return parentTab;
-    }
-
-    private static boolean handleSubActivityTabSelected(
-            @NonNull Activity activity,
-            @NonNull MainTab parentTab,
-            @IdRes int itemId
-    ) {
-        if (itemId == parentTab.getMenuItemId()) {
-            return true;
-        }
-        MainTab targetTab = MainTab.fromMenuId(itemId);
-        if (targetTab == null) {
-            return false;
-        }
-        openMainTab(activity, targetTab);
-        return true;
-    }
-
-    private static void handleSubActivityTabReselected(
-            @NonNull Activity activity,
-            @NonNull MainTab parentTab,
-            @IdRes int itemId
-    ) {
-        if (itemId == parentTab.getMenuItemId()) {
-            openMainTab(activity, parentTab);
-        }
     }
 }

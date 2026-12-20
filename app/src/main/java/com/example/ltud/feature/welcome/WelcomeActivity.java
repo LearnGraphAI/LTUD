@@ -56,7 +56,7 @@ public class WelcomeActivity extends AppCompatActivity {
     };
     private static final int[] FEATURE_ICON_BG_COLORS = {
             R.color.tint_purple_soft,
-            R.color.welcome_socratic_icon_background,
+            R.color.welcome_scan_icon_background,
             R.color.welcome_spaced_icon_background
     };
 

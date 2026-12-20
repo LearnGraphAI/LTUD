@@ -6,6 +6,11 @@
 - Document details and flashcards share the Markdown and LaTeX renderer. Flashcard display uses it in subject lists, due previews, details and review sessions.
 - Debug and instrumentation APK builds, debug lint, and all 108 JVM tests passed.
 
+## Knowledge Graph actions
+
+- Removed AI Tutor and Study Now, their Android prototype screens, and the Tutor setting. The selected node card shows one full-width View flashcards button. Subjects still reads completed study sessions from the backend.
+- Debug APK and instrumentation APK assembly passed. All 108 JVM tests passed. Device rendering and instrumentation execution remain unverified.
+
 ## Subject document detail
 
 - Open completed documents in a Material bottom sheet with a scrollable preview and document content. The rename icon sits beside the document title. The fixed footer contains the delete and open icons. The sheet reuses the existing scan APIs.
@@ -24,7 +29,7 @@
 ## Living Aurora and interactive graph atmosphere
 
 - Both onboarding steps and the sign-in, registration, recovery, OTP and password reset screens share a low intensity DayNight aurora behind their content. The backdrop pauses while scrolling and follows the system animation setting. The API 37 emulator showed drift in both themes on all of these screens, including both OTP flows with in-memory challenges.
-- MainActivity hosts one DayNight shader behind the retained tabs. The direct shader pass and Canvas network share the backdrop, and drift pauses while tab content is scrolling. Home uses warped indigo/violet ribbons. Subjects uses an angled indigo/mint mesh with animated decorative links and traveling light. Review and Profile settle to static layouts. Tutor, Micro Session and Edit Profile use static treatments.
+- MainActivity hosts one DayNight shader behind the retained tabs. The direct shader pass and Canvas network share the backdrop, and drift pauses while tab content is scrolling. Home uses warped indigo/violet ribbons. Subjects uses an angled indigo/mint mesh with animated decorative links and traveling light. Review and Profile settle to static layouts. Edit Profile uses a static treatment.
 - A 540 ms backdrop blend preserves phase across tab changes. The bottom navigation uses a 240 ms sliding Material indicator, a 360 ms icon ripple and the existing 220 ms content crossfade. Screen actions emit bounded light feedback. Review completion plays when the rendered session enters COMPLETE.
 - Knowledge Graph uses a still surround and a finite 720 ms node ripple and edge pulse. The renderer preserves edge direction, status colors, the grid, label drawing and gestures. System motion settings govern the effects. API 24-32 and software Canvas draw ordinary gradients.
 - Debug and instrumentation APKs assembled, lint passed and all 116 JVM tests passed. Four API 37 instrumentation tests passed with system motion enabled and disabled. Signed-in API 37 screenshots and recordings cover both palettes, tab motion and graph interactions. Review start was exercised with live data. The completion animation was captured by advancing the real screen to COMPLETE in memory without rating a card. The fallback was exercised on software Canvas. No API 24-32 emulator image was available.
@@ -161,7 +166,7 @@ Source check against Android master cdf908d, LTUD-BE 7f2c1f2 and LTUD-AI 68638ee
 - Backend owns scheduling, due selection, analytics and UTC-day streaks. Numeric TTL seconds, review interval days, durations, IDs, counters and monotonic deadlines remain numeric.
 
 ## Partial or blocked functionality
-- Diagnostics, grading, tutor and study sessions need separate client verification. PDF export remains a preview action.
+- Diagnostics and grading need separate client verification. PDF export remains a preview action.
 - Avatar files remain local selections; no upload endpoint is defined.
 - The schedule reads /reviews/overview. Review sessions load /reviews/due. History is separate from scheduling.
 - Existing release base URL/environment, notification delivery and other UI-only actions require their own implementation/verification. Preserve existing visuals and settings; do not invent APIs.

@@ -3,8 +3,8 @@
 ## Product direction
 - LearnGraph AI, native Android, current namespace/applicationId `com.example.ltud`.
 - Target users study subjects with prerequisite knowledge.
-- Addresses fragmented materials, illusions of competence, and unfocused revision. Turns slides/notes into knowledge graphs, diagnoses gaps, traces root causes, and generates recovery sessions.
-- Journey: Onboarding → Login → create subject → capture/select image → AI extraction → review saved preview → confirm graph → quiz → heatmap → study session → reassessment.
+- Addresses fragmented materials, illusions of competence, and unfocused revision. Turns slides/notes into knowledge graphs, diagnoses gaps, traces root causes, and generates flashcards for review.
+- Journey: Onboarding → Login → create subject → capture/select image → AI extraction → review saved preview → confirm graph → quiz → heatmap → flashcard review.
 - Remote-only business data: all reads/writes use Flask REST APIs. Offline requests fail explicitly; settings, secure sessions and selected files remain local.
 
 ## Agreed stack (documented baseline; verify repository)
@@ -28,7 +28,7 @@ Inspect `app/build.gradle.kts`, `gradle/libs.versions.toml`, wrapper, Manifest, 
 ## Roadmap
 - P0: remote data integration, authentication, subject CRUD, scanner, basic graph.
 - P1: diagnostic, root-cause, heatmap, search, settings.
-- P2: micro-session, tutor, progress, spaced repetition, notifications.
+- P2: progress, spaced repetition, notifications.
 - P3: Google Sign-In, multipage PDF, export including flashcard export.
 
 Absolute API timestamps are ISO 8601 UTC with three fractional digits and Z; Android uses Instant via DateTimeUtils. Null stays null; durations/TTLs/JWT NumericDate remain numeric. Java Time uses core-library desugaring at minSdk 24.

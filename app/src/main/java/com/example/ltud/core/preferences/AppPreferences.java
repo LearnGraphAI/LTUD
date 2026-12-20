@@ -22,7 +22,6 @@ public final class AppPreferences {
 
     private static final String KEY_DAILY_GOAL_MINUTES = "daily_goal_minutes";
     private static final String KEY_SPACED_REPETITION_REMINDER = "spaced_repetition_reminder";
-    private static final String KEY_SOCRATIC_AI_ENABLED = "socratic_ai_enabled";
     private static final String KEY_DARK_MODE_CONFIGURED = "dark_mode_configured";
     private static final String KEY_DARK_MODE_ENABLED = "dark_mode_enabled";
     private static final String KEY_LANGUAGE_TAG = "app_language_tag";
@@ -188,14 +187,6 @@ public final class AppPreferences {
 
     public void setSpacedRepetitionReminderEnabled(boolean enabled) {
         preferences.edit().putBoolean(KEY_SPACED_REPETITION_REMINDER, enabled).apply();
-    }
-
-    public boolean isSocraticAiEnabled() {
-        return preferences.getBoolean(KEY_SOCRATIC_AI_ENABLED, true);
-    }
-
-    public void setSocraticAiEnabled(boolean enabled) {
-        preferences.edit().putBoolean(KEY_SOCRATIC_AI_ENABLED, enabled).apply();
     }
 
     public boolean hasDarkModePreference() {

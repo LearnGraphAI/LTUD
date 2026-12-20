@@ -113,14 +113,14 @@ public class SharedInfrastructureTest {
             assertEquals("  LearnGraph  ", FormValidator.getRawText(editText));
             assertEquals("LearnGraph", FormValidator.getTrimmedText(editText));
 
-            String full = "Learn with Socratic AI today";
+            String full = "Learn with Flashcards today";
             SpannableString spannable = new SpannableString(full);
-            TextSpanHelper.applyBold(spannable, full, "Socratic AI");
+            TextSpanHelper.applyBold(spannable, full, "Flashcards");
             TextSpanHelper.applyBold(spannable, full, "Missing");
             StyleSpan[] spans = spannable.getSpans(0, full.length(), StyleSpan.class);
             assertEquals(1, spans.length);
             assertEquals(11, spannable.getSpanStart(spans[0]));
-            assertEquals(22, spannable.getSpanEnd(spans[0]));
+            assertEquals(21, spannable.getSpanEnd(spans[0]));
         });
     }
 }

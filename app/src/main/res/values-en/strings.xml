@@ -88,7 +88,7 @@
 
     <string name="auth_register_badge">Learn smarter</string>
     <string name="auth_register_title">Create New Account</string>
-    <string name="auth_register_subtitle">Start mastering your courses with your AI Tutor.</string>
+    <string name="auth_register_subtitle">Start mastering your courses with LearnGraph AI.</string>
     <string name="auth_name_label">Full Name</string>
     <string name="auth_name_hint">Enter your full name</string>
     <string name="auth_university_label">University</string>
@@ -509,7 +509,7 @@
     <string name="home_greeting_noon">Good afternoon, %1$s 👋</string>
     <string name="home_greeting_afternoon">Good afternoon, %1$s 👋</string>
     <string name="home_greeting_evening">Good evening, %1$s 👋</string>
-    <string name="home_greeting_subtitle">Ready for today\'s micro-session?</string>
+    <string name="home_greeting_subtitle">What would you like to study today?</string>
     <string name="home_streak_emoji">🔥</string>
     <string name="home_streak_days">Study streak</string>
     <plurals name="home_streak_days_live"><item quantity="one">%d-day streak</item><item quantity="other">%d-day streak</item></plurals>
@@ -622,10 +622,6 @@
     <string name="scanner_edge_2_label">foundational technique</string>
     <string name="scanner_edge_2_target">Dynamic Programming (DP)</string>
 
-    <string name="scanner_warning_title">Knowledge Link Warning:</string>
-    <string name="scanner_warning_body">This slide detected a gap in Bellman-Ford for graphs with negative cycles. A 5-minute micro-session has been prepared.</string>
-    <string name="scanner_warning_highlight_algo">Bellman-Ford</string>
-    <string name="scanner_warning_highlight_duration">5 minutes</string>
 
     <string name="scanner_cta_pick_image">Pick image</string>
     <string name="scanner_cta_analyze_ai">Analyze with AI →</string>
@@ -732,8 +728,6 @@
     <string name="graph_diag_default_body">You are weak in Recursion &amp; Backtracking (divide-and-conquer and overlapping subproblems).</string>
     <string name="graph_diag_default_highlight">Recursion &amp; Backtracking</string>
     <string name="graph_diag_node_format">Selected concept: %1$s. Review its prerequisite links to strengthen mastery.</string>
-    <string name="graph_btn_ai_tutor">Ask AI Tutor</string>
-    <string name="graph_btn_study_now">Study now →</string>
 
     <!-- Frame 3: Review & Analytics -->
     <string name="review_title">Review</string>
@@ -787,76 +781,6 @@
     <!-- Frame 5: Spaced Repetition -->
     <string name="spaced_stat_due_label">Due</string>
 
-    <!-- AI Tutor Chat Screen -->
-    <string name="tutor_title">AI Tutor</string>
-    <string name="tutor_subtitle">LearnGraph Socratic</string>
-    <string name="tutor_topic_badge">Bellman-Ford</string>
-    <string name="tutor_search_cd">Search in conversation</string>
-    <string name="tutor_session_date_pill">Today • 1-on-1 Session</string>
-    <string name="tutor_user_question">Why do we iterate backwards from W down to weight[i] in the 1D space-optimized 0/1 Knapsack DP?</string>
-    <string name="tutor_user_time">14:32</string>
-    <string name="tutor_read_status_cd">Read</string>
-    <string name="tutor_ai_avatar_cd">Socratic AI Tutor</string>
-    <string name="tutor_ai_name">Socratic AI</string>
-    <string name="tutor_ai_bullet">•</string>
-    <string name="tutor_ai_role">Algorithms Tutor</string>
-    <string name="tutor_ai_intro">Great question! The key is preserving uniqueness: each item can be chosen at most once.</string>
-    <string name="tutor_ai_tip_text">💡 If you iterate forward from weight[i] → W, computing dp[w] from dp[w - weight[i]] reads values already updated in the same iteration—turning it into Unbounded Knapsack.</string>
-    <string name="tutor_ai_code_comment">// Iterate backwards to preserve row i-1 values (0/1 Knapsack)</string>
-    <string name="tutor_ai_code_line1">for w in range(W, weight[i] - 1, -1):</string>
-    <string name="tutor_ai_code_line2">    dp[w] = max(dp[w], dp[w - weight[i]] + val[i])</string>
-    <string name="tutor_ai_engine_meta">High precision • Socratic Engine</string>
-    <string name="tutor_action_helpful_cd">Helpful</string>
-    <string name="tutor_action_copy_cd">Copy code</string>
-    <string name="tutor_action_listen_cd">Listen</string>
-    <string name="tutor_open_micro_session">Open Micro-Session (Fix Gap)</string>
-    <string name="tutor_arrow_right">→</string>
-    <string name="tutor_ai_time">14:33 • AI Tutor</string>
-    <string name="tutor_chip_compare">Compare with Unbounded Knapsack</string>
-    <string name="tutor_chip_trace">How to reconstruct chosen items</string>
-    <string name="tutor_chip_quiz">Try a quick check quiz</string>
-    <string name="tutor_attach_cd">Attach material</string>
-    <string name="tutor_input_hint">Ask AI about this concept…</string>
-    <string name="tutor_send_cd">Send message</string>
-    <string name="tutor_code_copied">Code snippet copied to clipboard</string>
-    <string name="tutor_helpful_recorded">Thanks for your feedback</string>
-    <string name="tutor_service_unavailable">AI Tutor service is not connected yet. Message was not sent.</string>
-
-    <!-- Micro Session Screen -->
-    <string name="micro_title">Micro-Session</string>
-    <string name="micro_back_cd">Back</string>
-    <string name="micro_topic_pill">Dynamic Programming (LIS)</string>
-    <string name="micro_goal_title">Fix Gap: LIS (O(n log n))</string>
-    <string name="micro_goal_subtitle">Understand how Binary Search replaces elements in the tails array accurately.</string>
-    <string name="micro_track_title">3-Step Roadmap</string>
-    <string name="micro_step_1_title">Analogy: Patience Sorting Cards</string>
-    <string name="micro_step_1_badge">Core</string>
-    <string name="micro_step_1_body">Each new card is placed on the leftmost pile whose top card is greater than or equal to it. If none qualifies, start a new pile on the right.</string>
-    <string name="micro_pile_1_val">2</string>
-    <string name="micro_pile_1_label">replaces 10</string>
-    <string name="micro_pile_2_val">3</string>
-    <string name="micro_pile_2_label">replaces 5</string>
-    <string name="micro_pile_3_val">7</string>
-    <string name="micro_pile_3_label">top</string>
-    <string name="micro_pile_4_val">18</string>
-    <string name="micro_pile_4_label">replaces 101</string>
-    <string name="micro_tip_text">The pile tops in tails always remain sorted in increasing order!</string>
-    <string name="micro_step_2_title">Counterexample: Greedy Trap</string>
-    <string name="micro_step_2_body">Always picking the smallest local element without tracking multiple candidate tails can get stuck when a larger value appears later.</string>
-    <string name="micro_step_3_title">Active Recall Exercise</string>
-    <string name="micro_step_3_body">Given [10, 9, 2, 5, 3, 7, 101, 18], when processing 7, which position in tails does Binary Search replace?</string>
-    <string name="micro_expand_cd">Expand or collapse step</string>
-    <string name="micro_ask_ai">Ask AI</string>
-    <string name="micro_duration_format">%1$d min</string>
-    <string name="micro_step_counter_total">Step %1$d / %2$d</string>
-    <string name="micro_continue_step_xp">Continue step %1$d (+%2$d XP)</string>
-    <string name="micro_complete_session_xp">Complete session (+%1$d XP)</string>
-    <string name="micro_celebration_xp">+%1$d XP</string>
-    <string name="micro_celebration_title">Well done!</string>
-    <string name="micro_celebration_subtitle">You have completed the full recovery roadmap for this knowledge gap.</string>
-    <string name="micro_celebration_back_tutor">Back to AI Tutor</string>
-    <string name="micro_celebration_review">Review lesson</string>
-
     <!-- Profile & Settings Screen -->
     <string name="profile_header_title">Profile &amp; Settings</string>
     <string name="profile_share_cd">Share profile</string>
@@ -876,12 +800,11 @@
     <string name="profile_stat_mastery_label">Mastery</string>
     <string name="profile_stat_concepts_value">%1$d</string>
     <string name="profile_stat_concepts_label">Concepts</string>
-    <string name="profile_section_learning_ai">LEARNING &amp; AI</string>
+    <string name="profile_section_learning">LEARNING</string>
     <string name="profile_daily_goal_title">Daily goal</string>
     <string name="profile_goal_minutes_format">%1$d min</string>
     <string name="profile_goal_picker_title">Choose daily study goal</string>
     <string name="profile_spaced_repetition_title">Flashcard reminders</string>
-    <string name="profile_socratic_ai_title">Socratic AI Tutor</string>
     <string name="profile_section_system">SYSTEM</string>
     <string name="profile_dark_mode_title">Dark Mode</string>
     <string name="profile_language_title">Language</string>

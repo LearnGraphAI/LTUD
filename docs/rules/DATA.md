@@ -8,7 +8,7 @@ Read DATABASE_CONTRACT.md and API_CONTRACT.md before changing persistence or DTO
 - Send only documented writable fields. Server timestamps, due selection, SM-2 scheduling, analytics and UTC streaks are authoritative.
 - Parse timestamps to Instant through JsonHelper and DateTimeUtils. Reject missing/malformed required fields; preserve explicit nullable values.
 - Offline/transport/parse failures remain failures. Do not substitute local/sample business resources as successful API data.
-- Keep UI illustrations separate from server data; scan/graph/tutor persistence needs approved endpoints.
+- Keep UI illustrations separate from server data; scan and graph persistence needs approved endpoints.
 
 ## Preferences/session
 - Preserve active AppPreferences keys and onboarding completion. Do not restore the retired guest preference.

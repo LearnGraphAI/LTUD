@@ -88,7 +88,7 @@
 
     <string name="auth_register_badge">Học tập thông minh hơn</string>
     <string name="auth_register_title">Tạo tài khoản mới</string>
-    <string name="auth_register_subtitle">Bắt đầu hành trình làm chủ kiến thức với Trợ giảng AI.</string>
+    <string name="auth_register_subtitle">Bắt đầu hành trình làm chủ kiến thức cùng LearnGraph AI.</string>
     <string name="auth_name_label">Họ và tên</string>
     <string name="auth_name_hint">Nhập họ và tên</string>
     <string name="auth_university_label">Trường đại học</string>
@@ -509,7 +509,7 @@
     <string name="home_greeting_noon">Chào buổi trưa, %1$s 👋</string>
     <string name="home_greeting_afternoon">Chào buổi chiều, %1$s 👋</string>
     <string name="home_greeting_evening">Chào buổi tối, %1$s 👋</string>
-    <string name="home_greeting_subtitle">Sẵn sàng cho phiên học vi mô hôm nay chưa?</string>
+    <string name="home_greeting_subtitle">Hôm nay bạn muốn học gì?</string>
     <string name="home_streak_emoji">🔥</string>
     <string name="home_streak_days">Chuỗi học tập</string>
     <plurals name="home_streak_days_live"><item quantity="other">Chuỗi %d ngày</item></plurals>
@@ -622,10 +622,6 @@
     <string name="scanner_edge_2_label">kỹ thuật nền tảng</string>
     <string name="scanner_edge_2_target">Quy hoạch Động (DP)</string>
 
-    <string name="scanner_warning_title">Cảnh báo liên kết tri thức:</string>
-    <string name="scanner_warning_body">Slide này phát hiện lỗ hổng ở thuật toán Bellman-Ford đối với đồ thị có chu trình âm. Đã tự động tạo phiên học vi mô 5 phút để củng cố.</string>
-    <string name="scanner_warning_highlight_algo">Bellman-Ford</string>
-    <string name="scanner_warning_highlight_duration">5 phút</string>
 
     <string name="scanner_cta_pick_image">Chọn ảnh</string>
     <string name="scanner_cta_analyze_ai">Phân tích AI →</string>
@@ -733,8 +729,6 @@
     <string name="graph_diag_default_body">Bạn đang yếu ở Đệ quy &amp; Quay lui (chưa vững kỹ thuật chia để trị &amp; bài toán con gối nhau).</string>
     <string name="graph_diag_default_highlight">Đệ quy &amp; Quay lui</string>
     <string name="graph_diag_node_format">Khái niệm đang chọn: %1$s. Tiếp tục ôn tập các tiền đề liên quan để củng cố độ vững.</string>
-    <string name="graph_btn_ai_tutor">Hỏi AI Tutor</string>
-    <string name="graph_btn_study_now">Học ngay →</string>
 
     <!-- Frame 3: Ôn tập & Phân tích Tiến độ -->
     <string name="review_title">Ôn tập</string>
@@ -788,76 +782,6 @@
     <!-- Frame 5: Spaced Repetition & Nhắc nhở Ôn tập -->
     <string name="spaced_stat_due_label">Đến hạn</string>
 
-    <!-- AI Tutor Chat Screen -->
-    <string name="tutor_title">AI Tutor</string>
-    <string name="tutor_subtitle">LearnGraph Socratic</string>
-    <string name="tutor_topic_badge">Bellman-Ford</string>
-    <string name="tutor_search_cd">Tìm kiếm trong hội thoại</string>
-    <string name="tutor_session_date_pill">Hôm nay • Phiên học 1-on-1</string>
-    <string name="tutor_user_question">Tại sao trong bài toán Cái túi 0/1 (0/1 Knapsack), ta phải duyệt ngược mảng trọng lượng từ W về weight[i] khi tối ưu không gian xuống 1 chiều vậy ạ?</string>
-    <string name="tutor_user_time">14:32</string>
-    <string name="tutor_read_status_cd">Đã xem</string>
-    <string name="tutor_ai_avatar_cd">Trợ giảng Socratic AI</string>
-    <string name="tutor_ai_name">Socratic AI</string>
-    <string name="tutor_ai_bullet">•</string>
-    <string name="tutor_ai_role">Trợ giảng thuật toán</string>
-    <string name="tutor_ai_intro">Câu hỏi rất sắc bén! Điểm mấu chốt nằm ở việc bảo toàn tính duy nhất: mỗi đồ vật chỉ được chọn tối đa một lần.</string>
-    <string name="tutor_ai_tip_text">💡 Nếu duyệt xuôi từ weight[i] → W, khi tính dp[w] dựa vào dp[w - weight[i]], bạn đang dùng giá trị dp vừa cập nhật ở cùng bước lặp. Điều đó khiến đồ vật bị tái sử dụng vô hạn lần (biến thành Unbounded Knapsack).</string>
-    <string name="tutor_ai_code_comment">// Duyệt ngược để bảo toàn giá trị từ lượt i-1 (0/1 Knapsack)</string>
-    <string name="tutor_ai_code_line1">for w in range(W, weight[i] - 1, -1):</string>
-    <string name="tutor_ai_code_line2">    dp[w] = max(dp[w], dp[w - weight[i]] + val[i])</string>
-    <string name="tutor_ai_engine_meta">Độ chính xác cao • Socratic Engine</string>
-    <string name="tutor_action_helpful_cd">Hữu ích</string>
-    <string name="tutor_action_copy_cd">Sao chép code</string>
-    <string name="tutor_action_listen_cd">Nghe giải thích</string>
-    <string name="tutor_open_micro_session">Mở Phiên học Vi mô (Khắc phục lỗ hổng)</string>
-    <string name="tutor_arrow_right">→</string>
-    <string name="tutor_ai_time">14:33 • Trợ giảng AI</string>
-    <string name="tutor_chip_compare">So sánh với Knapsack vô hạn</string>
-    <string name="tutor_chip_trace">Cách truy vết đồ vật đã chọn</string>
-    <string name="tutor_chip_quiz">Thử làm bài quiz kiểm tra</string>
-    <string name="tutor_attach_cd">Đính kèm tài liệu</string>
-    <string name="tutor_input_hint">Hỏi AI về khái niệm này…</string>
-    <string name="tutor_send_cd">Gửi tin nhắn</string>
-    <string name="tutor_code_copied">Đã sao chép đoạn mã vào khay nhớ tạm</string>
-    <string name="tutor_helpful_recorded">Cảm ơn phản hồi của bạn</string>
-    <string name="tutor_service_unavailable">Dịch vụ AI Tutor chưa được kết nối. Tin nhắn chưa được gửi.</string>
-
-    <!-- Micro Session Screen -->
-    <string name="micro_title">Phiên học Vi mô</string>
-    <string name="micro_back_cd">Quay lại</string>
-    <string name="micro_topic_pill">Quy hoạch Động (LIS)</string>
-    <string name="micro_goal_title">Khắc phục lỗ hổng: LIS (O(n log n))</string>
-    <string name="micro_goal_subtitle">Hiểu cơ chế Binary Search để thay thế phần tử mảng tails chuẩn xác.</string>
-    <string name="micro_track_title">Lộ trình 3 bước</string>
-    <string name="micro_step_1_title">Giải thích: Phép suy Bài tây</string>
-    <string name="micro_step_1_badge">Cốt lõi</string>
-    <string name="micro_step_1_body">Mỗi lá bài mới được đặt vào chồng bài đầu tiên có đỉnh lớn hơn hoặc bằng nó theo thuật toán Patience Sorting. Nếu không có chồng nào thỏa mãn, ta mở ra một chồng bài mới ở cuối.</string>
-    <string name="micro_pile_1_val">2</string>
-    <string name="micro_pile_1_label">thay 10</string>
-    <string name="micro_pile_2_val">3</string>
-    <string name="micro_pile_2_label">thay 5</string>
-    <string name="micro_pile_3_val">7</string>
-    <string name="micro_pile_3_label">đỉnh</string>
-    <string name="micro_pile_4_val">18</string>
-    <string name="micro_pile_4_label">thay 101</string>
-    <string name="micro_tip_text">Mảng đỉnh tails luôn duy trì thứ tự tăng dần tự nhiên!</string>
-    <string name="micro_step_2_title">Phản ví dụ: Bẫy tiếp cận Tham lam</string>
-    <string name="micro_step_2_body">Nếu chọn phần tử nhỏ nhất ở mọi bước mà không duy trì nhiều đỉnh tiềm năng, dãy con có thể bị kẹt sớm khi gặp một số lớn hơn ở giữa mảng.</string>
-    <string name="micro_step_3_title">Bài tập Phản xạ (Active Recall)</string>
-    <string name="micro_step_3_body">Với mảng [10, 9, 2, 5, 3, 7, 101, 18], khi xét phần tử 7, Binary Search sẽ thay thế vị trí nào trong mảng tails?</string>
-    <string name="micro_expand_cd">Mở rộng hoặc thu gọn bước</string>
-    <string name="micro_ask_ai">Hỏi AI</string>
-    <string name="micro_duration_format">%1$d phút</string>
-    <string name="micro_step_counter_total">Bước %1$d / %2$d</string>
-    <string name="micro_continue_step_xp">Tiếp tục bước %1$d (+%2$d XP)</string>
-    <string name="micro_complete_session_xp">Hoàn thành phiên (+%1$d XP)</string>
-    <string name="micro_celebration_xp">+%1$d XP</string>
-    <string name="micro_celebration_title">Hoàn thành xuất sắc!</string>
-    <string name="micro_celebration_subtitle">Bạn đã hoàn thành toàn bộ lộ trình khắc phục lỗ hổng kiến thức này.</string>
-    <string name="micro_celebration_back_tutor">Quay lại AI Tutor</string>
-    <string name="micro_celebration_review">Xem lại bài học</string>
-
     <!-- Profile & Settings Screen -->
     <string name="profile_header_title">Hồ sơ &amp; Cài đặt</string>
     <string name="profile_share_cd">Chia sẻ hồ sơ</string>
@@ -876,12 +800,11 @@
     <string name="profile_stat_mastery_label">Thành thạo</string>
     <string name="profile_stat_concepts_value">%1$d</string>
     <string name="profile_stat_concepts_label">Khái niệm</string>
-    <string name="profile_section_learning_ai">HỌC TẬP &amp; AI</string>
+    <string name="profile_section_learning">HỌC TẬP</string>
     <string name="profile_daily_goal_title">Mục tiêu hàng ngày</string>
     <string name="profile_goal_minutes_format">%1$d phút</string>
     <string name="profile_goal_picker_title">Chọn mục tiêu học mỗi ngày</string>
     <string name="profile_spaced_repetition_title">Nhắc ôn Flashcard</string>
-    <string name="profile_socratic_ai_title">Trợ giảng Socratic AI</string>
     <string name="profile_section_system">HỆ THỐNG</string>
     <string name="profile_dark_mode_title">Giao diện tối (Dark Mode)</string>
     <string name="profile_language_title">Ngôn ngữ</string>

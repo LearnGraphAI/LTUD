@@ -81,17 +81,13 @@
 
     <!-- Welcome & Onboarding -->
     <color name="welcome_muted">#777586</color>
-    <color name="welcome_socratic_icon_background">#6FFBBE</color>
+    <color name="welcome_scan_icon_background">#6FFBBE</color>
     <color name="welcome_spaced_icon_background">#FFDDB8</color>
     <color name="welcome_graph_icon_tint">#2A14B4</color>
-    <color name="welcome_socratic_icon_tint">#002113</color>
     <color name="welcome_spaced_icon_tint">#2A1700</color>
     <color name="welcome_hero_background">#0A0D1A</color>
     <color name="welcome_graph_glow">@android:color/transparent</color>
     <color name="welcome_blue">#818CF8</color>
-    <color name="welcome_cyan">#38BDF8</color>
-    <color name="welcome_rose">#F43F5E</color>
-    <color name="welcome_amber">#FBBF24</color>
     <color name="welcome_pill_bg">#DCE9FF</color>
     <color name="welcome_skip_text">#4A4459</color>
 
@@ -149,28 +145,6 @@
     <color name="scanner_pill_bg">#C70F1729</color>
     <color name="scanner_pill_border">#2EFFFFFF</color>
     <color name="scanner_pill_text">#F2F7FF</color>
-
-    <!-- Tutor & Micro Session -->
-    <color name="tutor_panel_surface">#FFFFFFFF</color>
-    <color name="tutor_panel_divider">#F1F5F9</color>
-    <color name="tutor_indigo_soft">#EEF2FF</color>
-    <color name="tutor_indigo_border">#C7D2FE</color>
-    <color name="tutor_indigo_border_subtle">#E0E7FF</color>
-    <color name="tutor_indigo_dark_text">#312E81</color>
-    <color name="tutor_body">#1E293B</color>
-    <color name="tutor_tip_text">#334155</color>
-    <color name="tutor_icon_muted">#475569</color>
-    <color name="tutor_caption">#94A3B8</color>
-    <color name="tutor_bullet">#CBD5E1</color>
-    <color name="tutor_input_bg">#F8FAFC</color>
-    <color name="tutor_check_green">#059669</color>
-    <color name="tutor_code_bg">#0F172A</color>
-    <color name="tutor_code_comment">#94A3B8</color>
-    <color name="tutor_code_keyword">#A5B4FC</color>
-    <color name="tutor_code_accent">#34D399</color>
-    <color name="tutor_code_text">#E2E8F0</color>
-    <color name="micro_bulb_tint">#744800</color>
-    <color name="tutor_celebration_scrim">#800B1C30</color>
 
     <!-- Review -->
 

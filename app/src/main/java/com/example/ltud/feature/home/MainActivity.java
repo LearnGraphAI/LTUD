@@ -30,8 +30,6 @@ import com.example.ltud.feature.review.FlashcardDetailFragment;
 import com.example.ltud.feature.review.FlashcardLibraryFragment;
 import com.example.ltud.feature.review.SpacedReviewSessionFragment;
 import com.example.ltud.feature.scanner.SlideScannerActivity;
-import com.example.ltud.feature.tutor.AiTutorChatActivity;
-import com.example.ltud.feature.tutor.MicroSessionActivity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.Objects;
@@ -191,16 +189,6 @@ public final class MainActivity extends BaseActivity<ActivityMainBinding> implem
     @Override
     public void openSlideScanner() {
         openActivity(SlideScannerActivity.class);
-    }
-
-    @Override
-    public void openAiTutor() {
-        openActivity(AiTutorChatActivity.class);
-    }
-
-    @Override
-    public void openMicroSession() {
-        openActivity(MicroSessionActivity.class);
     }
 
     private void restoreOrSelectInitialTab(@Nullable Bundle savedInstanceState) {

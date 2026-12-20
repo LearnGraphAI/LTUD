@@ -37,7 +37,7 @@
 | Inputs & Controls | `Text field` (`Outlined` / `Filled`), `Checkboxes`, `Switch` | Forms, settings, toggles |
 | Chips | `Assistive chip`, `Filter chip` | Quick filters, tags, AI suggestions |
 | List & Progress | `List item/List Item: -2 Density (baseline)`, `Linear-determinate progress indicator`, `Circular-determinate progress indicator` | Dense lists, mastery/loading progress |
-| Avatars | `3D Avatars / 26`, `3D Avatars / 20`, `Generic avatar` | `26` for student profile (replaces plain `NT` circles); `20` for Socratic AI tutor; `Generic avatar` for monogram fallback |
+| Avatars | `3D Avatars / 26`, `Generic avatar` | `26` for student profile (replaces plain `NT` circles); `Generic avatar` for monogram fallback |
 
 ## Color tokens and Paint Styles
 Apply the project's `Semantic Colors` / Paint Styles when customizing Material 3 instances. Do not leave unstyled default purple/gray Material placeholders or arbitrary hex values on themed surfaces.
