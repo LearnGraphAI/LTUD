@@ -371,7 +371,16 @@
     <string name="graph_btn_study_now">Study now →</string>
 
     <!-- Frame 3: Review & Analytics -->
-    <string name="review_title">Review &amp; Progress</string>
+    <string name="review_title">Review</string>
+    <string name="review_queue_start">Start review</string>
+    <string name="review_queue_loading">Loading due cards…</string>
+    <string name="review_queue_ready">A short review to remember longer.</string>
+    <string name="review_queue_retry">Retry</string>
+    <string name="review_queue_count_at_least">At least %1$d cards</string>
+    <plurals name="review_queue_count">
+        <item quantity="one">%1$d card</item>
+        <item quantity="other">%1$d cards</item>
+    </plurals>
     <string name="review_streak_title">Study streak: 14 days</string>
     <string name="review_streak_goal">Goal: 20 days</string>
     <string name="review_streak_subtitle">Keep it up! Complete today\'s review to maintain your streak.</string>
