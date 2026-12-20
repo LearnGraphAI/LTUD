@@ -14,7 +14,7 @@
         android:layout_height="wrap_content"
         app:dotActiveColor="@color/color_primary"
         app:dotActiveWidth="28dp"
-        app:dotCount="3"
+        app:dotCount="2"
         app:dotInactiveColor="@color/welcome_pill_bg"
         app:dotInactiveSize="10dp"
         app:dotTargetHeight="42dp"
