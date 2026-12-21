@@ -38,20 +38,20 @@
     </string-array>
     <string-array name="welcome_descriptions">
         <item>See related concepts, what you know well, and what needs review in each subject.</item>
-        <item>Flashcards come from the Knowledge Map. SM-2 reminds you when a card is due.</item>
+        <item>Flashcards come from the Knowledge Map. See which cards are due on the SM-2 schedule in the Review tab.</item>
     </string-array>
     <string-array name="welcome_feature_titles">
         <item>Interactive 2D Knowledge Map</item>
         <item>Scan lecture slides</item>
         <item>Flashcards and SM-2 review</item>
-        <item>SM-2 review reminders</item>
+        <item>Upcoming reviews</item>
         <item>Automatic flashcards</item>
     </string-array>
     <string-array name="welcome_feature_descriptions">
         <item>Connect lecture concepts and tap to see details</item>
         <item>Add concepts from slides to the map</item>
         <item>Review due cards on a spaced schedule</item>
-        <item>Focus on the cards that are due</item>
+        <item>See which days have cards due</item>
         <item>Create cards from the subject’s Knowledge Map.</item>
     </string-array>
     <string name="welcome_flashcard_preview_title">Flashcard review schedule</string>
@@ -808,7 +808,6 @@
     <string name="profile_daily_goal_title">Daily goal</string>
     <string name="profile_goal_minutes_format">%1$d min</string>
     <string name="profile_goal_picker_title">Choose daily study goal</string>
-    <string name="profile_spaced_repetition_title">Flashcard reminders</string>
     <string name="profile_section_system">SYSTEM</string>
     <string name="profile_dark_mode_title">Dark Mode</string>
     <string name="profile_language_title">Language</string>
@@ -1091,12 +1090,11 @@
     <string name="schedule_sm">SM-2</string>
     <string name="schedule_label">Schedule</string>
     <string name="schedule_today">DUE TODAY</string>
-    <string name="schedule_reminder">Reminder</string>
     <string name="schedule_upcoming">Upcoming reviews</string>
     <string name="schedule_later">Later today</string>
     <string name="schedule_tomorrow">Tomorrow</string>
     <string name="schedule_none">No cards due in the next 7 days.</string>
-    <string name="schedule_unavailable">Upcoming reviews and reminders are unavailable.</string>
+    <string name="schedule_unavailable">Upcoming reviews are unavailable.</string>
     <string name="reminder_title">Flashcard reminder</string>
     <string name="reminder_body">Choose a time to check your due cards.</string>
     <string name="reminder_summary">Reminder · Daily at %1$s</string>

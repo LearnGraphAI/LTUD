@@ -59,8 +59,6 @@ public final class FlashcardScheduleFragment extends BaseFragment<FragmentFlashc
         binding.loadMoreDue.setOnClickListener(v -> model.loadMore());
         binding.quizAi.setOnClickListener(v ->
                 MainNavigator.withNavigator(this, MainNavigator::openQuizAi));
-        getChildFragmentManager().setFragmentResultListener(ReviewReminderDialog.SAVED,
-                getViewLifecycleOwner(), (key, result) -> model.refresh());
     }
 
     @Override
@@ -71,7 +69,6 @@ public final class FlashcardScheduleFragment extends BaseFragment<FragmentFlashc
                 renderOverview(state.getData());
             } else {
                 FragmentFlashcardScheduleBinding b = getBinding();
-                b.reminder.setEnabled(false);
                 b.upcomingPanel.setVisibility(View.GONE);
                 boolean unavailable = state.getStatus() == UiState.Status.ERROR;
                 b.summary.setVisibility(unavailable ? View.VISIBLE : View.GONE);
@@ -134,16 +131,7 @@ public final class FlashcardScheduleFragment extends BaseFragment<FragmentFlashc
 
     private void renderOverview(ReviewOverviewDto data) {
         FragmentFlashcardScheduleBinding b = getBinding();
-        b.reminder.setEnabled(true);
-        b.reminder.setOnClickListener(v -> {
-            if (getChildFragmentManager().findFragmentByTag(ReviewReminderDialog.SAVED) == null) {
-                ReviewReminderDialog.create(data.reminder)
-                        .showNow(getChildFragmentManager(), ReviewReminderDialog.SAVED);
-            }
-        });
-        b.summary.setVisibility(View.VISIBLE);
-        b.summary.setText(ReviewReminderDialog.label(requireContext(),
-                data.reminder.enabled, data.reminder.time));
+        b.summary.setVisibility(View.GONE);
         b.upcoming.removeAllViews();
         b.upcomingPanel.setVisibility(View.VISIBLE);
         if (data.laterToday > 0) {

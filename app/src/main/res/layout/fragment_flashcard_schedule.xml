@@ -153,46 +153,21 @@
                         android:textColor="@color/text_primary"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-            <LinearLayout
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/subjects"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="14dp">
-                <com.google.android.material.button.MaterialButton
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:id="@+id/subjects"
-                    android:layout_weight="1"
-                    android:text="@string/flashcard_library_entry"
-                    android:textAllCaps="false"
-                    android:minHeight="@dimen/min_touch_target"
-                    android:minWidth="0dp"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:paddingHorizontal="8dp"
-                    app:cornerRadius="14dp"
-                    app:backgroundTint="@color/surface_pill_blue"
-                    android:textColor="@color/color_primary"/>
-                <com.google.android.material.button.MaterialButton
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:id="@+id/reminder"
-                    android:layout_weight="1"
-                    android:text="@string/schedule_reminder"
-                    android:textAllCaps="false"
-                    android:minHeight="@dimen/min_touch_target"
-                    android:minWidth="0dp"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:paddingHorizontal="8dp"
-                    app:cornerRadius="14dp"
-                    android:layout_marginStart="10dp"
-                    android:enabled="false"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    app:strokeColor="@color/lg_border_subtle"
-                    android:textColor="@color/text_primary"/>
-            </LinearLayout>
+                android:layout_marginTop="14dp"
+                android:text="@string/flashcard_library_entry"
+                android:textAllCaps="false"
+                android:minHeight="@dimen/min_touch_target"
+                android:minWidth="0dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="8dp"
+                app:cornerRadius="14dp"
+                app:backgroundTint="@color/surface_pill_blue"
+                android:textColor="@color/color_primary"/>
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/quizAi"
                 android:layout_width="match_parent"

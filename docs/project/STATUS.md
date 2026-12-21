@@ -61,7 +61,7 @@
 
 ## Figma Screens 06
 
-- Profile uses the Flashcard reminder label from the active Figma frame in both locales. Debug assembly and JVM unit tests passed.
+- Profile reminder controls are temporarily hidden. See [Flashcard integration](#flashcard-integration).
 
 ## Biometric login implementation
 
@@ -146,6 +146,7 @@
 
 - Review surfaces the backend due flashcard queue and starts the existing SM-2 session directly. Debug assembly and JVM unit tests passed.
 - Cards by subject opens the Section 05 Flashcard library. The library uses server pagination and shows the selected card's actual front and back. Manual creation posts through the existing repository, returns to the list, and refreshes after success.
+- Review opens the Quiz AI library. The Quiz AI action in Knowledge Graph opens quiz setup for the selected concept.
 - The shared edit form and delete confirmation expose the available UI with persistence actions disabled. The Backend contract now documents update and delete. Their Android integration remains pending.
 - Debug assembly, JVM unit tests, and Android test APK assembly passed. Device and live Backend CRUD flows were not run.
 
@@ -157,7 +158,7 @@ Source check against Android master cdf908d, LTUD-BE 7f2c1f2 and LTUD-AI 68638ee
 - AI Flashcard uses the CONCEPT preview endpoint with the selected node alone and saves selected drafts with the batch endpoint. It retains the assigned node and difficulty after local text edits and keeps the preview available when saving fails. The local emulator verified the live preview and batch save through the subject library.
 - The scan confirmation body matches the Flask PREVIEW contract. The worker can run after a successful commit with new nodes. The Android success handler closes review without consuming flashcard_generation.
 - FlashcardScheduleFragment is the Review root (05.1). All subjects is the default. Selecting a subject filters the paginated due queue, its total, the upcoming dates in the reminder timezone and the review session. The due queue remains available when the calendar request fails. Sessions load up to 50 cards and submit Hard/Medium/Easy (3/4/5). A tapped card goes first if still due, including cards beyond the initial session batch. Returning restores the selected subject.
-- Profile and the reminder dialog use account settings. Pending work includes Android notification delivery, automatic graph-commit generation progress, node/job filters, single-card GET, history and idempotent retries.
+- Profile and Review temporarily hide reminder controls until Android notification delivery is implemented. Onboarding describes the review schedule. The review calendar still uses the saved account time zone. Pending work also includes automatic graph-commit generation progress, node/job filters, single-card GET, history and idempotent retries.
 - See [the API handoff](API_CONTRACT.md#automatic-cards-after-graph-commit) for request shapes and status handling.
 
 ## Implemented integration boundaries

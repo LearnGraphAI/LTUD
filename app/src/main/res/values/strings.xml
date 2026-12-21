@@ -38,20 +38,20 @@
     </string-array>
     <string-array name="welcome_descriptions">
         <item>Xem các khái niệm liên quan, phần đã vững và những chỗ cần ôn trong từng môn học.</item>
-        <item>Thẻ được tạo từ Bản đồ Tri thức. Lịch SM-2 nhắc ôn khi thẻ đến hạn.</item>
+        <item>Thẻ được tạo từ Bản đồ Tri thức. Xem các thẻ đến hạn theo lịch SM-2 trong tab Ôn tập.</item>
     </string-array>
     <string-array name="welcome_feature_titles">
         <item>Bản đồ Tri thức 2D trực quan</item>
         <item>Quét slide bài giảng</item>
         <item>Flashcard và lịch ôn SM-2</item>
-        <item>Nhắc ôn theo lịch SM-2</item>
+        <item>Lịch ôn sắp tới</item>
         <item>Flashcard tự động</item>
     </string-array>
     <string-array name="welcome_feature_descriptions">
         <item>Kết nối khái niệm bài giảng, chạm để xem chi tiết</item>
         <item>Thêm khái niệm từ slide vào bản đồ</item>
         <item>Ôn các thẻ đến hạn theo lịch lặp lại</item>
-        <item>Tập trung vào những thẻ đã đến hạn</item>
+        <item>Xem các ngày có thẻ đến hạn</item>
         <item>Tạo thẻ từ khái niệm trên bản đồ của môn.</item>
     </string-array>
     <string name="welcome_flashcard_preview_title">Lịch ôn flashcard</string>
@@ -808,7 +808,6 @@
     <string name="profile_daily_goal_title">Mục tiêu hàng ngày</string>
     <string name="profile_goal_minutes_format">%1$d phút</string>
     <string name="profile_goal_picker_title">Chọn mục tiêu học mỗi ngày</string>
-    <string name="profile_spaced_repetition_title">Nhắc ôn Flashcard</string>
     <string name="profile_section_system">HỆ THỐNG</string>
     <string name="profile_dark_mode_title">Giao diện tối (Dark Mode)</string>
     <string name="profile_language_title">Ngôn ngữ</string>
@@ -1089,12 +1088,11 @@
     <string name="schedule_sm">SM-2</string>
     <string name="schedule_label">Lịch ôn</string>
     <string name="schedule_today">ĐẾN HẠN HÔM NAY</string>
-    <string name="schedule_reminder">Nhắc ôn</string>
     <string name="schedule_upcoming">Lịch ôn sắp tới</string>
     <string name="schedule_later">Hôm nay</string>
     <string name="schedule_tomorrow">Ngày mai</string>
     <string name="schedule_none">Không có thẻ đến hạn trong 7 ngày tới.</string>
-    <string name="schedule_unavailable">Chưa tải được lịch sắp tới và cài đặt nhắc ôn.</string>
+    <string name="schedule_unavailable">Chưa tải được lịch ôn sắp tới.</string>
     <string name="reminder_title">Nhắc ôn flashcard</string>
     <string name="reminder_body">Chọn giờ nhắc kiểm tra các thẻ đến hạn.</string>
     <string name="reminder_summary">Nhắc ôn · %1$s mỗi ngày</string>

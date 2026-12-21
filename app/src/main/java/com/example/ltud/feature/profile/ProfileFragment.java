@@ -17,7 +17,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.widget.SwitchCompat;
-import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
 import com.example.ltud.core.ui.AmbientAtmosphere;
@@ -27,8 +26,6 @@ import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.ui.LocaleHelper;
 import com.example.ltud.core.ui.ThemeModeHelper;
 import com.example.ltud.databinding.FragmentProfileBinding;
-import com.example.ltud.feature.review.ReviewReminderViewModel;
-import com.example.ltud.core.state.UiState;
 import com.example.ltud.feature.auth.LoginActivity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -49,7 +46,6 @@ public final class ProfileFragment extends BaseFragment<FragmentProfileBinding> 
 
     @Nullable
     private AppPreferences appPreferences;
-    private ReviewReminderViewModel reminders;
     @Nullable
     private ProfileDataSource profileDataSource;
     @Nullable
@@ -147,7 +143,7 @@ public final class ProfileFragment extends BaseFragment<FragmentProfileBinding> 
         binding.personalHeaderContent.setBackground(AmbientAtmosphere.staticBackground(requireContext(),
                 AmbientAtmosphere.Variant.PROFILE_HEADER));
         initHeaderAndProfileListeners(binding);
-        initLearningSettingListeners(binding);
+        binding.rowDailyGoal.setOnClickListener(v -> showDailyGoalPicker());
         initSystemSettingListeners(binding);
     }
 
@@ -175,7 +171,6 @@ public final class ProfileFragment extends BaseFragment<FragmentProfileBinding> 
         }
         LightPulse.play(getBinding().personalHeaderCard, R.color.atmosphere_violet, .22f, .18f);
         renderProfileHeader();
-        reminders.refresh();
         requireSyncLoader().syncOnResume(syncListener);
     }
 
@@ -190,30 +185,6 @@ public final class ProfileFragment extends BaseFragment<FragmentProfileBinding> 
         binding.headerProfile.setOnActionClickListener(v -> shareProfileSummary());
         binding.btnEditProfile.setOnClickListener(v ->
                 editProfileLauncher.launch(new Intent(requireContext(), EditProfileActivity.class)));
-    }
-
-    private void initLearningSettingListeners(@NonNull FragmentProfileBinding binding) {
-        AppPreferences preferences = requireAppPreferences();
-        reminders = new ViewModelProvider(this).get(ReviewReminderViewModel.class);
-        reminders.states().observe(getViewLifecycleOwner(), state -> {
-            boolean ready = state.getData() != null;
-            binding.switchSpacedRepetition.setEnabled(ready);
-            binding.rowSpacedRepetition.setEnabled(ready);
-            if (ready) {
-                preferences.setSpacedRepetitionReminderEnabled(state.getData().enabled);
-                runWithSwitchCallbacksSuppressed(() ->
-                        binding.switchSpacedRepetition.setChecked(state.getData().enabled));
-            } else if (state.getStatus() == UiState.Status.ERROR) {
-                renderSettings();
-                Snackbar.make(binding.getRoot(), state.getErrorMessage(), Snackbar.LENGTH_SHORT).show();
-            }
-        });
-        binding.rowDailyGoal.setOnClickListener(v -> showDailyGoalPicker());
-        bindSwitchRow(
-                binding.rowSpacedRepetition,
-                binding.switchSpacedRepetition,
-                reminders::toggle
-        );
     }
 
     private void initSystemSettingListeners(@NonNull FragmentProfileBinding binding) {
@@ -293,9 +264,7 @@ public final class ProfileFragment extends BaseFragment<FragmentProfileBinding> 
 
     private void renderSettings() {
         FragmentProfileBinding binding = getBinding();
-        AppPreferences preferences = requireAppPreferences();
         runWithSwitchCallbacksSuppressed(() -> {
-            binding.switchSpacedRepetition.setChecked(preferences.isSpacedRepetitionReminderEnabled());
             binding.switchDarkMode.setChecked(resolveCurrentDarkModeState());
             binding.switchBiometricLogin.setChecked(requireBiometricController().isBiometricEnabled());
         });
