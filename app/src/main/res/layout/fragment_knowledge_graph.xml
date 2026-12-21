@@ -370,11 +370,14 @@
                 android:padding="@dimen/spacing_screen">
 
                 <LinearLayout
+                    android:id="@+id/layoutSelectedNodeHeader"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
                     android:baselineAligned="false"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="horizontal"
+                    android:visibility="gone">
 
                     <FrameLayout
                         android:layout_width="32dp"
@@ -385,7 +388,8 @@
                             android:layout_width="16dp"
                             android:layout_height="15dp"
                             android:layout_gravity="center"
-                            android:contentDescription="@string/graph_node_default_title"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no"
                             android:src="@drawable/ic_node_hierarchy" />
                     </FrameLayout>
 
@@ -402,7 +406,6 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:text="@string/graph_node_default_title"
                             android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -411,7 +414,6 @@
                             android:id="@+id/tvSelectedNodeMeta"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/graph_node_default_meta"
                             android:textColor="@color/lg_text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -429,7 +431,8 @@
                         <ImageView
                             android:layout_width="10dp"
                             android:layout_height="10dp"
-                            android:contentDescription="@string/graph_severity_priority_gap"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no"
                             android:src="@drawable/ic_flag" />
 
                         <TextView
@@ -437,7 +440,6 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="4dp"
-                            android:text="@string/graph_severity_priority_gap"
                             android:textColor="@color/lg_gap_text"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -448,7 +450,6 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
                     android:background="@drawable/bg_card_subtle_12"
                     android:gravity="top"
                     android:orientation="horizontal"

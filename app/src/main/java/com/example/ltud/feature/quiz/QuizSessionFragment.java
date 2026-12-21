@@ -17,6 +17,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.ltud.R;
 import com.example.ltud.core.base.BaseFragment;
 import com.example.ltud.core.ui.SimpleTextWatcher;
+import com.example.ltud.core.ui.StudyMarkdownRenderer;
 import com.example.ltud.data.remote.dto.QuizDtos;
 import com.example.ltud.databinding.FragmentQuizSessionBinding;
 import com.google.android.material.card.MaterialCardView;
@@ -184,7 +185,7 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
                     R.string.quiz_session_context_only, q.nodeTitle));
         }
 
-        b.tvQuestionStem.setText(q.questionText);
+        StudyMarkdownRenderer.render(b.tvQuestionStem, q.questionText);
         b.cardGradeError.setVisibility(View.GONE);
 
         if (q.isMcq()) {
@@ -249,8 +250,6 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
     private void renderMcq(@NonNull QuizDtos.PracticeQuestionDto q, boolean graded) {
         FragmentQuizSessionBinding b = getBinding();
         b.layoutMcqOptions.removeAllViews();
-        int selected = graded ? letterToIndex(q.attempt.userAnswer) : selectedOptionIndex;
-        int correctIdx = graded && q.correctAnswer != null ? letterToIndex(q.correctAnswer) : -1;
         float density = getResources().getDisplayMetrics().density;
         int marginBottom = Math.round(8 * density);
         int pad = Math.round(12 * density);
@@ -265,6 +264,66 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
             card.setLayoutParams(lp);
             card.setRadius(12 * density);
             card.setCardElevation(0f);
+
+            TextView tv = new TextView(requireContext());
+            tv.setLayoutParams(new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            tv.setPadding(pad, pad, pad, pad);
+            tv.setTextSize(13f);
+            tv.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
+            tv.setClickable(false);
+            tv.setFocusable(false);
+            StudyMarkdownRenderer.render(tv, formatOptionLabel(i, options.get(i)));
+            card.addView(tv);
+
+            if (!graded && !isSubmitting) {
+                card.setOnClickListener(v -> {
+                    if (isSubmitting) return;
+                    selectedOptionIndex = optionIdx;
+                    applyMcqOptionCardStyles(q, false);
+                    updatePrimaryButtonState();
+                });
+            }
+            b.layoutMcqOptions.addView(card);
+        }
+        applyMcqOptionCardStyles(q, graded);
+
+        if (graded) {
+            b.cardMcqFeedback.setVisibility(View.VISIBLE);
+            boolean correct = q.attempt.isCorrect;
+            b.cardMcqFeedback.setCardBackgroundColor(ContextCompat.getColor(
+                    requireContext(), correct ? R.color.status_emerald_bg : R.color.status_rose_bg));
+            b.cardMcqFeedback.setStrokeColor(ContextCompat.getColor(
+                    requireContext(), correct ? R.color.status_emerald_text : R.color.status_rose_text));
+            b.tvMcqFeedbackHeader.setTextColor(ContextCompat.getColor(
+                    requireContext(), correct ? R.color.status_emerald_text : R.color.status_rose_text));
+
+            String chosenLetter = q.attempt.userAnswer;
+            String correctLetter = q.correctAnswer != null ? q.correctAnswer : "?";
+            b.tvMcqFeedbackHeader.setText(getString(
+                    correct ? R.string.quiz_session_mcq_correct : R.string.quiz_session_mcq_wrong,
+                    chosenLetter,
+                    correctLetter
+            ));
+            String exp = q.explanation != null ? q.explanation : q.attempt.aiFeedback;
+            StudyMarkdownRenderer.render(b.tvMcqFeedbackBody,
+                    getString(R.string.quiz_session_explanation_prefix, exp));
+        } else {
+            StudyMarkdownRenderer.setPlainText(b.tvMcqFeedbackBody, "");
+            b.cardMcqFeedback.setVisibility(View.GONE);
+        }
+    }
+
+    private void applyMcqOptionCardStyles(@NonNull QuizDtos.PracticeQuestionDto q, boolean graded) {
+        FragmentQuizSessionBinding b = getBinding();
+        int selected = graded && q.attempt != null
+                ? letterToIndex(q.attempt.userAnswer) : selectedOptionIndex;
+        int correctIdx = graded && q.correctAnswer != null ? letterToIndex(q.correctAnswer) : -1;
+
+        for (int i = 0; i < b.layoutMcqOptions.getChildCount(); i++) {
+            View child = b.layoutMcqOptions.getChildAt(i);
+            if (!(child instanceof MaterialCardView)) continue;
+            MaterialCardView card = (MaterialCardView) child;
 
             boolean isSelected = selected == i;
             boolean isCorrectOption = i == correctIdx;
@@ -291,45 +350,6 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
             card.setCardBackgroundColor(ContextCompat.getColor(requireContext(), bgColor));
             card.setStrokeColor(ContextCompat.getColor(requireContext(), strokeColor));
             card.setStrokeWidth(strokeWidth);
-
-            TextView tv = new TextView(requireContext());
-            tv.setPadding(pad, pad, pad, pad);
-            tv.setText(formatOptionLabel(i, options.get(i)));
-            tv.setTextSize(13f);
-            tv.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
-            card.addView(tv);
-
-            if (!graded && !isSubmitting) {
-                card.setOnClickListener(v -> {
-                    selectedOptionIndex = optionIdx;
-                    renderMcq(q, false);
-                    updatePrimaryButtonState();
-                });
-            }
-            b.layoutMcqOptions.addView(card);
-        }
-
-        if (graded) {
-            b.cardMcqFeedback.setVisibility(View.VISIBLE);
-            boolean correct = q.attempt.isCorrect;
-            b.cardMcqFeedback.setCardBackgroundColor(ContextCompat.getColor(
-                    requireContext(), correct ? R.color.status_emerald_bg : R.color.status_rose_bg));
-            b.cardMcqFeedback.setStrokeColor(ContextCompat.getColor(
-                    requireContext(), correct ? R.color.status_emerald_text : R.color.status_rose_text));
-            b.tvMcqFeedbackHeader.setTextColor(ContextCompat.getColor(
-                    requireContext(), correct ? R.color.status_emerald_text : R.color.status_rose_text));
-
-            String chosenLetter = q.attempt.userAnswer;
-            String correctLetter = q.correctAnswer != null ? q.correctAnswer : "?";
-            b.tvMcqFeedbackHeader.setText(getString(
-                    correct ? R.string.quiz_session_mcq_correct : R.string.quiz_session_mcq_wrong,
-                    chosenLetter,
-                    correctLetter
-            ));
-            String exp = q.explanation != null ? q.explanation : q.attempt.aiFeedback;
-            b.tvMcqFeedbackBody.setText(getString(R.string.quiz_session_explanation_prefix, exp));
-        } else {
-            b.cardMcqFeedback.setVisibility(View.GONE);
         }
     }
 
@@ -349,29 +369,37 @@ public final class QuizSessionFragment extends BaseFragment<FragmentQuizSessionB
                     : q.attempt.aiFeedback;
             if (!strengthsText.isEmpty()) {
                 b.tvEssayCorrectParts.setVisibility(View.VISIBLE);
-                b.tvEssayCorrectParts.setText(getString(R.string.quiz_session_ai_correct_parts, strengthsText));
+                StudyMarkdownRenderer.render(b.tvEssayCorrectParts,
+                        getString(R.string.quiz_session_ai_correct_parts, strengthsText));
             } else {
+                StudyMarkdownRenderer.setPlainText(b.tvEssayCorrectParts, "");
                 b.tvEssayCorrectParts.setVisibility(View.GONE);
             }
 
             if (!q.attempt.missingPoints.isEmpty()) {
                 b.tvEssayMissingParts.setVisibility(View.VISIBLE);
-                b.tvEssayMissingParts.setText(getString(
+                StudyMarkdownRenderer.render(b.tvEssayMissingParts, getString(
                         R.string.quiz_session_ai_missing_parts,
                         TextUtils.join(" ", q.attempt.missingPoints)
                 ));
             } else {
+                StudyMarkdownRenderer.setPlainText(b.tvEssayMissingParts, "");
                 b.tvEssayMissingParts.setVisibility(View.GONE);
             }
 
             String ref = q.correctAnswer != null ? q.correctAnswer : "";
             if (!ref.isEmpty()) {
                 b.tvEssayReference.setVisibility(View.VISIBLE);
-                b.tvEssayReference.setText(getString(R.string.quiz_session_ai_reference, ref));
+                StudyMarkdownRenderer.render(b.tvEssayReference,
+                        getString(R.string.quiz_session_ai_reference, ref));
             } else {
+                StudyMarkdownRenderer.setPlainText(b.tvEssayReference, "");
                 b.tvEssayReference.setVisibility(View.GONE);
             }
         } else {
+            StudyMarkdownRenderer.setPlainText(b.tvEssayCorrectParts, "");
+            StudyMarkdownRenderer.setPlainText(b.tvEssayMissingParts, "");
+            StudyMarkdownRenderer.setPlainText(b.tvEssayReference, "");
             b.cardEssayFeedback.setVisibility(View.GONE);
         }
     }

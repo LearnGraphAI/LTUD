@@ -41,4 +41,17 @@ public final class StudyMarkdownRendererTest {
                 + "Existing $$\\(x\\)$$ math.";
         assertEquals(text, StudyMarkdownRenderer.normalizeMath(text));
     }
+
+    @Test public void normalizesQuizQuestionAndOptionLatex() {
+        assertEquals(
+                "Trong hồi quy tuyến tính với phương trình dự đoán $$\\hat{y} = w \\cdot x + b$$, "
+                        + "tham số $$w$$ và $$b$$ biểu thị điều gì?",
+                StudyMarkdownRenderer.normalizeMath(
+                        "Trong hồi quy tuyến tính với phương trình dự đoán "
+                                + "\\( \\hat{y} = w \\cdot x + b \\), tham số \\( w \\) và \\( b \\) biểu thị điều gì?"));
+        assertEquals(
+                "A. $$w$$ là hệ số góc và $$b$$ là hệ số chặn.",
+                StudyMarkdownRenderer.normalizeMath(
+                        "A. \\( w \\) là hệ số góc và \\( b \\) là hệ số chặn."));
+    }
 }

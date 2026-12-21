@@ -51,13 +51,13 @@ public final class KnowledgeGraphFragment extends Fragment {
     private static final String STATE_SUBJECT_ID = "state_subject_id";
     private static final String STATE_SUBJECT_NAME = "state_subject_name";
     private static final String STATE_SELECTED_NODE_ID = "state_selected_node_id";
-    private static final String DEFAULT_FOCUSED_NODE_ID = "n-dp";
 
     private AppHeaderView headerKnowledgeGraph;
     private KnowledgeGraphHelper graphHelper;
     private KnowledgeGraph2DView graphCanvas;
     private KnowledgeGraphData.GraphData currentGraphData;
     private ListPopupWindow subjectPopup;
+    private View layoutSelectedNodeHeader;
     private TextView tvSelectedNodeTitle;
     private TextView tvSelectedNodeMeta;
     private TextView tvNodeSeverity;
@@ -110,6 +110,7 @@ public final class KnowledgeGraphFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         initViews(view);
+        clearSelectedNode();
         graphs = new GraphRepository(requireContext());
         subjects = new SubjectRepository(requireContext());
         subjectId = getArguments() == null ? -1 : getArguments().getLong(ARG_SUBJECT_ID, -1);
@@ -154,6 +155,7 @@ public final class KnowledgeGraphFragment extends Fragment {
         graphLoaded = false;
         btnGraphAiCards.setEnabled(false);
         if (subjectId <= 0) {
+            clearSelectedNode();
             tvDiagnosticSummary.setText(R.string.graph_select_subject);
             return;
         }
@@ -168,7 +170,7 @@ public final class KnowledgeGraphFragment extends Fragment {
             try {
                 SubjectGraphDto graph = SubjectGraphDto.fromJson(result.value);
                 long focus = selectedNodeId;
-                selectedNodeId = -1L;
+                clearSelectedNode();
                 currentGraphData = graph.toCanvas();
                 graphHelper.setGraphData(currentGraphData);
                 graphLoaded = true;
@@ -255,6 +257,7 @@ public final class KnowledgeGraphFragment extends Fragment {
         canvasFrame.setClipToOutline(true);
         graphCanvas = view.findViewById(R.id.knowledgeGraphCanvas);
         graphHelper = new KnowledgeGraphHelper(graphCanvas);
+        layoutSelectedNodeHeader = view.findViewById(R.id.layoutSelectedNodeHeader);
         tvSelectedNodeTitle = view.findViewById(R.id.tvSelectedNodeTitle);
         tvSelectedNodeMeta = view.findViewById(R.id.tvSelectedNodeMeta);
         tvNodeSeverity = view.findViewById(R.id.tvNodeSeverity);
@@ -364,7 +367,7 @@ public final class KnowledgeGraphFragment extends Fragment {
                 popup.dismiss();
                 if (subject.id == subjectId) return;
                 subjectId = subject.id;
-                selectedNodeId = -1L;
+                clearSelectedNode();
                 headerKnowledgeGraph.setPillText(subject.name);
                 currentGraphData = new KnowledgeGraphData.GraphData(
                         Collections.emptyList(), Collections.emptyList());
@@ -400,8 +403,18 @@ public final class KnowledgeGraphFragment extends Fragment {
                 getString(R.string.graph_filter_mastered_count, mastered));
     }
 
+    private void clearSelectedNode() {
+        selectedNodeId = -1L;
+        layoutSelectedNodeHeader.setVisibility(View.GONE);
+        tvSelectedNodeTitle.setText("");
+        tvSelectedNodeMeta.setText("");
+        tvNodeSeverity.setText("");
+        btnGraphAiCards.setEnabled(false);
+    }
+
     private void bindSelectedNode(@NonNull KnowledgeGraphData.GraphNode node) {
         selectedNodeId = parsePositiveId(node.id);
+        layoutSelectedNodeHeader.setVisibility(View.VISIBLE);
         tvSelectedNodeTitle.setText(node.label);
         tvSelectedNodeMeta.setText(node.meta);
         tvDiagnosticSummary.setText(getString(R.string.graph_diag_node_format, node.label));
@@ -493,6 +506,7 @@ public final class KnowledgeGraphFragment extends Fragment {
             graphCanvas = null;
         }
         headerKnowledgeGraph = null;
+        layoutSelectedNodeHeader = null;
         tvSelectedNodeTitle = null;
         tvSelectedNodeMeta = null;
         tvNodeSeverity = null;

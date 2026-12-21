@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
 import com.example.ltud.core.base.BaseFragment;
+import com.example.ltud.core.ui.StudyMarkdownRenderer;
 import com.example.ltud.data.remote.dto.QuizDtos;
 import com.example.ltud.databinding.FragmentQuizResultBinding;
 import com.example.ltud.databinding.ItemQuizHistoryRowBinding;
@@ -332,14 +333,14 @@ public final class QuizResultFragment extends BaseFragment<FragmentQuizResultBin
                 row.tvReviewUserLine.setText(getString(
                         R.string.quiz_result_review_mcq_line, chosen, correct));
                 String exp = q.explanation != null ? q.explanation : "";
-                row.tvReviewRefLine.setText(getString(
+                StudyMarkdownRenderer.render(row.tvReviewRefLine, getString(
                         R.string.quiz_session_explanation_prefix, exp));
             } else {
                 String essayText = q.attempt != null ? q.attempt.userAnswer : "—";
-                row.tvReviewUserLine.setText(getString(
+                StudyMarkdownRenderer.render(row.tvReviewUserLine, getString(
                         R.string.quiz_result_review_essay_line, essayText));
                 String ref = q.correctAnswer != null ? q.correctAnswer : "";
-                row.tvReviewRefLine.setText(getString(
+                StudyMarkdownRenderer.render(row.tvReviewRefLine, getString(
                         R.string.quiz_result_review_ref_line, ref));
             }
 
