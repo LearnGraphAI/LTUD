@@ -146,7 +146,7 @@
 
 - Review surfaces the backend due flashcard queue and starts the existing SM-2 session directly. Debug assembly and JVM unit tests passed.
 - Cards by subject opens the Section 05 Flashcard library. The library uses server pagination and shows the selected card's actual front and back. Manual creation posts through the existing repository, returns to the list, and refreshes after success.
-- Review opens the Quiz AI library. The Quiz AI action in Knowledge Graph opens quiz setup for the selected concept.
+- Quiz AI opens from the selected concept in Knowledge Graph. Its shortcut was removed from Review.
 - The shared edit form and delete confirmation expose the available UI with persistence actions disabled. The Backend contract now documents update and delete. Their Android integration remains pending.
 - Debug assembly, JVM unit tests, and Android test APK assembly passed. Device and live Backend CRUD flows were not run.
 

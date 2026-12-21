@@ -168,17 +168,6 @@
                 app:cornerRadius="14dp"
                 app:backgroundTint="@color/surface_pill_blue"
                 android:textColor="@color/color_primary"/>
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/quizAi"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:minHeight="@dimen/min_touch_target"
-                android:text="@string/quiz_entry_button"
-                android:textAllCaps="false"
-                app:backgroundTint="@color/surface_pill_blue"
-                app:cornerRadius="14dp"
-                android:textColor="@color/color_primary"/>
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
