@@ -535,7 +535,10 @@ public class AuthRepositoryInstrumentedTest {
                 if (path.endsWith("/due")) {
                     String data = new org.json.JSONArray().put(card).toString();
                     if (connection.getURL().getQuery().contains("subject_id")) {
-                        assertEquals("page=2&limit=10&subject_id=7", connection.getURL().getQuery());
+                        String query = connection.getURL().getQuery();
+                        assertEquals(query.startsWith("page=1")
+                                ? "page=1&limit=10&subject_id=7&include_later_today=true"
+                                : "page=2&limit=10&subject_id=7", query);
                         JSONObject pagination = new JSONObject()
                                 .put("has_next", true).put("total_items", 23);
                         JSONObject body = new JSONObject()
@@ -556,12 +559,18 @@ public class AuthRepositoryInstrumentedTest {
                     return reply(201, "CREATED", card.toString());
                 }
                 JSONObject sent = new JSONObject(connection.written.toString("UTF-8"));
-                assertEquals(1, sent.length());
+                int submission = submissions.incrementAndGet();
+                if (submission == 2) {
+                    assertEquals(2, sent.length());
+                    assertTrue(sent.getBoolean("include_later_today"));
+                } else {
+                    assertEquals(1, sent.length());
+                }
                 assertEquals(5, sent.getInt("quality"));
                 JSONObject review = new JSONObject().put("quality", 5)
                         .put("previous_interval_days", 6).put("new_interval_days", 21)
                         .put("ease_factor", 2.6).put("repetitions", 3);
-                if (submissions.incrementAndGet() == 1) {
+                if (submission <= 2) {
                     review.put("next_review_at", "2023-12-05T22:13:20.123Z");
                 }
                 return reply(200, "SUCCESS", new JSONObject().put("flashcard", card)
@@ -585,12 +594,20 @@ public class AuthRepositoryInstrumentedTest {
             assertTrue(duePage.value.hasNext);
             assertEquals(23, duePage.value.totalItems);
             assertEquals(7L, duePage.value.cards.get(0).subjectId);
+            AuthRepository.Result<FlashcardDto.Page> todayPage =
+                    await(callback -> cards.listDueReviewPage(7L, 1, 10, true, callback));
+            assertTrue(todayPage.isSuccess());
+            assertEquals(23, todayPage.value.totalItems);
             AuthRepository.Result<FlashcardRepository.ReviewOutcome> result =
                     await(callback -> cards.submitReview(11, 5, callback));
             assertTrue(result.isSuccess());
             assertEquals(java.time.Instant.parse("2023-12-05T22:13:20.123Z"), result.value.nextReviewAt);
             assertEquals(result.value.nextReviewAt, result.value.flashcard.nextReviewAt);
             assertEquals(21, result.value.newIntervalDays);
+            AuthRepository.Result<FlashcardRepository.ReviewOutcome> todayResult =
+                    await(callback -> cards.submitReview(11, 5, true, callback));
+            assertTrue(todayResult.isSuccess());
+            assertEquals(result.value.nextReviewAt, todayResult.value.nextReviewAt);
             assertEquals(6, result.value.previousIntervalDays);
             assertEquals("MALFORMED_RESPONSE", AuthRepositoryInstrumentedTest
                     .<FlashcardRepository.ReviewOutcome>await(callback -> cards.submitReview(11, 5, callback)).code);

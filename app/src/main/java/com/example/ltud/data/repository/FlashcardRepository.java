@@ -248,8 +248,16 @@ public final class FlashcardRepository {
 
     public void listDueReviewPage(@Nullable Long subjectId, int page, int limit,
                                   @NonNull AuthRepository.Callback<FlashcardDto.Page> callback) {
-        authRepository.executeAuthorized("GET", cardPagePath("/reviews/due", subjectId, page, limit),
-                null, FlashcardRepository::mapFlashcardPage, callback);
+        listDueReviewPage(subjectId, page, limit, false, callback);
+    }
+
+    public void listDueReviewPage(@Nullable Long subjectId, int page, int limit, boolean includeLaterToday,
+                                  @NonNull AuthRepository.Callback<FlashcardDto.Page> callback) {
+        String path = cardPagePath("/reviews/due", subjectId, page, limit);
+        if (includeLaterToday) {
+            path += "&include_later_today=true";
+        }
+        authRepository.executeAuthorized("GET", path, null, FlashcardRepository::mapFlashcardPage, callback);
     }
 
     private static AuthRepository.Result<FlashcardDto.Page> mapFlashcardPage(
@@ -267,9 +275,17 @@ public final class FlashcardRepository {
     public void submitReview(long flashcardId,
                              int quality,
                              @NonNull AuthRepository.Callback<ReviewOutcome> callback) {
+        submitReview(flashcardId, quality, false, callback);
+    }
+
+    public void submitReview(long flashcardId, int quality, boolean includeLaterToday,
+                             @NonNull AuthRepository.Callback<ReviewOutcome> callback) {
         JSONObject payload = new JSONObject();
         try {
             payload.put("quality", Math.max(0, Math.min(5, quality)));
+            if (includeLaterToday) {
+                payload.put("include_later_today", true);
+            }
         } catch (JSONException error) {
             callback.onResult(AuthRepository.Result.fail("INVALID_INPUT", 0, 0));
             return;

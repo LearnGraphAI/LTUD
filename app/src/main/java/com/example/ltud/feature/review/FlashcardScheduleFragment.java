@@ -164,7 +164,7 @@ public final class FlashcardScheduleFragment extends BaseFragment<FragmentFlashc
         FragmentFlashcardScheduleBinding b = getBinding();
         List<FlashcardDto> cards = queue.cards;
         b.count.setText(cardCount(queue.total));
-        b.message.setText(cards.isEmpty() ? R.string.spaced_due_empty : R.string.review_queue_ready);
+        b.message.setText(cards.isEmpty() ? R.string.spaced_due_empty : R.string.review_queue_through_today);
         b.start.setEnabled(!cards.isEmpty());
         b.start.setText(R.string.review_queue_start);
         Long subjectId = model.selectedSubjectId();

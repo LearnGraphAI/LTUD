@@ -737,7 +737,7 @@
     <string name="review_subjects_retry">Reload subjects</string>
     <string name="review_queue_start">Start review</string>
     <string name="review_queue_loading">Loading due cards…</string>
-    <string name="review_queue_ready">A short review to remember longer.</string>
+    <string name="review_queue_through_today">Includes overdue cards and cards due today.</string>
     <string name="review_queue_retry">Retry</string>
     <string name="review_queue_count_at_least">At least %1$d cards</string>
     <plurals name="review_queue_count">
@@ -926,7 +926,7 @@
 
     <!-- Flashcards & Spaced Repetition -->
     <string name="flashcard_subject_required">Please select or create a subject first.</string>
-    <string name="spaced_due_empty">No flashcards due for review right now.</string>
+    <string name="spaced_due_empty">No flashcards due for review through today.</string>
     <string name="session_title">Flashcard review</string>
     <string name="session_done">Review complete</string>
     <string name="session_type">Flashcards</string>
@@ -1089,7 +1089,7 @@
     <string name="schedule_subtitle">Flashcards and review schedule</string>
     <string name="schedule_sm">SM-2</string>
     <string name="schedule_label">Schedule</string>
-    <string name="schedule_today">DUE TODAY</string>
+    <string name="schedule_today">Due for review</string>
     <string name="schedule_upcoming">Upcoming reviews</string>
     <string name="schedule_later">Later today</string>
     <string name="schedule_tomorrow">Tomorrow</string>

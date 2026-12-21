@@ -738,7 +738,7 @@
     <string name="review_subjects_retry">Tải lại môn học</string>
     <string name="review_queue_start">Bắt đầu ôn</string>
     <string name="review_queue_loading">Đang tải thẻ đến hạn…</string>
-    <string name="review_queue_ready">Một lượt ôn ngắn để nhớ lâu hơn.</string>
+    <string name="review_queue_through_today">Gồm thẻ quá hạn và thẻ đến hạn hôm nay.</string>
     <string name="review_queue_retry">Thử lại</string>
     <string name="review_queue_count_at_least">Ít nhất %1$d thẻ</string>
     <plurals name="review_queue_count">
@@ -926,7 +926,7 @@
 
     <!-- Flashcards & Spaced Repetition -->
     <string name="flashcard_subject_required">Vui lòng chọn hoặc tạo môn học trước.</string>
-    <string name="spaced_due_empty">Không có thẻ nào đến hạn ôn tập ngay lúc này.</string>
+    <string name="spaced_due_empty">Không có thẻ nào cần ôn tính đến hết hôm nay.</string>
     <string name="session_title">Ôn flashcard</string>
     <string name="session_done">Hoàn thành phiên ôn</string>
     <string name="session_type">Flashcard</string>
@@ -1087,9 +1087,9 @@
     <string name="schedule_subtitle">Flashcard và lịch ôn lặp lại</string>
     <string name="schedule_sm">SM-2</string>
     <string name="schedule_label">Lịch ôn</string>
-    <string name="schedule_today">ĐẾN HẠN HÔM NAY</string>
+    <string name="schedule_today">Đã đến hạn</string>
     <string name="schedule_upcoming">Lịch ôn sắp tới</string>
-    <string name="schedule_later">Hôm nay</string>
+    <string name="schedule_later">Cuối ngày hôm nay</string>
     <string name="schedule_tomorrow">Ngày mai</string>
     <string name="schedule_none">Không có thẻ đến hạn trong 7 ngày tới.</string>
     <string name="schedule_unavailable">Chưa tải được lịch ôn sắp tới.</string>

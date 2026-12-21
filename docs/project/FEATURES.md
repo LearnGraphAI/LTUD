@@ -46,7 +46,7 @@ This is the complete local functional baseline for the nine project modules. The
 ## M7 — Progress and review (P2)
 - After graph confirmation, follow the returned job_id only when PENDING. Each successful new concept can yield 1–5 independent cards. SKIPPED means this commit has no new nodes. See [API details](API_CONTRACT.md#automatic-cards-after-graph-commit).
 - Support manual creation, preview and batch save, list by subject, node or job, detail, editing, suspension and deletion by card ID. Editing retains the schedule. Confirm permanent deletion because it also removes review events.
-- Review currently shows a queue from `/reviews/due`. The target calendar uses the review overview, history and account reminder settings. Track client gaps in [Status](STATUS.md#flashcard-integration).
+- Review shows the queue of overdue cards and cards scheduled through the current day in the account reminder timezone. Start Review opens that queue and saves ratings through the review API. The calendar uses the review overview and account reminder settings. Track client gaps in [Status](STATUS.md#flashcard-integration).
 - Frequently missed concepts by subject, study streak, total study time; flashcard due selection through /reviews/due; concept due counts come from analytics.
 - Export Markdown/PDF/flashcards P3. Use backend analytics, UTC streaks and flashcard SM-2 review results; do not implement duplicate client scheduling.
 

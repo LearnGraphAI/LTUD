@@ -81,7 +81,7 @@ public final class ReviewSessionViewModel extends AndroidViewModel {
     }
 
     private void loadPage(int page) {
-        repository.listDueReviewPage(subjectId, page, BATCH_SIZE, result -> {
+        repository.listDueReviewPage(subjectId, page, BATCH_SIZE, true, result -> {
             if (cleared) {
                 return;
             }
@@ -136,7 +136,7 @@ public final class ReviewSessionViewModel extends AndroidViewModel {
         }
         error = 0;
         stage.setValue(Stage.SAVING);
-        repository.submitReview(cards.get(index).id, quality, result -> {
+        repository.submitReview(cards.get(index).id, quality, true, result -> {
             if (!result.isSuccess() || result.value == null) {
                 error = AuthErrorText.forResult(result);
                 stage.setValue(Stage.BACK);

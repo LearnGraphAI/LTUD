@@ -149,7 +149,7 @@ public final class FlashcardScheduleViewModel extends AndroidViewModel {
     }
 
     private void loadDuePage(int request, @Nullable Long subjectId, int page) {
-        repository.listDueReviewPage(subjectId, page, DUE_PAGE_SIZE, result -> {
+        repository.listDueReviewPage(subjectId, page, DUE_PAGE_SIZE, true, result -> {
             if (request != version) {
                 return;
             }
